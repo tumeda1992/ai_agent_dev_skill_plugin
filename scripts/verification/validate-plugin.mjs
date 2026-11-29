@@ -1796,6 +1796,12 @@ requireText(docPath("development_standards/README.md"), "### 新しい file と�
 requireText(docPath("development_standards/README.md"), "- 判断の問い: 「この群を作る理由を、今ある中身から言えるか。将来の中身を見込んだ名前になっていないか」");
 forbidText(docPath("development_standards/README.md"), "既存の群に当たらなければ新設する");
 
+// 骨格が立つ前提を根拠と並べ、言い直しや前提の上の問いへの答えを根拠にしない。
+requireText(taskDesignSkill, "骨格と一緒に、この骨格が立つ前提（別の答えに置き換えると、骨格の多くが変わるもの）を一覧にし、前提ごとに根拠を並べる。");
+requireText(taskDesignSkill, "  - 判断の問い: 「この前提の根拠に挙げた原文は、前提そのものを述べているか。自分の言い直しや、前提の上の問いへの答えではないか」");
+requireText(taskDesignSkill, "- 上位の根拠に挙げた相手の言葉が、上位そのものではなく、自分が言い直した依頼の語や、上位を前提に立てた問いへの答えである");
+requireText(skillPath("task-design/templates/design.md"), "## 前提と根拠");
+
 // 利用者の言葉を言い換えて使う時は、原文と並べ、問うのは利用者しか持たない情報に関わる違いだけにする。
 requireText(thinkStandardsPath("receiving_feedback.md"), "## 補助: 利用者の言葉を言い換えて使う時は、原文と並べる");
 requireText(thinkStandardsPath("receiving_feedback.md"), "変わった点が利用者しか持たない情報（意図、優先順位、経験、制約）に関わる時だけ、利用者へ問う。");
