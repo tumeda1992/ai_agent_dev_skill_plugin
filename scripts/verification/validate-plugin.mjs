@@ -1725,6 +1725,8 @@ requireText(thinkStandardsPath("questioning_existing.md"), "- 正しい判断の
 // 前の決定の残りを、そのまま次の問いにしない。
 requireText(thinkStandardsPath("advancing_discussion.md"), "- 前の決定で「決めていないこと」に挙げた項目を、そのまま次に扱う問いにする。");
 requireText(thinkStandardsPath("advancing_discussion.md"), "「前の決定の残りを選ぶ前に、残る未決の問いのうち、いま選んだ問いの答えを変えるものは無いか？」");
+// 案を比べる・選ぶ・示す時の補助。
+for (const expected of ["## 補助: 相手の案は、欠けを埋めた一番強い形と比べる"]) requireText(thinkStandardsPath("making_and_choosing_options.md"), expected);
 if (failures.length > 0) {
   console.error("plugin validation failed:");
   for (const failure of failures) {
