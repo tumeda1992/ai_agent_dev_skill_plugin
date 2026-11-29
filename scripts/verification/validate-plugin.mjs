@@ -1724,12 +1724,16 @@ const dddCore = docPath("development_standards/domain_driven_design/core.md");
 requireExists(dddCore);
 requireText(dddCore, "`### ドメイン駆動設計の採用` が、採用を宣言している repository だけである。宣言が無い repository には当てない。");
 requireText(dddCore, "### 正統に則っているかを論点にしない");
+requireText(dddCore, "新しい code の置き場は、その code 自身が何をするか（自分で決めること、自分で書き換える data）で決める。呼ぶ先が何をするかでは決めない。");
 requireText(dddCore, "失敗は層で書く。class の種類の名前（service、command）で書くと");
 requireText(skillPath("tumeda-dev-plugin-context.md"), "### ドメイン駆動設計の採用");
 requireText(docPath("development_standards/README.md"), "[core.md](./domain_driven_design/core.md)");
 
 // 判断が外にも効くことを目的の外と読み、考えることごと切り出さない。
 requireText(docPath("development_standards/development_flow/work_scope.md"), "- 正しい判断のための問い: 「切り出そうとしているのは、作業か、考えることか」。");
+// 新しいcodeの置き場は、そのcode自身の責務で決める。
+requireText(skillPath("task-design/templates/outcome-sections/code-structure.md"), "- 新しいcodeの置き場を、そのcode自身が決めること・書き換えるdataで決めたか。呼ぶ先の働きで決めていないか。");
+
 // 類義語へ置き換えて違いを示したつもりになる失敗の形。
 requireText(docPath("development_standards/naming/core.md"), "正しい判断のための問い: 「二つの名前の違いを、名前の語だけで説明できるか」。");
 requireText(docPath("development_standards/naming/core.md"), "差別化要素を名前に足すのは、隣に同じ語の名前があり、二つを読み分ける必要がある時である。");

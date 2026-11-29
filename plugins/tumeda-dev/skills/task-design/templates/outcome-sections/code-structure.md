@@ -49,6 +49,7 @@ src/lib/document-api/         ← 外部文書APIのclient（featuresに依存�
 - 依存の向きと公開入口が一意か。
 - 公開された入口から結果を返すmoduleまで、責務の名前を追うだけで全体の処理の組み立てを説明できるか。
 - algorithmやprivate helperの説明へ範囲を広げていないか。
+- 新しいcodeの置き場を、そのcode自身が決めること・書き換えるdataで決めたか。呼ぶ先の働きで決めていないか。同じ責務を持つ既存の実装を最初の候補にしたか。ドメイン駆動設計を採用するrepositoryでは、[`domain_driven_design/core.md`](../../../../docs/development_standards/domain_driven_design/core.md)の「新しい code の置き場を決める」を読む。
 -->
 
 **配置と責務:**
