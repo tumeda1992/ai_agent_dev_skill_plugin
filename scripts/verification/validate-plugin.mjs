@@ -1755,6 +1755,10 @@ requireText(skillPath("task-design/templates/outcome-sections/infrastructure.md"
 // 前提が変わった時の既決の決定は、要った理由で棚卸しする。
 requireText(thinkStandardsPath("questioning_existing.md"), "## 補助: 前提が変わった時の既決の決定は、要った理由で棚卸しする");
 requireText(thinkStandardsPath("questioning_existing.md"), "- 正しい判断のための問い: **「この決定が要った理由は、新しい前提でも残っているか」**");
+// design.md の完成チェックで、議論の記録への参照は当たりから除き、理由を省いていないかを通読で見る。
+requireText(skillPath("task-design/SKILL.md"), "議論の記録の論点を指す参照（例: 「（論点54）」「`task-design-discussion.md` の論点N」）は、決定の出どころを指すもので議論の名残りではないため、当たりから除く");
+requireText(skillPath("task-design/SKILL.md"), "  - 議論の記録への参照を置いた文が、参照だけで決定の理由を省いていないか");
+
 // 前の決定の残りを、そのまま次の問いにしない。
 requireText(thinkStandardsPath("advancing_discussion.md"), "- 前の決定で「決めていないこと」に挙げた項目を、そのまま次に扱う問いにする。");
 requireText(thinkStandardsPath("advancing_discussion.md"), "「前の決定の残りを選ぶ前に、残る未決の問いのうち、いま選んだ問いの答えを変えるものは無いか？」");
