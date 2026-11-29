@@ -387,6 +387,10 @@ directoryとfile名に加え、そのdiscussionで判断に必要な次の情報
 - 該当するWHY・WHAT・HOWと、完成後の姿を捉える観点
 - 調査・技術検証実装で確定した事実
 - 現在の対象成果物変更のrouting stateと、未決decisionへの依存関係
+- 子roadmap phaseの場合は、`design.md`の「上位roadmap制約」（親designのMUST、親phaseの目的・scope・scope外・DoD、親へ戻る条件）。提案がこれと食い違う時は、提案の中で食い違いを示し、親の文書を直すか提案を変えるかを利用者に問う
+
+- やってしまいがちな失敗: 上位roadmap制約を`design.md`の冒頭に記録しただけで、論点を渡す時の材料に入れない。例えば、子phaseで計算の基盤を変える提案に利用者が合意した後で、親designに、その基盤を計算に使わないというMUSTがあったと気づき、親の文書を直す論点を立て直した
+- 判断の問い: 「この提案は、上位roadmap制約のどの文とも食い違わないか」
 
 task-designは`topic_id`、提案番号、iteration番号、`親論点`、entry formatを指定しない。これらはdiscussion fileの状態から`facilitate-discussion`が管理する。設計固有の判断材料を渡すことと、discussion内部の提案・論点構造をcallerが組み立てることを混同しない。
 

@@ -1736,6 +1736,9 @@ for (const expected of ["## 重い build は、repository の CI の build の�
 requireText(skillPath("task-design/SKILL.md"), "- **container imageのbuild:** 手元で重いbuildになる時は、repositoryのCIのbuildの仕組みへ任せる");
 requireText(docPath("development_standards/README.md"), "[image_build.md](./infrastructure/image_build.md)");
 
+// 子phaseの上位roadmap制約を、提案を作る時の材料として渡す。
+requireText(skillPath("task-design/SKILL.md"), "- 子roadmap phaseの場合は、`design.md`の「上位roadmap制約」（親designのMUST、親phaseの目的・scope・scope外・DoD、親へ戻る条件）。");
+requireText(skillPath("task-design/SKILL.md"), "- 判断の問い: 「この提案は、上位roadmap制約のどの文とも食い違わないか」");
 // 判断が外にも効くことを目的の外と読み、考えることごと切り出さない。
 requireText(docPath("development_standards/development_flow/work_scope.md"), "- 正しい判断のための問い: 「切り出そうとしているのは、作業か、考えることか」。");
 // 新しいcodeの置き場は、そのcode自身の責務で決める。
