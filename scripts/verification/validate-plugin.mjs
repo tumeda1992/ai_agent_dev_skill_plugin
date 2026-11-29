@@ -95,7 +95,7 @@ const codexManifest = readJson(codexManifestPath);
 const claudeManifest = readJson(claudeManifestPath);
 const marketplace = readJson(".claude-plugin/marketplace.json");
 const codexMarketplace = readJson(".agents/plugins/marketplace.json");
-const expectedRelease = "10.0.2";
+const expectedRelease = "10.0.3";
 const claudePlugin = marketplace?.plugins?.find(
   (plugin) => plugin.name === "tumeda-dev",
 );
@@ -1577,8 +1577,12 @@ requireText(planCommitsSkill, "一方、既にあるcommitを、履歴の単位�
 requireText(planCommitsSkill, "既にあるcommitの上へ、意味の単位で積む。書き換えるのは利用者が明示した時だけである。");
 forbidText(planCommitsSkill, "既存の保存commitを、履歴が整わないという理由だけで改変しない。");
 const shareWipSkill = skillPath("share-work-in-progress/SKILL.md");
-requireText(shareWipSkill, "このskillが作るcommitは、作業中の内容を見せるためのcommitであり、意味の単位になっているとは限らない。");
-requireText(shareWipSkill, "後から整理するかは利用者が決める。既にあるcommitの扱いは`plan-commits`に従う。");
+// 共有のためのcommitも、plan-commitsで計画し、利用者のokの後に意味の単位で作る。一つのWIPのcommitへ戻さない。
+requireText(shareWipSkill, "このskillが作るcommitも、共有の後に同じbranchで作業が続けば、そのままPRの履歴として読まれる。");
+requireText(shareWipSkill, "`plan-commits`で意味の単位のcommitに計画し、計画を依頼者へ示してokを受ける。");
+requireText(shareWipSkill, "正しい判断のための問い: 「共有のために作るcommitも、後から履歴として読まれるか」");
+forbidText(shareWipSkill, "commit messageは`WIP: share work in progress`とする");
+forbidText(shareWipSkill, "意味の単位になっているとは限らない");
 forbidText(shareWipSkill, "後からamendやrebaseで整理される前提を持つ");
 
 // 引き渡しへの合意を、提案の中身への合意として渡さない。
@@ -1714,6 +1718,105 @@ for (const expected of ["logical owner", "physical launcher", "single writer"]) 
 for (const expected of ["通常進行への復帰", "実行環境の権限", "上位指示が特定の承認呼出しを要求", "権限境界を変えない正規の技術修復", "依存停止", "新しい承認が必要な操作だけ実際に承認"]) requireText(unattended, expected);
 requireText(skillPath("task-design/SKILL.md"), "議論だけを別child agentへ再委譲しない");
 for (const expected of ["作業指示、設計合意、工程移行の確認、command実行権限、公開許可", "設計合意や公開許可ではない", "合意に依存する実装を保留", "保存prefixがあっても公開しない"]) requireText(unattended, expected);
+
+// ドメイン駆動設計を採用する repository の基本。context の宣言がある repository だけに当てる。
+const dddCore = docPath("development_standards/domain_driven_design/core.md");
+requireExists(dddCore);
+requireText(dddCore, "`### ドメイン駆動設計の採用` が、採用を宣言している repository だけである。宣言が無い repository には当てない。");
+requireText(dddCore, "### 正統に則っているかを論点にしない");
+requireText(dddCore, "新しい code の置き場は、その code 自身が何をするか（自分で決めること、自分で書き換える data）で決める。呼ぶ先が何をするかでは決めない。");
+requireText(dddCore, "失敗は層で書く。class の種類の名前（service、command）で書くと");
+requireText(skillPath("tumeda-dev-plugin-context.md"), "### ドメイン駆動設計の採用");
+requireText(docPath("development_standards/README.md"), "[core.md](./domain_driven_design/core.md)");
+
+// 重い container image の build は CI へ任せる。仕組みは各 repository が持ち、標準は規約だけを持つ。
+const imageBuild = docPath("development_standards/infrastructure/image_build.md");
+requireExists(imageBuild);
+for (const expected of ["## 重い build は、repository の CI の build の仕組みへ任せる", "一方、手元に土台の image がある小さな作り直しは、手元で行う。", "## 仕組みは各 repository が持つ", "push の前に利用者の合意を取る。", "CI の権限が技術検証用の image の置き場へ push できる範囲は、名前で絞る。"]) requireText(imageBuild, expected);
+requireText(skillPath("task-design/SKILL.md"), "- **container imageのbuild:** 手元で重いbuildになる時は、repositoryのCIのbuildの仕組みへ任せる");
+requireText(docPath("development_standards/README.md"), "[image_build.md](./infrastructure/image_build.md)");
+
+// 子phaseの上位roadmap制約を、提案を作る時の材料として渡す。
+requireText(skillPath("task-design/SKILL.md"), "- 子roadmap phaseの場合は、`design.md`の「上位roadmap制約」（親designのMUST、親phaseの目的・scope・scope外・DoD、親へ戻る条件）。");
+requireText(skillPath("task-design/SKILL.md"), "- 判断の問い: 「この提案は、上位roadmap制約のどの文とも食い違わないか」");
+// 判断が外にも効くことを目的の外と読み、考えることごと切り出さない。
+requireText(docPath("development_standards/development_flow/work_scope.md"), "- 正しい判断のための問い: 「切り出そうとしているのは、作業か、考えることか」。");
+// 新しいcodeの置き場は、そのcode自身の責務で決める。
+requireText(skillPath("task-design/templates/outcome-sections/code-structure.md"), "- 新しいcodeの置き場を、そのcode自身が決めること・書き換えるdataで決めたか。呼ぶ先の働きで決めていないか。");
+
+// 利用者へ向けて書く文に、指示対象の明示の標準も当てる。
+requireText(skillPath("task-design/SKILL.md"), "../../docs/documentation_standards/referent_explicitness.md");
+// 類義語へ置き換えて違いを示したつもりになる失敗の形。
+requireText(docPath("development_standards/naming/core.md"), "正しい判断のための問い: 「二つの名前の違いを、名前の語だけで説明できるか」。");
+requireText(docPath("development_standards/naming/core.md"), "差別化要素を名前に足すのは、隣に同じ語の名前があり、二つを読み分ける必要がある時である。");
+// 非同期の繋がりの終わりと結果を、呼んだ側がどう知るか。
+requireText(skillPath("task-design/templates/outcome-sections/infrastructure.md"), "| 終わりと結果を知る手段 |");
+requireText(skillPath("task-design/templates/outcome-sections/infrastructure.md"), "- 非同期の繋がりごとに、呼んだ側が終わりと結果をどう知るかが読めるか。");
+// 前提が変わった時の既決の決定は、要った理由で棚卸しする。
+requireText(thinkStandardsPath("questioning_existing.md"), "## 補助: 前提が変わった時の既決の決定は、要った理由で棚卸しする");
+requireText(thinkStandardsPath("questioning_existing.md"), "- 正しい判断のための問い: **「この決定が要った理由は、新しい前提でも残っているか」**");
+// design.md の完成チェックで、議論の記録への参照は当たりから除き、理由を省いていないかを通読で見る。
+requireText(skillPath("task-design/SKILL.md"), "議論の記録の論点を指す参照（例: 「（論点54）」「`task-design-discussion.md` の論点N」）は、決定の出どころを指すもので議論の名残りではないため、当たりから除く");
+requireText(skillPath("task-design/SKILL.md"), "  - 議論の記録への参照を置いた文が、参照だけで決定の理由を省いていないか");
+
+// 前の決定の残りを、そのまま次の問いにしない。
+requireText(thinkStandardsPath("advancing_discussion.md"), "- 前の決定で「決めていないこと」に挙げた項目を、そのまま次に扱う問いにする。");
+requireText(thinkStandardsPath("advancing_discussion.md"), "「前の決定の残りを選ぶ前に、残る未決の問いのうち、いま選んだ問いの答えを変えるものは無いか？」");
+// 別の場所の慣習を根拠に推す時は、その理由が今の問いに当たるかを確かめる。
+requireText(thinkStandardsPath("making_and_choosing_options.md"), "「揃うから」「既にあるから」という理由で推す。");
+requireText(thinkStandardsPath("making_and_choosing_options.md"), "- 「この案を推す理由は、別の場所でその形が選ばれた理由と同じか。その理由は、この問いにも当たるか」");
+
+// 設計の記録の置き場を用意する時に、.gitignore の見本の不足を提案する。
+requireText(skillPath("prepare-design-record/SKILL.md"), "6. `.design-records/.gitignore`が、[見本](#gitignoreの見本)の`.gitignore.sample`の行（comment行を除く）をすべて持っているかを確かめる。");
+// ログの役割。定常的に見る状態はログでなく app の data に置く。
+const logRole = docPath("development_standards/infrastructure/log_role.md");
+requireExists(logRole);
+requireText(logRole, "## ログは、障害を調べる時の最終手段にする");
+requireText(logRole, "判断の問い: **「この状態は、利用者が定常的に見るものか。障害を調べる時にだけ見るものか」**");
+requireText(docPath("development_standards/infrastructure/log_retention.md"), "[`log_role.md`](./log_role.md) が持つ。");
+requireText(docPath("development_standards/README.md"), "[log_role.md](./infrastructure/log_role.md)");
+// Terraform の module は意味のある単位でまとめ、作る順は変更の入れ方で解く。
+const terraformModules = docPath("development_standards/infrastructure/terraform/modules.md");
+requireExists(terraformModules);
+requireText(terraformModules, "## module は、意味のある単位でまとめる");
+requireText(terraformModules, "## 作る順に制約がある resource を足す時は、変更の入れ方で解く");
+requireText(docPath("development_standards/README.md"), "[terraform/modules.md](./infrastructure/terraform/modules.md)");
+// 案を比べる・選ぶ・示す時の補助。
+for (const expected of ["## 補助: 相手の案は、欠けを埋めた一番強い形と比べる", "## 補助: 技術の選択は、後続に強いる依存まで辿って比べる", "## 補助: 提案は、何が困るかの具体から書く"]) requireText(thinkStandardsPath("making_and_choosing_options.md"), expected);
+requireText(docPath("development_standards/infrastructure/cost_judgment.md"), "手段の額には、その手段が後続に強いる別の resource（経路等）の額も含める");
+
+// 呼び出し方は提供する側の責務で決め、使う側の作業へ回さない。
+requireText(skillPath("task-design/templates/outcome-sections/caller-contracts.md"), "- 呼び出し方（名前、入力、結果）を、提供する側の責務と業務の決まりから決めたか。");
+requireText(skillPath("task-design/templates/outcome-sections/caller-contracts.md"), "- 提供する側だけで決めて作れる呼び出し方を、呼び出し元の作りが決まるまで待たせていないか。");
+requireText(docPath("development_standards/development_flow/work_scope.md"), "- 正しい判断のための問い: 「回す理由は、三つの条件のどれか。使う側の作りを待つ理由は、提供する側の中にあるか」。");
+requireText(dddCore, "で、呼び出し方を誰の都合で決めるかは、task-design の完成後の姿の [`caller-contracts.md`](../../../skills/task-design/templates/outcome-sections/caller-contracts.md) の判断基準が持つ。");
+forbidText(dddCore, "component_design/provider_and_consumer.md");
+requireText(docPath("development_standards/README.md"), "現在は 25 file・約 118KB である");
+
+// 新しい file と群を作る前に、既に読まれている文書へ置けないかを確かめ、群の新設は条件に当たる時だけにする。
+requireText(docPath("development_standards/README.md"), "### 新しい file と群を作る前に");
+requireText(docPath("development_standards/README.md"), "- 判断の問い: 「この群を作る理由を、今ある中身から言えるか。将来の中身を見込んだ名前になっていないか」");
+forbidText(docPath("development_standards/README.md"), "既存の群に当たらなければ新設する");
+
+// 締めくくりの再発防止の確認は、議論の記録から利用者の訂正を抜き出した表から行う。
+requireText(taskDesignWrapUp, "### 見直しの材料を、議論の記録から抜き出す");
+requireText(taskDesignWrapUp, "表の無い締めくくりを完了にしない。");
+requireText(taskDesignWrapUp, "- 判断の問い: 「この候補の一覧は、記録から抜き出したものか、自分の記憶から挙げたものか」");
+requireText(prepareDesignRecordSkill, "- `wrap-up-review.md`: task-designの締めくくりで、議論の記録から抜き出した利用者の訂正と、それぞれを扱った先の表。");
+requireText(skillPath("facilitate-discussion/SKILL.md"), "今のrepositoryがplugin repositoryでない時は、`escalate-plugin-skill-fix`へ渡す（既定は、元作業の保留メモ）。");
+
+// 骨格が立つ前提を根拠と並べ、言い直しや前提の上の問いへの答えを根拠にしない。
+requireText(taskDesignSkill, "骨格と一緒に、この骨格が立つ前提（別の答えに置き換えると、骨格の多くが変わるもの）を一覧にし、前提ごとに根拠を並べる。");
+requireText(taskDesignSkill, "  - 判断の問い: 「この前提の根拠に挙げた原文は、前提そのものを述べているか。自分の言い直しや、前提の上の問いへの答えではないか」");
+requireText(taskDesignSkill, "- 上位の根拠に挙げた相手の言葉が、上位そのものではなく、自分が言い直した依頼の語や、上位を前提に立てた問いへの答えである");
+requireText(skillPath("task-design/templates/design.md"), "## 前提と根拠");
+
+// 利用者の言葉を言い換えて使う時は、原文と並べ、問うのは利用者しか持たない情報に関わる違いだけにする。
+requireText(thinkStandardsPath("receiving_feedback.md"), "## 補助: 利用者の言葉を言い換えて使う時は、原文と並べる");
+requireText(thinkStandardsPath("receiving_feedback.md"), "変わった点が利用者しか持たない情報（意図、優先順位、経験、制約）に関わる時だけ、利用者へ問う。");
+
+// 既にあった規則が読まれていたのに働かなかった時は、気づくことに頼っていたかまで降りる。
+requireText(thinkStandardsPath("starting_to_think.md"), "読まれていたのに働かなかった時は、その規則が、自分の場合に当たると気づくことに頼っていないかを見る。");
 
 if (failures.length > 0) {
   console.error("plugin validation failed:");

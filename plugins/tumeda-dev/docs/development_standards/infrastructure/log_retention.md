@@ -2,6 +2,8 @@
 
 cloud の基盤へ出すログを、どれだけ残すかの判断基準。
 
+ログを何に使い、何に使わないか（利用者が定常的に見る状態をログに置かない）は [`log_role.md`](./log_role.md) が持つ。
+
 ## application のログは無期限に残す
 
 application のログとは、application の code が動いた結果として出る記録である。server 側の描画や API の処理の console の出力、error、request ごとの記録が当たる。

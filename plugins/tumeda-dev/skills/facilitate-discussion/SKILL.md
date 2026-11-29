@@ -303,6 +303,8 @@ parent自身にも分解内容の実質的なdecisionを残す。
 | repository知識 | codeだけでは分からない永続的な設計意図、制約、探索導線がREADMEまたは既存docsに不足している | `doc-enricher`を提案modeで起動し、具体ケースが当てはまる範囲を確かめたdocs修正 |
 | skill | repositoryを問わず再発する思考、設計、discussion、実行processの問いまたは順序がskillに不足している | 具体ケースを必要性の実例とし、別domainでも機能するか検証した対応skillの修正 |
 
+原因ownerがskillで、そのskillがこのplugin（`tumeda-dev`）のskill・docsであり、今のrepositoryがplugin repositoryでない時は、`escalate-plugin-skill-fix`へ渡す（既定は、元作業の保留メモ）。訂正が提案の形をしていなくても、この分類から渡す。
+
 repository知識またはskillの不足では、具体ケース固有の修正を先に合意しない。原因ownerの一般則を主decisionとして合意した後、元の具体ケースをその適用例として必ず再評価する。一般則だけで変更が一意に決まらなければ、残る判断を具体ケース側のdecisionとしてdiscussionへ保存する。
 
 ここでいう一般則は、原因ownerのdocsまたはskillへ実際に書き込む修正内容そのものを指す。原因の分類結果、抽象的な規則文、再発防止の方針だけを`提案N`へ置かない。どのfileのどの位置へ何を書き、何を削るかを読者が判断できる修正案として提示する。原因の分類と追跡は、その修正案がなぜ必要かを示す`検討記録`が所有する。

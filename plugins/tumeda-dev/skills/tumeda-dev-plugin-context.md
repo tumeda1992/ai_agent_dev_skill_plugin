@@ -88,6 +88,14 @@
 
 - なし。このrepositoryは基盤を持たない。
 
+### ドメイン駆動設計の採用
+
+<!-- この repository が `docs/development_standards/domain_driven_design/core.md` の基本に従うかを書く。
+     従うなら、この repository の module・directory と、標準の四つの層（domain、application、interface、infrastructure）の対応を書いた文書の path を書く。
+     書かれていなければ、task-design はこの基本を当てない -->
+
+- なし。このrepositoryはapplicationのcodeを持たない。
+
 ## advance-roadmap
 
 参照する共通項目: [プロジェクト指示](#プロジェクト指示)、[アーキテクチャ文書](#アーキテクチャ文書)、[開発規約](#開発規約)、[テスト方針](#テスト方針)
