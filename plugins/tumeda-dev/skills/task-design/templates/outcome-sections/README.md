@@ -25,6 +25,7 @@ file名の順、catalogの行の順、実装の順、書き手が考えた順で
 - 呼び出し元が頼る挙動を内部の構造が実現する場合、`data.md`と`caller-contracts.md`を`code-structure.md`より前へ置く。
 - `documentation.md`と他のsectionの前後は、fileの種類で固定しない。既存の方針、作業の流れ、挙動を文書にするdocumentationなら、それらの後へ置く。documentation自体を最新に保つ方法を`workflow.md`で設計するなら、`documentation.md → workflow.md`とする。
 - `workflow.md`が成り立たせる実行の条件を`runtime-and-configuration.md`が具体化する場合は、`workflow.md → runtime-and-configuration.md`とする。
+- `infrastructure.md`は、同じ部品を扱う`interaction-flow.md`と`runtime-and-configuration.md`より前へ置く。部品の名前と置き場を先に読むと、操作の各stepや設定がどの部品のものかを推測せずに読める。
 - `contract-preservation.md`は、選んだ他の完成後の姿のsectionを全て読んだ後へ置く。先に具体的な完成後の状態を示し、その後に、移行前の基準との関係、「次に書く変化以外は全て保存する」という宣言、意図して変える変化を読む。
 
 ### 前後が決まらない時の並び順
@@ -33,16 +34,17 @@ file名の順、catalogの行の順、実装の順、書き手が考えた順で
 
 1. `research-findings.md`
 2. `skill-policy.md`
-3. `interaction-flow.md`
-4. `screen.md`
-5. `data.md`
-6. `caller-contracts.md`
-7. `documentation.md`
-8. `workflow.md`
-9. `runtime-and-configuration.md`
-10. `code-structure.md`
-11. `file-deliverables.md`
-12. `contract-preservation.md`
+3. `infrastructure.md`
+4. `interaction-flow.md`
+5. `screen.md`
+6. `data.md`
+7. `caller-contracts.md`
+8. `documentation.md`
+9. `workflow.md`
+10. `runtime-and-configuration.md`
+11. `code-structure.md`
+12. `file-deliverables.md`
+13. `contract-preservation.md`
 
 新しい完成後の姿のsectionを正式に採り入れる時は、他sectionとの書き分けだけでなく、既に分かっている前後関係と、前後が決まらない時の並び順での位置もこのREADMEへ足す。位置が決まらないままcatalogへ足さない。
 
@@ -133,12 +135,6 @@ skill-policy.md
 - 他sectionとの書き分けの候補: data schema、公開する名前、moduleの構造そのものではなく、それらを導く概念の分け方と語彙の方針。
 - 未決事項: 概念の分け方の方針、語彙の方針、言葉が通じる範囲の境目の方針を一つのsectionにするか、正式な名前、必要な具体例と完成の判定。
 - 議論の記録先: このplugin repositoryの`.design-records/2026/202608/20260808-focus-tasklists-on-staged-implementation/task-design-discussion.md`の論点25。
-
-### architecture（codeの構造以外）
-
-- 決まっている境目: code内のlayer、component／module／classの責務、directory、公開入口、依存の向き、全体の呼び出し関係は`code-structure.md`に書く。呼び出し元から見える保証は`caller-contracts.md`に書く。
-- 対象の候補: processやserviceの構成、deployの単位等、codeの構造、実行環境の設定、security、performanceの各sectionだけでは完成後の全体の構成を表せない、architecture上の変化。
-- 未決事項: codeの構造以外に独立したarchitectureのsectionが要るか、必要な具体case、他sectionとの書き分け、正式な名前、template。
 
 ### security
 

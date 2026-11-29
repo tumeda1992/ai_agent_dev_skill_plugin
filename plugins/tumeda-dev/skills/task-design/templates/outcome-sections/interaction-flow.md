@@ -27,6 +27,7 @@ NG:
 このsectionに書くこと・書かないこと:
 - このsectionには、成功時の流れから分かれる点、呼び出しがどこまで届くか、dataやsystemの状態、操作する人に見えることと次の操作を書く。
 - error type、status、payload等の呼び出し元から見える表し方は`caller-contracts.md`、画面の配置・強調・操作できるかどうかは`screen.md`に書く。入力checkの決まりそのものは、要件、`data.md`、`caller-contracts.md`等の、それを正として書いた箇所を参照する。
+- 各stepがどの部品（process、cloudのservice等）で動くか、どの呼び出しが同期か非同期かは`infrastructure.md`に書き、このsectionでは部品の名前で参照する。
 - 参照のためだけに別の完成後の姿のsectionを足さず、実在する記述を参照する。
 
 具体的な記述例:

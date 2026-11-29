@@ -13,6 +13,7 @@
 | skill、prompt、template、manifest等のfileの成果物 | `file-deliverables.md` | 旧`templates/design.md` 3-4、`SKILL.md`観点4 | documentation以外のfileについて、読者、内容、構造、配置、形式を合意する必要があるか |
 | documentationでまとめる知識の並べ方、標準、考え方、最新に保つ方法 | `documentation.md` | 旧`templates/design.md` 3-4、`SKILL.md`観点4、旧軽量modeのdocs task | 暗黙知や困りごとを文書にし、読者の判断と、正しい内容を保つことを成り立たせるか |
 | 実行環境の設定、build、依存、環境、失敗時の挙動 | `runtime-and-configuration.md` | 旧`templates/design.md` 3-4、`tasklist-design.md`品質check | 実行の条件や、環境による違いで振る舞いが変わるか |
+| 部品（process、container、cloudのservice、入口）の置き場、部品の間の繋がりと同期・非同期、届ける単位、料金 | `infrastructure.md` | 旧`outcome-sections/README.md`の追加候補「architecture（codeの構造以外）」 | 部品を足す・消す・置き場を変えるか、部品の間の繋がり（経路、同期・非同期）を変えるか、インフラの料金が変わるか |
 | 担当、先へ進む条件、状態、引き継ぎを持つ作業の流れ | `workflow.md` | `SKILL.md` Step 3〜6、`roadmap-design.md`、`wrap-up.md`、`advance-roadmap/SKILL.md` | 誰がいつ何を判断、更新、引き継ぐかが変わるか |
 | 移行前の振る舞いの保存と、意図して変える差分 | `contract-preservation.md` | `function_migration_policy.md`、function migration ledger | 移動、分割、統合、担当や置き場所の変更、形式の置き換えの前後で、何を変えず何を合意済みの差分として変えるかが成功の条件か |
 | 調査、比較、技術検証そのものを主な成果として分かったこと | `research-findings.md` | `SKILL.md` 3-4、investigationとspikeのlifecycle | 分かっていなかった問いを、再現できる根拠から確定すること自体が受け入れ基準か |
@@ -38,6 +39,7 @@
 | 調査・比較・技術検証が主な成果 | `research-findings.md` | 分かったことが決める、他の完成後の姿のsection、成果を長く残るdocsにする`documentation.md` |
 | codeを使わない作業の流れの設計 | `workflow.md` | 成果物のfileがある`file-deliverables.md`、決まりのdocsを作る`documentation.md` |
 | 既存のfunctionの移動、分割、統合、担当や置き場所の変更、形式の置き換え | `contract-preservation.md` | 変更後の具体的な姿を書く、他の完成後の姿のsection |
+| 基盤（cloudのresourceとその構成、それを届けるworkflow）の新設・変更 | `infrastructure.md` | 部品へ渡す設定と、足りない時の挙動を設計する`runtime-and-configuration.md`、基盤を届けるworkflowを設計する`workflow.md` |
 
 typoや単純な表現の修正は、task-design自体を起動する対象ではない。本質的なdocumentationの更新を「軽いfileの変更」として`file-deliverables.md`だけへ送らない。
 
