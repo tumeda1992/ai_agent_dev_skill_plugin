@@ -1725,6 +1725,10 @@ requireText(thinkStandardsPath("questioning_existing.md"), "- 正しい判断の
 // 前の決定の残りを、そのまま次の問いにしない。
 requireText(thinkStandardsPath("advancing_discussion.md"), "- 前の決定で「決めていないこと」に挙げた項目を、そのまま次に扱う問いにする。");
 requireText(thinkStandardsPath("advancing_discussion.md"), "「前の決定の残りを選ぶ前に、残る未決の問いのうち、いま選んだ問いの答えを変えるものは無いか？」");
+// 別の場所の慣習を根拠に推す時は、その理由が今の問いに当たるかを確かめる。
+requireText(thinkStandardsPath("making_and_choosing_options.md"), "「揃うから」「既にあるから」という理由で推す。");
+requireText(thinkStandardsPath("making_and_choosing_options.md"), "- 「この案を推す理由は、別の場所でその形が選ばれた理由と同じか。その理由は、この問いにも当たるか」");
+
 // 案を比べる・選ぶ・示す時の補助。
 for (const expected of ["## 補助: 相手の案は、欠けを埋めた一番強い形と比べる"]) requireText(thinkStandardsPath("making_and_choosing_options.md"), expected);
 if (failures.length > 0) {
