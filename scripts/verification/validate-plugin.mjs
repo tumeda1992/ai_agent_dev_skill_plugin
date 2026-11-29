@@ -1741,6 +1741,8 @@ requireText(docPath("development_standards/development_flow/work_scope.md"), "- 
 // 新しいcodeの置き場は、そのcode自身の責務で決める。
 requireText(skillPath("task-design/templates/outcome-sections/code-structure.md"), "- 新しいcodeの置き場を、そのcode自身が決めること・書き換えるdataで決めたか。呼ぶ先の働きで決めていないか。");
 
+// 利用者へ向けて書く文に、指示対象の明示の標準も当てる。
+requireText(skillPath("task-design/SKILL.md"), "../../docs/documentation_standards/referent_explicitness.md");
 // 類義語へ置き換えて違いを示したつもりになる失敗の形。
 requireText(docPath("development_standards/naming/core.md"), "正しい判断のための問い: 「二つの名前の違いを、名前の語だけで説明できるか」。");
 requireText(docPath("development_standards/naming/core.md"), "差別化要素を名前に足すのは、隣に同じ語の名前があり、二つを読み分ける必要がある時である。");
