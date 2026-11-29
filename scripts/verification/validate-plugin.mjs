@@ -1780,6 +1780,13 @@ requireText(skillPath("task-design/templates/outcome-sections/caller-contracts.m
 requireText(docPath("development_standards/development_flow/work_scope.md"), "- 正しい判断のための問い: 「回す理由は、三つの条件のどれか。使う側の作りを待つ理由は、提供する側の中にあるか」。");
 requireText(dddCore, "で、呼び出し方を誰の都合で決めるかは、task-design の完成後の姿の [`caller-contracts.md`](../../../skills/task-design/templates/outcome-sections/caller-contracts.md) の判断基準が持つ。");
 forbidText(dddCore, "component_design/provider_and_consumer.md");
+requireText(docPath("development_standards/README.md"), "現在は 25 file・約 118KB である");
+
+// 新しい file と群を作る前に、既に読まれている文書へ置けないかを確かめ、群の新設は条件に当たる時だけにする。
+requireText(docPath("development_standards/README.md"), "### 新しい file と群を作る前に");
+requireText(docPath("development_standards/README.md"), "- 判断の問い: 「この群を作る理由を、今ある中身から言えるか。将来の中身を見込んだ名前になっていないか」");
+forbidText(docPath("development_standards/README.md"), "既存の群に当たらなければ新設する");
+
 // 利用者の言葉を言い換えて使う時は、原文と並べ、問うのは利用者しか持たない情報に関わる違いだけにする。
 requireText(thinkStandardsPath("receiving_feedback.md"), "## 補助: 利用者の言葉を言い換えて使う時は、原文と並べる");
 requireText(thinkStandardsPath("receiving_feedback.md"), "変わった点が利用者しか持たない情報（意図、優先順位、経験、制約）に関わる時だけ、利用者へ問う。");

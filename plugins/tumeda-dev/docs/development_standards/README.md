@@ -35,11 +35,26 @@
 
 **この標準が扱う対象は何か。**
 
-- 開発そのもの（何を作るか、どう名付けるか、どう進めるか） → この群の配下。既存の群に当たらなければ新設する
+- 開発そのもの（何を作るか、どう名付けるか、どう進めるか） → この群の配下。既存の群に当たらない時は、下の「新しい file と群を作る前に」に従う
 - docs の書き方・構造化 → `documentation_standards/`
 - 思考・議論のプロセス → `think_standards/`
 
 docs を書くことも開発の一部だが、**書き方**の標準は `documentation_standards/` が持つ。この群が持つのは、開発の成果物と手順についての判断基準である。
+
+### 新しい file と群を作る前に
+
+新しい標準を置く時は、まず、その標準が判断される場面で既に読まれている文書（他の群の file、task-design の完成後の姿の section 等）に置けないかを確かめる。置けなければ、範囲が合う群の中に新しい file を作ることを提案する。範囲の合わない既存の文書へ足さない。
+
+新しい群（directory）を作るのは、次のどれかに当たる時だけにする。
+
+- 作る理由が、その時点の中身から示せる
+- 群の名前が、豊かな領域を示す手堅い名前で、その後に増える中身が見える。例えば `infrastructure/terraform/` は、file が一つの時に、Terraform の標準が増える姿が見えて作った
+- 既にある複数の file をまとめる、適切な親になる
+
+当たらないのに群を作ると、群もその中の file も一つの話題のためだけになり、群の名前を将来の中身を見込んで付けることになる。作る理由を後から作り上げることにもなりやすい。
+
+- やってしまいがちな失敗: 既存の群に当たらないことだけを理由に、一つの話題のための群を作る。例えば、API の呼び出し方を提供する側の都合で決める原則のために、部品の設計を扱う群を作ろうとした。原則は、呼び出し方を設計する時に読まれる task-design の完成後の姿の section と、作業の範囲の標準に置けた
+- 判断の問い: 「この群を作る理由を、今ある中身から言えるか。将来の中身を見込んだ名前になっていないか」
 
 ## 維持規律
 
@@ -49,6 +64,6 @@ docs を書くことも開発の一部だが、**書き方**の標準は `docume
 
 読み切れないなら、file を増やす前に参照契約自体を見直す。数値上限は置かない。分量が file 数に比例しないためである。
 
-現在は 21 file・約 94KB である（`naming/` に README・core・file・method・what_to_try・reverse_translation・review、`entity_modeling/` に README・core・evacuation、`development_flow/` に branch_pr_issue・work_scope・version_upgrade、`infrastructure/` に log_retention・change_verification・database_separation・reference_implementation・review_environment・cost_judgment・decommissioning、この README）。
+現在は 25 file・約 118KB である（`naming/` に README・core・file・method・what_to_try・reverse_translation・review、`entity_modeling/` に README・core・evacuation、`domain_driven_design/` に core、`development_flow/` に branch_pr_issue・work_scope・version_upgrade、`infrastructure/` に log_retention・log_role・change_verification・database_separation・reference_implementation・review_environment・cost_judgment・decommissioning・image_build・terraform/modules、この README）。
 
 このうち `naming/` の手段（`what_to_try.md`、`reverse_translation.md`、`review.md`）は、名前を作る場面・評価する場面でのみ引く。判断基準（`core.md`、`file.md`、`method.md`）とは使う場面が違うが、**「詰まったときだけ読む」という例外を設けない**。例外を設けると「詰まっているか」の判定が入り、詰まっていることに気づいていない状態で標準に触れないまま進む経路ができる。判定を挟まないことがこの契約の目的である。
