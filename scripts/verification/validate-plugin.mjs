@@ -1737,6 +1737,9 @@ requireText(skillPath("task-design/templates/outcome-sections/code-structure.md"
 // 類義語へ置き換えて違いを示したつもりになる失敗の形。
 requireText(docPath("development_standards/naming/core.md"), "正しい判断のための問い: 「二つの名前の違いを、名前の語だけで説明できるか」。");
 requireText(docPath("development_standards/naming/core.md"), "差別化要素を名前に足すのは、隣に同じ語の名前があり、二つを読み分ける必要がある時である。");
+// 非同期の繋がりの終わりと結果を、呼んだ側がどう知るか。
+requireText(skillPath("task-design/templates/outcome-sections/infrastructure.md"), "| 終わりと結果を知る手段 |");
+requireText(skillPath("task-design/templates/outcome-sections/infrastructure.md"), "- 非同期の繋がりごとに、呼んだ側が終わりと結果をどう知るかが読めるか。");
 // 前提が変わった時の既決の決定は、要った理由で棚卸しする。
 requireText(thinkStandardsPath("questioning_existing.md"), "## 補助: 前提が変わった時の既決の決定は、要った理由で棚卸しする");
 requireText(thinkStandardsPath("questioning_existing.md"), "- 正しい判断のための問い: **「この決定が要った理由は、新しい前提でも残っているか」**");
