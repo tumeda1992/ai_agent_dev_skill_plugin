@@ -1764,6 +1764,12 @@ requireText(logRole, "## ログは、障害を調べる時の最終手段にす�
 requireText(logRole, "判断の問い: **「この状態は、利用者が定常的に見るものか。障害を調べる時にだけ見るものか」**");
 requireText(docPath("development_standards/infrastructure/log_retention.md"), "[`log_role.md`](./log_role.md) が持つ。");
 requireText(docPath("development_standards/README.md"), "[log_role.md](./infrastructure/log_role.md)");
+// Terraform の module は意味のある単位でまとめ、作る順は変更の入れ方で解く。
+const terraformModules = docPath("development_standards/infrastructure/terraform/modules.md");
+requireExists(terraformModules);
+requireText(terraformModules, "## module は、意味のある単位でまとめる");
+requireText(terraformModules, "## 作る順に制約がある resource を足す時は、変更の入れ方で解く");
+requireText(docPath("development_standards/README.md"), "[terraform/modules.md](./infrastructure/terraform/modules.md)");
 // 案を比べる・選ぶ・示す時の補助。
 for (const expected of ["## 補助: 相手の案は、欠けを埋めた一番強い形と比べる", "## 補助: 技術の選択は、後続に強いる依存まで辿って比べる", "## 補助: 提案は、何が困るかの具体から書く"]) requireText(thinkStandardsPath("making_and_choosing_options.md"), expected);
 requireText(docPath("development_standards/infrastructure/cost_judgment.md"), "手段の額には、その手段が後続に強いる別の resource（経路等）の額も含める");
