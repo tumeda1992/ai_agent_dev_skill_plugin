@@ -1730,7 +1730,8 @@ requireText(thinkStandardsPath("making_and_choosing_options.md"), "「揃うか�
 requireText(thinkStandardsPath("making_and_choosing_options.md"), "- 「この案を推す理由は、別の場所でその形が選ばれた理由と同じか。その理由は、この問いにも当たるか」");
 
 // 案を比べる・選ぶ・示す時の補助。
-for (const expected of ["## 補助: 相手の案は、欠けを埋めた一番強い形と比べる"]) requireText(thinkStandardsPath("making_and_choosing_options.md"), expected);
+for (const expected of ["## 補助: 相手の案は、欠けを埋めた一番強い形と比べる", "## 補助: 技術の選択は、後続に強いる依存まで辿って比べる"]) requireText(thinkStandardsPath("making_and_choosing_options.md"), expected);
+requireText(docPath("development_standards/infrastructure/cost_judgment.md"), "手段の額には、その手段が後続に強いる別の resource（経路等）の額も含める");
 if (failures.length > 0) {
   console.error("plugin validation failed:");
   for (const failure of failures) {
