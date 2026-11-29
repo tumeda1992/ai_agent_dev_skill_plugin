@@ -66,8 +66,9 @@ basenameの日付部分から`YYYY`と`YYYYMM`を得て、次のpathを管理す
 3. `branch_from_basename=true`の場合だけ、現在のHEADから`YYYYMMDD-slug`という名前のbranchを作成して切り替える。基点となるbranchが意図どおりかはcallerが保証する。同名branchが既に存在する場合、または切替に失敗した場合は、作成も強制切替もせず作業を停止してユーザーへ報告する。stashを行わない。branch名を決める前に[`branch_pr_issue.md`](../../docs/development_standards/development_flow/branch_pr_issue.md)を引き、merge済みのbranch名を再利用していないかを確かめる。判定の中身は同fileが正本であり、ここへ写さない。
 4. `.design-records/YYYY/YYYYMM/`がなければ作成する。
 5. `.design-records/YYYY/YYYYMM/YYYYMMDD-slug/`を作成する。同名pathが既に存在する場合はsuffix追加や上書きをせず、停止して呼出し元へ返す。
-6. 実行月の一か月前（年を跨ぐ場合は前年12月）のdirectoryが存在し、その月の`summary.md`が未存在の場合だけ、[`summarize-previous-month.md`](summarize-previous-month.md)を読んで前月summaryを生成する。既存`summary.md`があれば何もしない。
-7. 作成したdirectoryの絶対pathを呼出し元へ返す。
+6. `.design-records/.gitignore`が、[見本](#gitignoreの見本)の`.gitignore.sample`の行（comment行を除く）をすべて持っているかを確かめる。fileが無い時を含め、足りない行があれば、足す行を示して利用者へ提案し、承認されたら足す。承認されなければ足さずに進み、引き継ぎ（`task-design-catch-up/`）の作業用fileを置く時に止まることがあると伝える。
+7. 実行月の一か月前（年を跨ぐ場合は前年12月）のdirectoryが存在し、その月の`summary.md`が未存在の場合だけ、[`summarize-previous-month.md`](summarize-previous-month.md)を読んで前月summaryを生成する。既存`summary.md`があれば何もしない。
+8. 作成したdirectoryの絶対pathを呼出し元へ返す。
 
 > この時点では`design.md`、`tasklist.md`、`roadmap.md`を作らない。
 
@@ -101,6 +102,7 @@ task-design専用子directory、`task_design_dir`探索、`steering.json`を作�
 ## .gitignoreの見本
 
 利用先repositoryは`prepare-design-record/.gitignore.sample`を`.design-records/.gitignore`へ複製して使う。`.sample`のままでは効かない。
+手順の6で、足りない行を足すことを提案する。task-designの引き継ぎは、作業用fileのdirectoryがignoreされていることを前提にし、確かめられなければ止まる（`task-design/work-handoff-contracts.md`）。
 
 ## このskillが絶対にやらないこと
 

@@ -1766,6 +1766,8 @@ requireText(thinkStandardsPath("advancing_discussion.md"), "「前の決定の�
 requireText(thinkStandardsPath("making_and_choosing_options.md"), "「揃うから」「既にあるから」という理由で推す。");
 requireText(thinkStandardsPath("making_and_choosing_options.md"), "- 「この案を推す理由は、別の場所でその形が選ばれた理由と同じか。その理由は、この問いにも当たるか」");
 
+// 設計の記録の置き場を用意する時に、.gitignore の見本の不足を提案する。
+requireText(skillPath("prepare-design-record/SKILL.md"), "6. `.design-records/.gitignore`が、[見本](#gitignoreの見本)の`.gitignore.sample`の行（comment行を除く）をすべて持っているかを確かめる。");
 // ログの役割。定常的に見る状態はログでなく app の data に置く。
 const logRole = docPath("development_standards/infrastructure/log_role.md");
 requireExists(logRole);
