@@ -6,6 +6,8 @@
 
 - **[naming/](./naming/README.md)** — 名前を付けるあらゆる場面と、名前の付いたものへ中身を足す場面で守る標準。判断基準（対象を問わない原則の core、対象種別ごとの file・method）と、手段（索引の what_to_try、検算の reverse_translation、レビューの review）を持つ。
 - **[entity_modeling/](./entity_modeling/README.md)** — エンティティ設計の判断基準。
+- **domain_driven_design/** — ドメイン駆動設計を採用する repository の基本。repository の context の宣言がある時だけ当てる。
+  - [core.md](./domain_driven_design/core.md) — 採用していると言える三つの状態、層ごとに置くもの・置かないもの、module の構成を設計で合意すること。正統に則っているかは論点にしない。
 - **development_flow/** — 開発の進め方の判断基準。
   - [branch_pr_issue.md](./development_flow/branch_pr_issue.md) — branch・PR・issue の対応と、merge が何を終わらせるか。
   - [work_scope.md](./development_flow/work_scope.md) — 作業中に出た判断や気付いた不備を、今の作業で扱うか。作業の目的の内外の判定と、目的の外の不備を拾うか切り出すか。

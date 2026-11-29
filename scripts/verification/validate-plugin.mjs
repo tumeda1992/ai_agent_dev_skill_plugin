@@ -1719,6 +1719,15 @@ for (const expected of ["通常進行への復帰", "実行環境の権限", "�
 requireText(skillPath("task-design/SKILL.md"), "議論だけを別child agentへ再委譲しない");
 for (const expected of ["作業指示、設計合意、工程移行の確認、command実行権限、公開許可", "設計合意や公開許可ではない", "合意に依存する実装を保留", "保存prefixがあっても公開しない"]) requireText(unattended, expected);
 
+// ドメイン駆動設計を採用する repository の基本。context の宣言がある repository だけに当てる。
+const dddCore = docPath("development_standards/domain_driven_design/core.md");
+requireExists(dddCore);
+requireText(dddCore, "`### ドメイン駆動設計の採用` が、採用を宣言している repository だけである。宣言が無い repository には当てない。");
+requireText(dddCore, "### 正統に則っているかを論点にしない");
+requireText(dddCore, "失敗は層で書く。class の種類の名前（service、command）で書くと");
+requireText(skillPath("tumeda-dev-plugin-context.md"), "### ドメイン駆動設計の採用");
+requireText(docPath("development_standards/README.md"), "[core.md](./domain_driven_design/core.md)");
+
 // 判断が外にも効くことを目的の外と読み、考えることごと切り出さない。
 requireText(docPath("development_standards/development_flow/work_scope.md"), "- 正しい判断のための問い: 「切り出そうとしているのは、作業か、考えることか」。");
 // 類義語へ置き換えて違いを示したつもりになる失敗の形。
@@ -1742,6 +1751,8 @@ requireText(docPath("development_standards/infrastructure/cost_judgment.md"), "�
 requireText(skillPath("task-design/templates/outcome-sections/caller-contracts.md"), "- 呼び出し方（名前、入力、結果）を、提供する側の責務と業務の決まりから決めたか。");
 requireText(skillPath("task-design/templates/outcome-sections/caller-contracts.md"), "- 提供する側だけで決めて作れる呼び出し方を、呼び出し元の作りが決まるまで待たせていないか。");
 requireText(docPath("development_standards/development_flow/work_scope.md"), "- 正しい判断のための問い: 「回す理由は、三つの条件のどれか。使う側の作りを待つ理由は、提供する側の中にあるか」。");
+requireText(dddCore, "で、呼び出し方を誰の都合で決めるかは、task-design の完成後の姿の [`caller-contracts.md`](../../../skills/task-design/templates/outcome-sections/caller-contracts.md) の判断基準が持つ。");
+forbidText(dddCore, "component_design/provider_and_consumer.md");
 // 利用者の言葉を言い換えて使う時は、原文と並べ、問うのは利用者しか持たない情報に関わる違いだけにする。
 requireText(thinkStandardsPath("receiving_feedback.md"), "## 補助: 利用者の言葉を言い換えて使う時は、原文と並べる");
 requireText(thinkStandardsPath("receiving_feedback.md"), "変わった点が利用者しか持たない情報（意図、優先順位、経験、制約）に関わる時だけ、利用者へ問う。");
