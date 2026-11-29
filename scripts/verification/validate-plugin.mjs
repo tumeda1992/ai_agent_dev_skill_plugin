@@ -1733,6 +1733,10 @@ requireText(thinkStandardsPath("making_and_choosing_options.md"), "- 「この�
 for (const expected of ["## 補助: 相手の案は、欠けを埋めた一番強い形と比べる", "## 補助: 技術の選択は、後続に強いる依存まで辿って比べる", "## 補助: 提案は、何が困るかの具体から書く"]) requireText(thinkStandardsPath("making_and_choosing_options.md"), expected);
 requireText(docPath("development_standards/infrastructure/cost_judgment.md"), "手段の額には、その手段が後続に強いる別の resource（経路等）の額も含める");
 
+// 利用者の言葉を言い換えて使う時は、原文と並べ、問うのは利用者しか持たない情報に関わる違いだけにする。
+requireText(thinkStandardsPath("receiving_feedback.md"), "## 補助: 利用者の言葉を言い換えて使う時は、原文と並べる");
+requireText(thinkStandardsPath("receiving_feedback.md"), "変わった点が利用者しか持たない情報（意図、優先順位、経験、制約）に関わる時だけ、利用者へ問う。");
+
 if (failures.length > 0) {
   console.error("plugin validation failed:");
   for (const failure of failures) {
