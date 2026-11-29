@@ -1729,6 +1729,13 @@ requireText(dddCore, "失敗は層で書く。class の種類の名前（service
 requireText(skillPath("tumeda-dev-plugin-context.md"), "### ドメイン駆動設計の採用");
 requireText(docPath("development_standards/README.md"), "[core.md](./domain_driven_design/core.md)");
 
+// 重い container image の build は CI へ任せる。仕組みは各 repository が持ち、標準は規約だけを持つ。
+const imageBuild = docPath("development_standards/infrastructure/image_build.md");
+requireExists(imageBuild);
+for (const expected of ["## 重い build は、repository の CI の build の仕組みへ任せる", "一方、手元に土台の image がある小さな作り直しは、手元で行う。", "## 仕組みは各 repository が持つ", "push の前に利用者の合意を取る。", "CI の権限が技術検証用の image の置き場へ push できる範囲は、名前で絞る。"]) requireText(imageBuild, expected);
+requireText(skillPath("task-design/SKILL.md"), "- **container imageのbuild:** 手元で重いbuildになる時は、repositoryのCIのbuildの仕組みへ任せる");
+requireText(docPath("development_standards/README.md"), "[image_build.md](./infrastructure/image_build.md)");
+
 // 判断が外にも効くことを目的の外と読み、考えることごと切り出さない。
 requireText(docPath("development_standards/development_flow/work_scope.md"), "- 正しい判断のための問い: 「切り出そうとしているのは、作業か、考えることか」。");
 // 新しいcodeの置き場は、そのcode自身の責務で決める。

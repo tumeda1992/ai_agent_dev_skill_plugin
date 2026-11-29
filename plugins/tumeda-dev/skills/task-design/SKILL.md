@@ -599,6 +599,7 @@ TBD 込みの初稿をユーザーに提示し、**構造への合意**を取る
 - 独立できる場合（プロダクトの API レスポンスを使うだけなど疎結合）: そのディレクトリに package.json / node_modules を持ち、独立した形で実行する
 - プロダクトのモジュールを使い回す場合: 動かせる形に必要な調整をする
 - **実行環境:** `maintenance-plugin-context`が返した技術検証用command・環境だけを使う。返されない時はhost実行・container実行のどちらも推測しない
+- **container imageのbuild:** 手元で重いbuildになる時は、repositoryのCIのbuildの仕組みへ任せる（[`image_build.md`](../../docs/development_standards/infrastructure/image_build.md)）
 - **成果物管理:** repository contextが出力先・ignore方針を返した時だけ従う。返されない時は、検証成果物の保存・commit可否を明示してから進める
 
 #### discussionを選んだ場合の境界

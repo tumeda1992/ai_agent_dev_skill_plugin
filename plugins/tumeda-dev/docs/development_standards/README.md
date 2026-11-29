@@ -21,6 +21,7 @@
   - [review_environment.md](./infrastructure/review_environment.md) — 本番へ入れる前の変更を、開発機の外の実物で確かめる review 環境をどう持つか。作ることを既定にし、止めている状態を既定にして使う時だけ起動する。
   - [cost_judgment.md](./infrastructure/cost_judgment.md) — 基盤の resource を構成に入れるかを費用で決める。ゼロは目指さないが、継続的な費用は一件の額ではなく積み上がった額で考える。
   - [decommissioning.md](./infrastructure/decommissioning.md) — 使わなくなった基盤の仕組みを消す時に、何を消し何を残すか。作ったもの・付けたものまで辿って一覧にし、共有されているものは残す。消す前に他から使われていないことを、消した後に一覧と実物が合うことを確かめる。
+  - [image_build.md](./infrastructure/image_build.md) — container image を手元で build するか、repository の CI で build するか。重い build は CI へ任せ、仕組みは各 repository が持つ。技術検証で使う時は、push の前に合意を取り、終わったら片付け、push の権限を名前で絞る。
 
 ## この群の引き方
 
