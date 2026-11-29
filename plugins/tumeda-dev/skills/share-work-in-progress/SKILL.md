@@ -23,9 +23,9 @@ none/endedでは既存処理へ進む。
 
 ## 目的と成果
 
-今いるbranchの内容を、依頼者がGitHub上で読める状態にする。成果は一つの起動で成立する。
+今いるbranchの内容を、依頼者がGitHub上で読める状態にする。成果は一つの起動で成立する。未commitの変更がある時は、その途中でcommitの計画への依頼者のokを受ける。
 
-- commitが無ければ、working treeの全部をuntracked含めて一つのcommitにする。
+- 未commitの変更があれば、`plan-commits`で意味の単位のcommitに計画し、依頼者のokを受けてから計画どおりにcommitする。
 - pushできるcommitが無ければ、空commitを作ってでもpushする。
 - 同じhead branchにopen PRが既にあれば、重複作成せずそのURLを返す。無ければ作る。
 
@@ -35,8 +35,12 @@ none/endedでは既存処理へ進む。
 
 `tasklist-executor`は「ユーザー動作確認が完了するまでcommit・push・PRを行わない」契約を持ち、公開は動作確認の後に来る。このskillは動作確認の**前**に呼ばれる。両者は公開の前提が逆であり、`tasklist-executor`が動いている最中の成果物へこのskillを重ねて呼ばない。
 
-このskillが作るcommitは、作業中の内容を見せるためのcommitであり、意味の単位になっているとは限らない。
-後から整理するかは利用者が決める。既にあるcommitの扱いは`plan-commits`に従う。
+このskillが作るcommitも、共有の後に同じbranchで作業が続けば、そのままPRの履歴として読まれる。
+そのため、作業の途中の内容でも、`plan-commits`で意味の単位に計画してcommitする。既にあるcommitの扱いは`plan-commits`に従う。
+
+- やってしまいがちな行動: 依頼文の「WIPな状態でコミットして」を、一つのWIPのcommitにしてよいと読む。依頼文の「WIP」は中身が作業の途中であることを指し、commitの形を指さない
+- それをやると何が起きるか: 意味を持たないcommitがPRの履歴に残る。作り直すにはforce pushが要る
+- 正しい判断のための問い: 「共有のために作るcommitも、後から履歴として読まれるか」
 
 ## 停止条件
 
@@ -53,7 +57,7 @@ current branchがremoteのdefault branchである場合、運用形態を推定�
 
 1. current branch、remoteの有無、default branch名を確認する。detached HEADまたはremote不在なら[停止条件](#停止条件)に従い停止する。
 2. current branchがdefault branchなら、[確認を取る条件](#確認を取る条件)に従い、commitする前に利用者へ確認を取る。承認されなければ停止する。
-3. 未commitの変更があれば、untrackedを含めてすべてstageし、一つのcommitにする。commit messageは`WIP: share work in progress`とする。
+3. 未commitの変更があれば、`plan-commits`で意味の単位のcommitに計画し、計画を依頼者へ示してokを受ける。okを受けたら、計画どおりにcommitする。okが無ければ、commitせずに停止する（[失敗の扱い](#失敗の扱い)）。
 4. commitするものが何も無く、かつremoteのdefault branchと同一HEADでPRを作れない場合だけ、空commitを作る。空commitはPRを成立させるための最小差分であり、見せるための差分ではない。
 5. current branchをpushする。rejectされたら停止し、remoteと分岐していることを報告する（[失敗の扱い](#失敗の扱い)）。
 6. default branchでなく、かつ`gh`が使える場合だけ、pluginの直下の`scripts/github/create_or_get_pr.sh`を呼ぶ。既にopen PRがあれば作成せずURLが返る。
@@ -72,6 +76,7 @@ script pathの起点はpluginの直下である。利用先repositoryからの�
 
 - pushがrejectされた場合: 停止する。commitは既に作られており、localには残る。force pushは行わない（[このskillが絶対にやらないこと](#このskillが絶対にやらないこと)）。利用者が分岐を解消してから呼び直す。
 - default branchでの不承認の場合: 停止する。commitを作る前に停止するため、working treeは変わらない。
+- commitの計画にokが無い場合: 停止する。commitを作る前に停止するため、working treeは変わらない。計画を直すfeedbackがあれば、`plan-commits`で計画し直して示す。
 
 ## このskillが絶対にやらないこと
 

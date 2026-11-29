@@ -1577,8 +1577,12 @@ requireText(planCommitsSkill, "一方、既にあるcommitを、履歴の単位�
 requireText(planCommitsSkill, "既にあるcommitの上へ、意味の単位で積む。書き換えるのは利用者が明示した時だけである。");
 forbidText(planCommitsSkill, "既存の保存commitを、履歴が整わないという理由だけで改変しない。");
 const shareWipSkill = skillPath("share-work-in-progress/SKILL.md");
-requireText(shareWipSkill, "このskillが作るcommitは、作業中の内容を見せるためのcommitであり、意味の単位になっているとは限らない。");
-requireText(shareWipSkill, "後から整理するかは利用者が決める。既にあるcommitの扱いは`plan-commits`に従う。");
+// 共有のためのcommitも、plan-commitsで計画し、利用者のokの後に意味の単位で作る。一つのWIPのcommitへ戻さない。
+requireText(shareWipSkill, "このskillが作るcommitも、共有の後に同じbranchで作業が続けば、そのままPRの履歴として読まれる。");
+requireText(shareWipSkill, "`plan-commits`で意味の単位のcommitに計画し、計画を依頼者へ示してokを受ける。");
+requireText(shareWipSkill, "正しい判断のための問い: 「共有のために作るcommitも、後から履歴として読まれるか」");
+forbidText(shareWipSkill, "commit messageは`WIP: share work in progress`とする");
+forbidText(shareWipSkill, "意味の単位になっているとは限らない");
 forbidText(shareWipSkill, "後からamendやrebaseで整理される前提を持つ");
 
 // 引き渡しへの合意を、提案の中身への合意として渡さない。
