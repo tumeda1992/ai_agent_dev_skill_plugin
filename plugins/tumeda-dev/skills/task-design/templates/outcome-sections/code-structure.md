@@ -41,7 +41,7 @@ src/lib/document-api/         ← 外部文書APIのclient（featuresに依存�
 - 呼び出し元が頼る名前とsignatureは`caller-contracts.md`を正とする。このsectionでは
   入口として参照するだけで、引数、結果、error、副作用を写さない。
 - domainの概念の定義、それを呼ぶ共通の言葉、その言葉が通じる範囲を選ぶ方針は、このsectionで決めない。
-- data schema、実行環境・deployの条件、security、performanceは、それぞれを扱うsectionへ送る。
+- data schema、実行環境・deployの条件、security、performanceは、それぞれを扱うsectionへ送る。部品の配置と繋がりは`infrastructure.md`へ送る。
 
 判断基準:
 - directory、module、classの名前が、domainまたは技術上の境目における責務を表すか。

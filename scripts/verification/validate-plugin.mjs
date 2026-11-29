@@ -95,7 +95,7 @@ const codexManifest = readJson(codexManifestPath);
 const claudeManifest = readJson(claudeManifestPath);
 const marketplace = readJson(".claude-plugin/marketplace.json");
 const codexMarketplace = readJson(".agents/plugins/marketplace.json");
-const expectedRelease = "10.0.1";
+const expectedRelease = "10.0.2";
 const claudePlugin = marketplace?.plugins?.find(
   (plugin) => plugin.name === "tumeda-dev",
 );
@@ -472,6 +472,7 @@ for (const fileName of [
   "data.md",
   "documentation.md",
   "file-deliverables.md",
+  "infrastructure.md",
   "interaction-flow.md",
   "research-findings.md",
   "runtime-and-configuration.md",
@@ -482,6 +483,10 @@ for (const fileName of [
   requireExists(outcomeSectionPath(fileName));
 }
 requireAbsent(outcomeSectionPath("public-contracts.md"));
+// インフラの構成の section は、catalog で選べ、README の並べ方に位置を持ち、費用の判断基準から書く場所へ辿れる。
+requireText(outcomeSectionPath("catalog.md"), "| `infrastructure.md` |");
+requireText(outcomeSectionPath("README.md"), "`infrastructure.md`は、同じ部品を扱う`interaction-flow.md`と`runtime-and-configuration.md`より前へ置く。");
+requireText("plugins/tumeda-dev/docs/development_standards/infrastructure/cost_judgment.md", "`### インフラの構成`の料金の欄に書く");
 for (const expected of [
   "outcome-sections/catalog.md",
   "outcome-sections/README.md",

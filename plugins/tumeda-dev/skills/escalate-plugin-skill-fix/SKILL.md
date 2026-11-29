@@ -97,6 +97,8 @@ Git rootが取得できない、またはこの判定だけではplugin reposito
 
 working directoryをplugin repositoryへ移す。作業branchは、`task-design`が呼ぶ`prepare-design-record`が作る。
 
+移ったら、作業branchを作る前に、既定branchをremoteの最新へ揃え、plugin repositoryの配布version（`plugins/tumeda-dev/.claude-plugin/plugin.json`の`version`）と、利用者の環境で実行中のpluginの版を比べる。plugin repositoryの方が新しければ、作業を始める前に利用者へpluginの更新と反映（[取り込みと反映](integrate-plugin-changes.md)の8）を案内し、反映の後に続ける。古い版のskillのまま始めると、plugin repositoryで変わった手順や記録の置き場と食い違う記録を作る。
+
 `prepare-design-record`は起動時のworking directoryを基準に`.design-records/`を解決する。working directoryの切り替えだけが、これから行う作業対象を`task-design`へ伝える唯一の手段である。切り替えを省略すると、`prepare-design-record`は利用先repository側の`.design-records/`を解決してしまい、提案は結局利用先repositoryに記録される。
 
 ### 起動するもの
