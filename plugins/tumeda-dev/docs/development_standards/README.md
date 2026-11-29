@@ -14,6 +14,7 @@
   - [version_upgrade.md](./development_flow/version_upgrade.md) — runtime・framework・library の version を、複数の版をまたいで上げる進め方。上げる前に基準を作り、一つの段には一種類の変更だけを入れ、大きく上げて動かない時だけ SemVer の上の桁から刻む。
 - **infrastructure/** — 基盤（cloud の resource とその構成、環境の分け方）の作り方の判断基準。
   - [log_retention.md](./infrastructure/log_retention.md) — ログをどれだけ残すか。application のログは無期限に残し、cloud の service が自分で持つログは service と一緒に消えてよい。
+  - [log_role.md](./infrastructure/log_role.md) — ログを何に使うか。ログは障害を調べる時の最終手段で、利用者が定常的に見る状態は app の data に持ち、画面か API で見せる。
   - [change_verification.md](./infrastructure/change_verification.md) — 基盤を作る・変えた後に、何を確かめれば完了とするか。変えた component の影響下にある動きを、すべて実物で確かめる。
   - [database_separation.md](./infrastructure/database_separation.md) — 開発の DB を本番と分けるか。個人用の service は共用してよく、他の人が使うことになる service や、溜まったデータを毀損しない形にしたい service は、分けるかを利用者と検討する。
   - [reference_implementation.md](./infrastructure/reference_implementation.md) — 基盤を建てる・変える時に、利用者が別の repository に持つ同じ形の基盤（参考実装）をどう使うか。最新を読んで同じ形を最初の案にし、差分だけを論点にする。
