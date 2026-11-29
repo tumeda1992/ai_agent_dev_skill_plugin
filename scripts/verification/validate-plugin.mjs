@@ -1737,6 +1737,9 @@ requireText(docPath("development_standards/infrastructure/cost_judgment.md"), "�
 requireText(thinkStandardsPath("receiving_feedback.md"), "## 補助: 利用者の言葉を言い換えて使う時は、原文と並べる");
 requireText(thinkStandardsPath("receiving_feedback.md"), "変わった点が利用者しか持たない情報（意図、優先順位、経験、制約）に関わる時だけ、利用者へ問う。");
 
+// 既にあった規則が読まれていたのに働かなかった時は、気づくことに頼っていたかまで降りる。
+requireText(thinkStandardsPath("starting_to_think.md"), "読まれていたのに働かなかった時は、その規則が、自分の場合に当たると気づくことに頼っていないかを見る。");
+
 if (failures.length > 0) {
   console.error("plugin validation failed:");
   for (const failure of failures) {
