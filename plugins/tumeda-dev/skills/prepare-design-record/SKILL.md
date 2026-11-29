@@ -81,6 +81,7 @@ basenameの日付部分から`YYYY`と`YYYYMM`を得て、次のpathを管理す
 - `tasklist.md | roadmap.md`: tasklist・roadmapに載せて実行する変更がある場合だけtask-designが合意済みdesignから作る排他的execution plan。
 - `discussion.md`: 実行の段取りの随時議論、段取り上の推論、他成果物へ収まらない背景。roadmapの時は`advance-roadmap`、tasklistの時は`tasklist-executor`を起動する側が書く。
 - `implementation_review.md`: 実装、review、validation、ユーザー動作確認後に判明したfeedback・ずれの正本。
+- `wrap-up-review.md`: task-designの締めくくりで、議論の記録から抜き出した利用者の訂正と、それぞれを扱った先の表。task-designが書く。
 - 必要時だけ`investigation.md`、`spike/`。
 - 実行の前提が崩れた時の記録`subagent_report/`、引き継ぎ中の一時成果物`task-design-catch-up/`、議論の内部log`internal-records/`。どれも追跡しない（下の「.gitignoreの見本」）。
 

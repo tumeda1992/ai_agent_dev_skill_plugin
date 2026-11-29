@@ -1796,6 +1796,13 @@ requireText(docPath("development_standards/README.md"), "### 新しい file と�
 requireText(docPath("development_standards/README.md"), "- 判断の問い: 「この群を作る理由を、今ある中身から言えるか。将来の中身を見込んだ名前になっていないか」");
 forbidText(docPath("development_standards/README.md"), "既存の群に当たらなければ新設する");
 
+// 締めくくりの再発防止の確認は、議論の記録から利用者の訂正を抜き出した表から行う。
+requireText(taskDesignWrapUp, "### 見直しの材料を、議論の記録から抜き出す");
+requireText(taskDesignWrapUp, "表の無い締めくくりを完了にしない。");
+requireText(taskDesignWrapUp, "- 判断の問い: 「この候補の一覧は、記録から抜き出したものか、自分の記憶から挙げたものか」");
+requireText(prepareDesignRecordSkill, "- `wrap-up-review.md`: task-designの締めくくりで、議論の記録から抜き出した利用者の訂正と、それぞれを扱った先の表。");
+requireText(skillPath("facilitate-discussion/SKILL.md"), "今のrepositoryがplugin repositoryでない時は、`escalate-plugin-skill-fix`へ渡す（既定は、元作業の保留メモ）。");
+
 // 骨格が立つ前提を根拠と並べ、言い直しや前提の上の問いへの答えを根拠にしない。
 requireText(taskDesignSkill, "骨格と一緒に、この骨格が立つ前提（別の答えに置き換えると、骨格の多くが変わるもの）を一覧にし、前提ごとに根拠を並べる。");
 requireText(taskDesignSkill, "  - 判断の問い: 「この前提の根拠に挙げた原文は、前提そのものを述べているか。自分の言い直しや、前提の上の問いへの答えではないか」");
