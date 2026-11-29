@@ -1719,6 +1719,8 @@ for (const expected of ["通常進行への復帰", "実行環境の権限", "�
 requireText(skillPath("task-design/SKILL.md"), "議論だけを別child agentへ再委譲しない");
 for (const expected of ["作業指示、設計合意、工程移行の確認、command実行権限、公開許可", "設計合意や公開許可ではない", "合意に依存する実装を保留", "保存prefixがあっても公開しない"]) requireText(unattended, expected);
 
+// 判断が外にも効くことを目的の外と読み、考えることごと切り出さない。
+requireText(docPath("development_standards/development_flow/work_scope.md"), "- 正しい判断のための問い: 「切り出そうとしているのは、作業か、考えることか」。");
 // 前提が変わった時の既決の決定は、要った理由で棚卸しする。
 requireText(thinkStandardsPath("questioning_existing.md"), "## 補助: 前提が変わった時の既決の決定は、要った理由で棚卸しする");
 requireText(thinkStandardsPath("questioning_existing.md"), "- 正しい判断のための問い: **「この決定が要った理由は、新しい前提でも残っているか」**");
