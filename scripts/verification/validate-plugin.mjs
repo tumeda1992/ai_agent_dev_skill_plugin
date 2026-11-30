@@ -795,6 +795,15 @@ const thinkStandardsFiles = [
 for (const relativePath of thinkStandardsFiles) {
   requireExists(relativePath);
 }
+// 汎用の思考作法を、具体のオペレーションの共通起動口へ変えない。
+for (const expected of [
+  "## 扱うことと扱わないこと",
+  "汎用であっても、仕事を実行するworkflow、tool・commandの操作、実行状態の監視・保存・再開の手順は対象外とする。",
+  "本文を外へ置き、この標準群から参照して運用処理を起動させるだけの形にも、同じ境界を適用する。",
+  "具体例の有無や、抽象的な表現かどうかで配置を決めない。",
+]) {
+  requireText(thinkStandardsPath("README.md"), expected);
+}
 requireText(thinkThroughSkill, "docs/think_standards/");
 forbidText(
   thinkThroughSkill,
