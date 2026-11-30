@@ -1867,6 +1867,19 @@ forbidText(skillPath("tasklist-executor/SKILL.md"), "11. ユーザーに動作�
 // Review boundaries, model roles, and unattended execution.
 for (const expected of ["正常な認可ユーザーの既存操作", "認可漏れの拒否", "部分保存のrollback", "未定義の並行操作の勝敗", "常設service費用"]) requireText(skillPath("exhaustive-review/SKILL.md"), expected);
 requireText(skillPath("exhaustive-review/templates/finding.md"), "全量固定の条件にしない");
+// 想定ケースは併用できる内部指示として選び、テーマ・対象・修正許可を置き換えない。
+requireText(skillPath("exhaustive-review/SKILL.md"), "| `cases` |");
+requireText(skillPath("exhaustive-review/SKILL.md"), "[ケースの使い方と一覧](cases/README.md)");
+for (const [path, title] of [
+  ["exhaustive-review/cases/README.md", "# レビューの想定ケース"],
+  ["exhaustive-review/cases/workflow-dry-run.md", "# ドライランの綻びから仕組みをレビューする"],
+  ["exhaustive-review/cases/preserve-behavior.md", "# 正常な挙動を保って不備をレビューする"],
+]) {
+  requireExists(skillPath(path));
+  requireText(skillPath(path), title);
+}
+requireText(skillPath("exhaustive-review/cases/README.md"), "[workflow-dry-run](workflow-dry-run.md)");
+requireText(skillPath("exhaustive-review/cases/README.md"), "[preserve-behavior](preserve-behavior.md)");
 requireOrderedText(
   skillPath("exhaustive-review/review-findings.md"),
   [
