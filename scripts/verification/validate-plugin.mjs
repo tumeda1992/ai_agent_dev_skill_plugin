@@ -986,9 +986,42 @@ requireText(runtimeContract, "- `blocked`: 必須入力・外部状態・権限�
 requireText(runtimeContract, "commandを実行しうる任意のskillが従う、実行環境に止められた時の規範は[`blocked_commands.md`](../../docs/agent_execution_standards/blocked_commands.md)が持つ。");
 requireText(callerContract, "それでも実行環境に止められた時の扱いは[`blocked_commands.md`](../../docs/agent_execution_standards/blocked_commands.md)に従う。");
 requireText(docPath("README.md"), "## 6群への入口");
-requireText(docPath("README.md"), "[agent_execution_standards/blocked_commands.md](./agent_execution_standards/blocked_commands.md)** — AI agent に作業を実行させる時に、AI agent と、それを動かす実行環境（host の実行許可の仕組み、sandbox、分類器等）の性質から起きる、AI agent に特有の詰まり方への対処の群。");
+requireText(docPath("README.md"), "[agent_execution_standards/](./agent_execution_standards/)** — AI agent に作業を実行させる時に、AI agent と、それを動かす実行環境（host の実行許可の仕組み、sandbox、分類器等）の性質から起きる、AI agent に特有の詰まり方への対処の群。");
 requireText(docPath("README.md"), "  - 判断の問い: 「この規範は、既存の群のどれか一つに収まるか。収まらないなら、開発・文書・思考のどの作業にも同じ形で効くか」");
 requireText(docPath("README.md"), "**[development_standards/](./development_standards/)** — 開発にまつわる標準（命名、エンティティ設計、開発の進め方、基盤）");
+
+// 復帰確認を元作業の再実行と分け、実行規範・処理・検証を対応させる。
+const cloudRecoveryStandard = docPath("agent_execution_standards/cloud_environment_recovery.md");
+for (const expected of [
+  "# クラウド環境の待機・復帰確認",
+  "## 監視する条件と実行する場所を確かめる",
+  "## 接続中に処理と再開点を準備する",
+  "## 待機を通知し、実際の作業先を確認する",
+  "## 結果を元作業へ返し、照合して再開する",
+  "## 停止・監視不能・実行hostの終了を区別する",
+  "監視処理は、元作業の書込み・commit・pushを再実行しない。",
+  "現時点のscriptはCodexのクラウド環境に特化している。",
+  "Claudeでも方針は共通だが、scriptやadapterは実行環境やtoolに応じて変わり得る。",
+]) {
+  requireText(cloudRecoveryStandard, expected);
+}
+for (const path of [
+  `${pluginRoot}/scripts/cloud-environment/watch-cloud-environment.js`,
+  `${pluginRoot}/scripts/cloud-environment/probe-cloud-workspace.sh`,
+  "scripts/verification/test-cloud-environment-recovery.mjs",
+]) {
+  requireExists(path);
+}
+requireText("README.md", "node --test scripts/verification/test-cloud-environment-recovery.mjs");
+for (const path of [
+  `${pluginRoot}/scripts/cloud-environment/watch-cloud-environment.js`,
+  `${pluginRoot}/scripts/cloud-environment/probe-cloud-workspace.sh`,
+]) {
+  requireText(path, "現時点ではCodexのクラウド環境");
+  requireText(path, "Claudeでも");
+  requireText(path, "変わり得る");
+}
+requireText(`${pluginRoot}/skills/tumeda-dev-plugin-context.md`, "`plugins/tumeda-dev/docs/agent_execution_standards/`");
 
 const runtimeProfiles = `${pluginRoot}/model-profiles.md`;
 requireText(runtimeProfiles, "## 推論強度の基準");
