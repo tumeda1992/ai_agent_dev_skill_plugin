@@ -1521,3 +1521,324 @@ READMEと003の選別の本文から読む入口、および対応validatorは `
 編集後のskill-update-reviewは切り出し候補なし。origin単位のdoc-enricherも、本文と既存の正本が持つ内容を重ねる追加提案なし。
 詳細は[005の確認](validation-005.md)。作業branchへ適用・局所確認済み、未配布。専門や実際の商品画像の処理を新たに実行して効果を測定した結果とはしない。
 001〜004を保ち、006以降の未合意の本体変更を混ぜていない。次は006の環境障害時の待機・保全・復帰と再開を、利用できる手段とownerから吟味する。
+
+## 論点6: クラウド環境の待機・復帰確認をどこで実行し、元作業への再開とどう分担するか
+
+**ステータス:** 応答待ち
+
+**種別:** レビュー指摘
+
+**重さ:** 一つずつ考える（波及: 中。実行環境を使う入口と再開に関わる。確かめる手間: 中。既存のrecipeと提供元の手段・所有範囲を照合する。他は小）
+
+### イテレーション0（論点6）: 既存の監視機構を起点に、外側での待機と実作業の復帰をつなぐ
+
+#### 提案0（論点6）
+
+環境へ接続できなくなった時、「書けない」で終了せず、環境の外側で待機を伝え、実際に使えることを確かめて元作業へ返す共通処理を作るか。
+既存の監視recipeは通常の復帰を確認できるが、状態APIの応答待ち中には継続の通知が止まる。停止した環境からprobeを読めない時の準備も共有する必要がある。
+
+##### a. （推奨）エージェント実行規範と共通helperに、待機・通知・復帰確認を持たせる
+
+環境外のtool実行側が使う処理をpluginへ収める。元のworkflowが再開点を渡し、処理は状態と実作業先を確かめて返す。
+元作業の照合と続きを実行する責任はcallerに置く。待機処理から元の書込みやcommit・pushを再実行しない。
+環境内のshellだけでなく、実行できる側に処理を準備することがこの案の要点になる。
+
+###### 今回変更する全対象
+
+rootはplugin repository。今回の採否で一体として変える範囲だけを示す。
+
+```text
+plugins/tumeda-dev/
+├── docs/
+│   ├── README.md                                  更新: 実行規範の群への入口
+│   └── agent_execution_standards/
+│       ├── blocked_commands.md                     維持: 実行許可による拒否
+│       └── cloud_environment_recovery.md            新規: 待機・復帰確認の契約
+├── scripts/cloud-environment/
+│   ├── watch-cloud-environment.js                   新規: 環境外の監視recipe
+│   └── probe-cloud-workspace.sh                     新規: 作業先・branch等と実読書きの確認
+└── skills/tumeda-dev-plugin-context.md              更新: 配置の案内と検証command
+scripts/verification/
+├── test-cloud-environment-recovery.mjs              新規: 待機とprobeの回帰test
+└── validate-plugin.mjs                              更新: 新規契約と入口のassertion
+README.md                                           更新: 新testの実行command
+```
+
+新たなskill・agent・常駐daemonは作らない。contextの更新は配置とcommandの案内であり、動的な再開点をcontextへ保存する変更ではない。
+元作業の旧recipe・probe・testは比較元として保ち、利用先repositoryにplugin本文を複製しない。
+既存の各SKILL.mdからの準備・障害時の呼出し・再開への具体的な接続は、依存する論点7で扱う。原の006はその接続まで終わって初めて完了とする。
+
+###### 新規の実行規範の構造と内容
+
+`plugins/tumeda-dev/docs/agent_execution_standards/cloud_environment_recovery.md`を、環境外の復帰確認と元作業への返却の契約として作成する。
+
+```text
+# クラウド環境の待機・復帰確認
+├── ## 監視する条件と実行する場所を確かめる
+│   └── transport障害と許可拒否を分け、選択した環境と使えるtoolを確かめる。
+│       starting等で提供されるnative待機と明示指示を優先する。
+├── ## 接続中に処理と再開点を準備する
+│   └── recipe・probe本文・環境ID・作業先・branch・HEAD等の照合条件を実行側へ保持する。
+│       未完の操作と正本の参照を渡す。session cacheと実データの外部保全を区別する。
+├── ## 待機を通知し、実際の作業先を確認する
+│   └── 現在の状態観測と実probeを組み合わせ、toolの応答待ち中にも待機を通知する。
+│       nonceと一時fileの読書きで確認し、古い応答やrunning表示だけでは復帰にしない。
+├── ## 結果を元作業へ返し、照合して再開する
+│   └── readyは接続先が使えるという結果。元作業側が部分書込み・Git・必要なremoteを照合する。
+│       曖昧な操作結果を失敗と決めつけず、完了済みの処理を重複させない。
+└── ## 停止・監視不能・実行hostの終了を区別する
+    └── 明示された停止・障害、監視の能力不足、接続先変更をそれぞれ返す。
+        hostや会話の終了を越える監視は保証せず、続けられることと失ったことを伝える。
+```
+
+本文の固定する契約文は「監視処理は、元作業の書込み・commit・pushを再実行しない。」。
+復旧時間や停止原因の推測、providerの設定変更・再起動方法、許可拒否の迂回は含めない。
+保全できる場合は、既存の権限で実ファイルの退避やWIP commit・push等を行う。短いsummaryや同じ停止対象内のarchiveだけを外部保全と呼ばない。
+合意した構造で実fileを作成後、その本文へdocument-reviewを通す。
+
+###### helperへ渡すものと、返すもの
+
+既存recipeの `watchCloudEnvironment(config, api)` を起点に、Codex Cloudのtool実行側で動くJavaScript recipeとして共有化する。
+別hostでtoolが違えば、そのhostの提供手順へ戻す。未知のadapterを推測して動かさない。
+
+| 境界 | 内容 |
+| --- | --- |
+| callerが接続中に保持する入力 | 選択中の環境ID、repository root、期待するbranchと準備時HEAD、probe本文、再開点と未完の操作。recipe本体も環境から再読込できなくなる前に実行側へ保持する |
+| 実行能力 | status・exec・yieldしたexecのpoll、利用者へのnotify、実行側のcache。既存のtool discoveryを使い、欠けた能力で動くふりをしない |
+| 待機 | 既存の既定値はpoll間隔15秒・継続通知45秒として残すが、実装の既定値でありprovider仕様とは呼ばない。通知はstatus/probeのawaitから独立して出す |
+| probe | rootとGit repository、branch、HEAD、fresh nonce、一時fileの書込みと読返しを確認して掃除する。業務fileを書き換えない。cacheしたprobe本文から動き、停止先のprobe fileを読むことへ依存しない |
+| `ready` | 現在の観測と同一接続先の実probeが成功。元作業の完了状態を意味しない。準備した再開点をcallerへそのまま返す |
+| `needs_review` | 環境・branch・HEADの相違、nonce不一致、実書込み不可などを根拠付きで返す。元作業側が自力で照合できれば照合し、一律のユーザー承認要求にしない |
+| `blocked` / `monitor_unavailable` | 現在の明示停止・障害と、必要toolや準備済みsourceの不足を区別して返す。未確認を正常へ丸めない |
+
+HEADが変わった場合、直前のcommitが実は成功した可能性もあるため、失敗扱いでcommitを再実行しない。callerが実態を確認して照合条件を更新する。
+長いtool応答を待っている時も通知するが、時間の経過だけで起動待ち全体を打ち切らない。提供されたnative待機の終了条件を優先する。
+終了時は通知timerとprobeの一時fileを片付ける。切断で掃除自体ができなければ、その未確認を残す。
+
+###### 既存の入口と検査の全差分
+
+以下の差分は `proposals/006-recovery-entry.patch` に保存する。新規本文とhelper・testの作成は、上の構造・契約への合意後に行う。
+この差分を本体へ適用したという意味ではない。
+
+```diff
+--- a/plugins/tumeda-dev/docs/README.md
++++ b/plugins/tumeda-dev/docs/README.md
+@@ -2,7 +2,7 @@
+ 
+ ## 6群への入口
+ 
+-- **[agent_execution_standards/blocked_commands.md](./agent_execution_standards/blocked_commands.md)** — AI agent に作業を実行させる時に、AI agent と、それを動かす実行環境（host の実行許可の仕組み、sandbox、分類器等）の性質から起きる、AI agent に特有の詰まり方への対処の群。人も AI も従う開発・文書・思考の規範は、それぞれの群に置く。実行環境に command を止められた時の規範を持つ
++- **[agent_execution_standards/](./agent_execution_standards/)** — AI agent に作業を実行させる時に、AI agent と、それを動かす実行環境（host の実行許可の仕組み、sandbox、分類器等）の性質から起きる、AI agent に特有の詰まり方への対処の群。人も AI も従う開発・文書・思考の規範は、それぞれの群に置く。実行許可による command の拒否と、クラウド環境の接続障害時の待機・復帰確認を扱う
+ - **[common_standard/function_migration_policy.md](./common_standard/function_migration_policy.md)** — 機能・仕様の移行（file分割、owner変更、skill間・plugin間移植等）で意味を全量保存するための共通規範
+   - 群の範囲: 他の群（`development_standards/`、`documentation_standards/`、`think_standards/`）のどれか一つに収まらず、それら複数の群の作業（開発、文書、思考）に同じ形で効く規範だけを置く。
+   - 置かないもの: どれか一つの群に収まる規範はその群へ、特定の skill や工程にだけ効く手順・契約はその skill の中へ置く。「複数の skill が使う」ことだけを理由にここへ置かない。使う場面が一つの群に収まるならその群へ、どの群にも収まらないなら、その主題の群を作るかを決める。
+--- a/plugins/tumeda-dev/skills/tumeda-dev-plugin-context.md
++++ b/plugins/tumeda-dev/skills/tumeda-dev-plugin-context.md
+@@ -25,7 +25,7 @@
+ | `plugins/tumeda-dev/docs/documentation_standards/` | docsの書き方・構造化 | skill本体やdocsを書く時、`document-review` の観点として読む |
+ | `plugins/tumeda-dev/docs/development_standards/` | 開発にまつわる標準（命名、エンティティ設計、開発の進め方、基盤） | 名前を付ける・設計する・開発の進め方を決める時に、群のREADMEから辿る |
+ | `plugins/tumeda-dev/docs/common_standard/function_migration_policy.md` | 機能・仕様の移行で意味を全量保存する、複数の群に効く規範 | file分割、owner変更、skill間・plugin間移植の時 |
+-| `plugins/tumeda-dev/docs/agent_execution_standards/blocked_commands.md` | AI agentに特有の詰まり方への対処 | 実行環境にcommandを止められた時 |
++| `plugins/tumeda-dev/docs/agent_execution_standards/` | AI agentに特有の詰まり方への対処 | 実行許可でcommandを止められた時、クラウド環境への接続が失われた時 |
+ | `plugins/tumeda-dev/skills/maintenance-plugin-context/maintenance_policies/migration.md` | 他repositoryとの移植・追随・逆輸入の規約 | 他repositoryから移植してpluginを育てる時に、`AGENTS.md` の指示で読む |
+ | 各skill directoryの `SKILL.md` | そのskillの実行手順とownership | そのskillを起動した時 |
+ | 各skill directoryの内部指示（`SKILL.md` から辿る `*.md`） | `SKILL.md` がそのfileへ割り当てた工程 | `SKILL.md` の実行経路がそのfileを読むよう指示した時 |
+@@ -162,6 +162,8 @@
+   - repository rootで実行する。成功時は `task-design handoff tests passed` を出力する。
+ - `node --test plugins/tumeda-dev/skills/facilitate-discussion/scripts/inspect-discussion.test.mjs`
+   - repository rootで実行する。Node標準のtest runnerで、`facilitate-discussion` の読取helperを自己testする。
++- `node --test scripts/verification/test-cloud-environment-recovery.mjs`
++  - 環境外の監視・待機通知・復帰probeを、状態APIのmockと一時Git repositoryで検証する。実環境の停止は行わない。
+ 
+ ### 全体 lint command
+ 
+--- a/README.md
++++ b/README.md
+@@ -14,7 +14,8 @@
+ ## 変更時の検証と前提
+ 
+ - このrepositoryは `node scripts/verification/validate-plugin.mjs`、`node scripts/verification/test-task-design-handoff.mjs`、
+-  `node --test plugins/tumeda-dev/skills/facilitate-discussion/scripts/inspect-discussion.test.mjs` で検証する。
++  `node --test plugins/tumeda-dev/skills/facilitate-discussion/scripts/inspect-discussion.test.mjs`、
++  `node --test scripts/verification/test-cloud-environment-recovery.mjs` で検証する。
+   新scriptは `node --check` も実行する。
+   assertion（`requireText` / `requireExists` / `requireFrontmatter` / `requireAbsent` / `forbidText` / `requireOrderedText` 等）でskillとdocsの内容を検査する。
+   helper自己testはNode標準のtest runnerを使う。
+--- a/scripts/verification/validate-plugin.mjs
++++ b/scripts/verification/validate-plugin.mjs
+@@ -986,9 +986,32 @@
+ requireText(runtimeContract, "commandを実行しうる任意のskillが従う、実行環境に止められた時の規範は[`blocked_commands.md`](../../docs/agent_execution_standards/blocked_commands.md)が持つ。");
+ requireText(callerContract, "それでも実行環境に止められた時の扱いは[`blocked_commands.md`](../../docs/agent_execution_standards/blocked_commands.md)に従う。");
+ requireText(docPath("README.md"), "## 6群への入口");
+-requireText(docPath("README.md"), "[agent_execution_standards/blocked_commands.md](./agent_execution_standards/blocked_commands.md)** — AI agent に作業を実行させる時に、AI agent と、それを動かす実行環境（host の実行許可の仕組み、sandbox、分類器等）の性質から起きる、AI agent に特有の詰まり方への対処の群。");
++requireText(docPath("README.md"), "[agent_execution_standards/](./agent_execution_standards/)** — AI agent に作業を実行させる時に、AI agent と、それを動かす実行環境（host の実行許可の仕組み、sandbox、分類器等）の性質から起きる、AI agent に特有の詰まり方への対処の群。");
+ requireText(docPath("README.md"), "  - 判断の問い: 「この規範は、既存の群のどれか一つに収まるか。収まらないなら、開発・文書・思考のどの作業にも同じ形で効くか」");
+ requireText(docPath("README.md"), "**[development_standards/](./development_standards/)** — 開発にまつわる標準（命名、エンティティ設計、開発の進め方、基盤）");
++
++// 復帰確認を元作業の再実行と分け、実行規範・処理・検証を対応させる。
++const cloudRecoveryStandard = docPath("agent_execution_standards/cloud_environment_recovery.md");
++for (const expected of [
++  "# クラウド環境の待機・復帰確認",
++  "## 監視する条件と実行する場所を確かめる",
++  "## 接続中に処理と再開点を準備する",
++  "## 待機を通知し、実際の作業先を確認する",
++  "## 結果を元作業へ返し、照合して再開する",
++  "## 停止・監視不能・実行hostの終了を区別する",
++  "監視処理は、元作業の書込み・commit・pushを再実行しない。",
++]) {
++  requireText(cloudRecoveryStandard, expected);
++}
++for (const path of [
++  `${pluginRoot}/scripts/cloud-environment/watch-cloud-environment.js`,
++  `${pluginRoot}/scripts/cloud-environment/probe-cloud-workspace.sh`,
++  "scripts/verification/test-cloud-environment-recovery.mjs",
++]) {
++  requireExists(path);
++}
++requireText("README.md", "node --test scripts/verification/test-cloud-environment-recovery.mjs");
++requireText(`${pluginRoot}/skills/tumeda-dev-plugin-context.md`, "`plugins/tumeda-dev/docs/agent_execution_standards/`");
+ 
+ const runtimeProfiles = `${pluginRoot}/model-profiles.md`;
+ requireText(runtimeProfiles, "## 推論強度の基準");
+```
+
+###### 適用後に何を確認して、このブロックを確定するか
+
+既存の九テストが確認していた状態遷移・現在性・環境の取り違え・branch・nonce・yieldしたprobe・実repositoryの読書きと未commit変更の保持を、共有処理でも確認する。
+今回再現したstatus応答待ちとprobe応答待ちの継続通知、終了後のtimer停止、workspace上のprobe fileを読めないcacheだけの実行、HEAD変更、能力不足を追加する。
+監視処理が元作業の書込みやcommit・pushを呼ばないことも、呼び出したcommandと副作用から確認する。
+一時Git repositoryで実probeを動かし、既定検査・参照・script構文・本文reviewを行う。本物の環境を意図的に止める試験はしない。
+合意後の実装でこの契約を満たせないことが分かれば、結果を隠さずこの論点へ戻す。
+局所確認後、論点7で呼出しを接続する。共有helperだけの確認をもって、全workflowからの復帰が検証済みとはしない。
+
+##### b. 待機・復帰確認を独立の環境回復skillとして提供する
+
+同じ環境外の監視とprobeを、専用skillの責務としてまとめる。callerが再開点を渡し、skillは利用可能性だけを返すため、元作業の専門判断と再実行の責任はcallerへ残せる。
+専用の起動名と入口を持てる利点がある。一方で、元workflowからの準備と障害時の呼出しは依然必要で、環境側のskill本文を切断後に読めない問題も別途準備が要る。
+新しいskillを起動・引き渡す境界が増えるのに対し、今回は既に実行中のworkflowの接続障害を回復する処理であるため、aの共通の実行規範とhelperを推す。
+
+thinkのエラー標準だけへ書く案とexhaustive-reviewだけへ足す案も検討した。前者は実行能力・状態・再開契約の置き場にならず、後者は他workflowを救わないため、今回の出口には選ばない。
+提供元のruntime skillへ返す価値はあるが、こちらから変更・配布したことにはできず、それだけで今回のplugin側の不足を解消済みにはしない。
+
+#### 検討記録（論点6・イテレーション0）
+
+##### 原の要求と、今回確認する前提
+
+利用者は、環境へ書けないことを報告するだけで終わらず、簡易な監視を用意し、待機中であることを伝え、復帰したら作業と議論を再開するよう指示した。
+原の006には、切断と再接続timeout、状態APIのrunningと実shellのofflineが一致しない再発、実データの保全とcommit・push、既存の監視recipeと復帰probeが記録されている。
+停止の原因・寿命・復旧時間・端末や回線の効果は未確認であり、具体的なprovider仕様へ推測で埋めない。
+特に、停止した環境の内側だけのdaemonでは環境全体の停止を監視できず、会話や実行hostの終了を越える常駐も約束できない。
+現在の同一環境は、このturnのstartingの通知の後、提供された待機toolがreadyを返し、repository・branchの読取と承認済みの005の変更・検査に成功している。
+この成功を長い停止の再現試験や、全ての復帰条件の証明にはしない。
+
+##### 調査: 監視recipeと今使える提供元のtoolを、実行hostと復帰確認から比べる
+
+###### 問い・探索範囲・方法
+
+原の006の監視用JavaScript・probe・テスト・使い方と、現在のCloud Environmentのruntime skillと変更・診断のreferenceを照合する。
+提供元のstatus toolで現在の観測を確認するが、読み書きの実確認と分け、診断logや秘密の値は取得・保存しない。
+pluginのruntime関連の入口・共通の障害対処・context準備の責務も調べ、今回のrepositoryで修正できるものと提供元が持つものを区別する。
+既存recipeのadapterと状態名が今のtoolでも使えるか、sourceを環境から読めない間に実行できるか、環境の取り違えと未完の書込みの重複を防げるかを確認する。
+比較に必要な事実とroot causeの推測を分け、本物の環境を意図的に止める変更、設定変更による再起動、外部providerへの送信は行わない。
+
+###### 提供元と既存recipeで確認した現状
+
+提供元の現行runtime skillを読み、現在の環境のstatus toolを確認した。選択中の同一環境で、desired_phaseとobserved_phaseはrunning、observations_currentはtrue、connectivityはconnected、failureはnullだった。
+この観測は現在の正常な状態の証拠であり、切断の原因や長いofflineからの復旧保証ではない。診断log・秘密の値は取得していない。
+現行の変更手順は、設定の変更と配布・他taskへの反映を区別し、draftの保存を実行・再起動と同一視していない。提供元の実装や配布を、このrepositoryの変更として扱わない。
+startingの通知がある対象には、現在の実行指示が提供する待機toolを使い、時間だけで取消さない。この規則は補助recipeの独自timeoutへ置き換えない。
+
+既存recipeとprobeの全体を読んだ。現在のstatus toolの命名と、environment_id、observed_phase、observations_current等の読取は、recipeのadapterと対応している。
+recipeは状態の現在性、環境ID、branch、nonce付きprobeの実際の読み書きを確認し、書込みやcommitを再実行しない構成になっている。
+一方、状態APIとprobeの呼出しをawaitしている間は、待機通知の判定へ到達しない。長い呼出し待ちでも通知を続けられるかは、今の正常応答と既存mockの試験だけでは確認できていない。
+sourceとconfigだけのcache、環境側に残るprobeへの依存、同一sessionのcacheと実行hostを越える保全の違いも、共有化の際の条件として残る。
+
+既存のagent_execution_standardsは、hostやsandboxに起因するagent固有の詰まり方を対象にしており、環境障害の実行・復帰は思考標準よりこちらの範囲に合う。
+既存のblocked_commandsは実行許可による拒否の規範である。transport障害を許可拒否として扱うことも、許可拒否を一時障害として再試行することも避ける。
+exhaustive-reviewには環境障害の切分けと再開、長い呼出しのdeadlineの指示があるが、全workflowの共通の監視機構にはなっていない。
+
+##### 検証: 旧recipeの現行toolへの適合と、応答待ち中の通知を分けて確かめる
+
+###### 主張・合格条件・方法
+
+元作業の既存九テストを実行し、状態遷移と実probeの既存の保証が今も確認できるかを見る。
+状態APIが短時間応答を保留するmockを別に作り、heartbeatの時間が過ぎた間に待機通知が実際に出るかを確かめる。再現成功は修正成功とは区別する。
+現在の正常な環境では、既存recipeをエージェント側で実行し、今回のplugin作業先とbranchに対する一時fileの読み書きを確認する。
+本物の環境は停止せず、アプリケーションの書込み・commit・pushはprobeから再実行しない。
+これらの結果から、既存の持ち越せる能力と、共有化に必要な修正・入口の責務を分け、具体案にする。
+
+###### 実行した結果と、共有化の修正点
+
+元作業の既存九テストは全て成功した。起動中・transport失敗・古い観測・環境IDやbranchの変更・nonce不一致・yieldしたprobe・実際の一時repositoryでの読書きと未commit変更の保持を、既存の範囲で確認できた。
+現在の正常な環境では、既存recipeを環境外のtool実行側で起動し、今回の作業先とbranchに対するprobeが一回で成功してreadyを返した。通常応答でのAPI adapterと実probeの適合は確認できた。
+これは切断からの実際の復帰を再現した試験ではない。
+
+別の[応答待ち中の通知の再現](evidence/006-pending-status-notice.mjs)では、heartbeatを5msとして状態APIの応答を30ms保留した。
+その間の通知は開始時の一件だけで、継続待機の通知は0件だった。状態APIを応答させるとreadyまで進んだ。
+この再現の成功は、通知の欠けが確認できたという意味であり、修正後に待機通知が機能したという結果ではない。
+既存の九テストの成功だけではこのケースは確認できていなかった。
+
+共有化では、既存の状態判定と実probeの能力を保ち、呼出し待ち中にも独立して待機通知を出すことを修正点にする。
+環境からsourceを読めない時も動かせるよう、recipeだけでなく必要なprobe本文と作業先の確認条件も、接続中に実行側へ準備する。
+環境ID・作業先・branchに加え、準備時のHEAD等の照合に使う根拠を保持し、変わっていれば元作業側が照合してから再開する。
+監視処理はアプリケーションの未完の書込み・commit・pushを実行せず、使えることと、再実行してよいことを分ける。
+
+###### 回復の処理と、workflowへの入口を二つの判断に分ける
+
+006は共有処理があるだけでも、入口に「待つ」と書くだけでも完了しない。
+共通の待機・通知・実probeを一つの責務として成立させ、その契約を使って各workflowが接続中の準備と障害時の呼出し・元作業の再開を行う必要がある。
+一方、回復の機械的な処理の採否と、既存のworkflowのどの位置へ接続するかは独立の判断である。006の根拠のない全skill一律の手順を先に決めない。
+論点6は前者、論点7は論点6へ依存する入口と再開の接続として分け、原の006の受領は両方が済むまで完了にしない。
+現在の論点6のtitleを、その一つの採否に合わせて具体化する。原の006の範囲は縮めない。
+
+##### 判断: 環境外の待機と復帰確認を、エージェント実行規範と共通処理にするか
+
+###### 必要条件と、今回の変更の境界
+
+採用する処理は、状態を現在の観測として扱うこと、実際の作業先と読み書きを確かめること、長い呼出し待ちでも通知すること、元の未完処理を勝手に再実行しないことを満たす必要がある。
+接続中にsourceとprobeと照合条件を準備し、同一sessionのcacheと実データの保全を別に扱う。
+提供元の待機toolと明示指示を優先し、環境内だけのdaemonで環境全体の停止を監視したことや、実行hostを越える常駐を約束しない。
+配置はthinkのエラーの標準、特定のレビューskillだけへの追加、agent_execution_standardsの共通の処理を比較する。
+今回は共通の回復の処理と実行契約を決め、既存の各SKILL.mdへの入口・再開の接続は論点7で具体化する。外部の提供元の実装や配布を変更したとは扱わない。
+
+###### 原の要求と、今回の実行hostの変化
+
+元の006に対応する利用者の原文:
+
+> じゃああなたの方で状態を監視する仕組みを簡易的に作って、それで待機してるから待ってくれとか言ってくれよ。書き込めない（以上）じゃねぇよ。これもescalate案件。AIエージェントが提供しているクラウド環境では、xxの条件かタイミング（わからないからあなた埋めて）で環境がunavailbleになるから、その場合path/to/dir/hoge.shで状態監視し、ユーザにはその旨を伝え、アクティブになったら、作業や議論を再開する、って。
+
+今回の提案準備中にも、tool実行側から「exec runtime was replaced」「Stored values and running cells were lost」の通知があった。
+対象の一時fileが未作成であることとdiscussionの保存状態を新しい呼出しで確認し、その未実施部分から続けた。環境のshellと作業fileはその後も使えた。
+この事象は元の長い環境停止と同じ原因とは判断できないが、実行側のcacheもhostの置換を越える保全ではないことを具体的に示す。
+監視の常駐を約束せず、cacheが失われて再取得もできない時は監視不能として伝える境界を、提案の停止条件に含めた。
+
+###### 比較した結果と引き受ける代償
+
+実行中のworkflowが外部環境の利用可能性を取り戻す共通処理として、agent_execution_standardsとpackaged helperを推す。
+専用skillでも同じ境界は守れるが、呼出しの準備は消えず、切断中に読めないsourceを先に保持する必要も同じである。新しいskillの起動境界を増やす利益より、既存workflow内で実行するhelperの方が今回の責務に合うと判断した。
+代償は、Codex Cloud向けadapterとpackaged scriptの保守が増えること。実行hostとtoolを明示し、他hostの未対応を隠さず、providerの明示待機を優先して変更を追随させる。
+監視だけを切り出して完了とせず、接続中の準備・障害時呼出し・復帰後照合を論点7へ渡し、原の006の未完に数える。
+helperの契約と新規文書のoutlineは提示できるが、まだ新規本体を作成しておらず、修正後の回帰test・本文reviewは未実施である。
+
+###### 提示前の記録と差分の確認
+
+入口・context・root README・validatorの四fileのpatchは、現在の正本に対する適用確認と、一時コピーへの実適用に成功した。変更後validatorの構文検査も成功した。
+discussionへ埋めた差分と保存patchは一致し、論点1〜5の確定履歴は変更していない。discussion helperは七論点・問題0であり、二文書14ローカルlinkの問題も0。外部二linkは取得していない。
+fence外の空白と再現scriptの構文を確認した。006による本体・script・root READMEの変更はなく、新規実行規範と共有helper・回帰testも未作成である。
+この確認は提案を判断できる記録の確認であり、未作成の006の修正版が動いたという試験結果ではない。
+
+#### 提案0へのフィードバック（論点6）
+
+## 論点7: 接続中の準備・障害時の呼出し・元作業の再開を、既存workflowのどこへ接続するか
+
+**ステータス:** 依存先待ち
+
+**種別:** レビュー指摘
+
+**重さ:** 一つずつ考える（波及: 中。実行環境を利用する既存workflowの入口と再開が変わる。確かめる手間: 中。各ownerの実際の呼出しと戻り先を確かめる。他は小）
+
+**依存先:** 論点6（共有する待機・復帰確認の責務と入力・結果が決まれば、準備をする入口と、呼び出し後に照合して戻る場所を具体化できる）
+
+原の006の要求は、監視処理の存在だけでなく、使えなくなったら実際に待機・通知し、復帰したら元作業へ戻ることまでを含む。
+論点6の契約に従い、接続中のcache準備、エラーの切分け、提供元の待機の優先、監視の呼出し、保存済み・未実行・結果不明を照合して戻る既存のownerを対象にする。
+論点6の答えが未決のため、今は各SKILL.mdの修正文面を作らず、合意も求めない。006の受領は本論点の適用・確認まで未完とする。
