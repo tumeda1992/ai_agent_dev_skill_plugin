@@ -28,7 +28,7 @@
 ## 意味単位の対応と事前の検証対象
 
 各行のdestinationは上の新recipe・probe・実行規範・回帰testを指す。
-CHANGE/ADDの根拠は[論点6の決定](task-design-discussion.md#決定論点6)と利用者の補足。単なる配置変更として挙動変更を隠さない。
+CHANGE/ADDの根拠は[論点6の決定](task-design-discussion/task-design-discussion-6-10.md#決定論点6)と利用者の補足。単なる配置変更として挙動変更を隠さない。
 
 | ID | 旧contract又は追加の要求 | 分類 | destination・確認する挙動 |
 | --- | --- | --- | --- |
