@@ -48,7 +48,7 @@ READMEの入口と本文見出しを対応させ、`questioning_existing.md` の
 005は `designing_collaboration.md` で、専門の役割・出力へ全体への貢献を組み込み、受け手の本来の仕事と補作を区別し、問い返し・不足・衝突の戻し先と残る調整の責務を絞る。
 READMEの場面選択と003の選別後の接続の吟味から読む。各部品の全体理解、中央agent、全件共通のschemaを必須にせず、必要な全体判断と協調の責任は保つ。
 提供側と利用側の原則、001〜003の基準は正本を参照する。採用理由は[論点5の決定](task-design-discussion.md#決定論点5)。
-006は、論点6・提案0のaと利用者の対応hostの補足に合意し、agent_execution_standardsの実行規範と共通script・回帰testを作業branchへ反映・局所確認した。現時点のscriptはCodexのクラウド環境向けであり、Claudeでも方針は共通だがscriptやadapterは変わり得る。論点7・提案0の各SKILL.mdへ接続する案は不採用。個別SKILL.mdを変えず、共通入口へ一つ接続する提案1で応答待ち。本体への接続は未適用。両方の確認まで006は未完とする。
+006は、論点6・提案0のaと利用者の対応hostの補足に合意し、agent_execution_standardsの実行規範と共通script・回帰testを作業branchへ反映・局所確認した。現時点のscriptはCodexのクラウド環境向けであり、Claudeでも方針は共通だがscriptやadapterは変わり得る。論点7の各SKILL.mdへの追記案とthink経由の起動案はいずれも不採用。論点8・提案0でthinkのREADMEへ対象外を明記する案を応答待ちとし、論点7はその責務境界を待って専用skillを含む実行側の配置を考え直す。本体への接続は未適用。両方の確認まで006は未完とする。
 TBD: 006のworkflowへの接続、および007〜008・010の現行との詳細照合、具体の文面・読み方・責務と当てはめる境界。
 
 ### 作業の流れと担当

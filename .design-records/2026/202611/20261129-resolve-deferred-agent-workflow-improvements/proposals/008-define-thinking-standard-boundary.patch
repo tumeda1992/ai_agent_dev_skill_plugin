@@ -1,0 +1,50 @@
+--- a/plugins/tumeda-dev/docs/think_standards/README.md
++++ b/plugins/tumeda-dev/docs/think_standards/README.md
+@@ -2,9 +2,28 @@
+ 
+ ## 導入
+ 
+-この標準群は、議論・思考プロセスの作法を扱う。`think-through` skillからの入口であり、このrepositoryにおける思考標準の内容の正本である。何をどの場面で参照するかのハンドリング方針は、この`README.md`が持つ。
++この標準群は、議論・思考プロセスの作法を扱う。`think-through` skillからの入口であり、このrepositoryにおける思考標準の内容の正本である。この標準群のどのfileを、どの思考場面で参照するかは、この`README.md`が定める。
+ 
+ 対象は、思考・議論プロセスが絡む全場面である。ドメイン固有の判断基準（命名、architecture等）は対象外であり、対応する専用documentが持つ。
++
++## 扱うことと扱わないこと
++
++ここへ置くのは、対象や実行環境が変わっても使える、問いの立て方、根拠や案の吟味、抽象と具体の往復などの思考・判断の作法である。
++汎用であっても、仕事を実行するworkflow、tool・commandの操作、実行状態の監視・保存・再開の手順は対象外とする。
++それらは専用skill、その内部指示、又は対応する実行規範が所有する。
++
++| この標準群が扱う思考の作法 | 専用側が持つ実行手順・契約 |
++| --- | --- |
++| エラーの事象から原因を切り分け、修正案の根拠と影響を確かめる方法 | 状態APIや監視scriptを呼び、復帰を確認して中断した操作へ戻る手順 |
++| レビューの目的から観点を導き、指摘を解消すれば目的を満たせるか吟味する方法 | model・toolを選び、レビューを実行して指摘を保存・適用するworkflow |
++| 専門の役割と出力が全体へ貢献するか、受け手が仕事をできるかを考える方法 | 個別workflowの担当、request・result、保存先、状態遷移、再開の契約 |
++
++常時読まれることや、多くのskillに関係することを、実行手順やその起動の入口をここへ置く理由にしない。
++本文を外へ置き、この標準群から参照して運用処理を起動させるだけの形にも、同じ境界を適用する。
++具体例を使って思考の作法を説明・検証することは含める。具体例の有無や、抽象的な表現かどうかで配置を決めない。
++
++追加時は、その記述が改善するのは考え方・判断の仕方か、仕事を実行する操作・入出力・状態・担当の契約かを確かめる。
++両方が混ざる場合は汎用の思考作法をここへ残し、実行手順・契約はその担当へ分ける。
+ 
+ ## この標準群の引き方
+ 
+--- a/scripts/verification/validate-plugin.mjs
++++ b/scripts/verification/validate-plugin.mjs
+@@ -794,6 +794,15 @@
+ ];
+ for (const relativePath of thinkStandardsFiles) {
+   requireExists(relativePath);
++}
++// 汎用の思考作法を、具体のオペレーションの共通起動口へ変えない。
++for (const expected of [
++  "## 扱うことと扱わないこと",
++  "汎用であっても、仕事を実行するworkflow、tool・commandの操作、実行状態の監視・保存・再開の手順は対象外とする。",
++  "本文を外へ置き、この標準群から参照して運用処理を起動させるだけの形にも、同じ境界を適用する。",
++  "具体例の有無や、抽象的な表現かどうかで配置を決めない。",
++]) {
++  requireText(thinkStandardsPath("README.md"), expected);
+ }
+ requireText(thinkThroughSkill, "docs/think_standards/");
+ forbidText(
