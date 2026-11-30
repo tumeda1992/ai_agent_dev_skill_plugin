@@ -49,7 +49,8 @@ READMEの入口と本文見出しを対応させ、`questioning_existing.md` の
 READMEの場面選択と003の選別後の接続の吟味から読む。各部品の全体理解、中央agent、全件共通のschemaを必須にせず、必要な全体判断と協調の責任は保つ。
 提供側と利用側の原則、001〜003の基準は正本を参照する。採用理由は[論点5の決定](task-design-discussion.md#決定論点5)。
 006は、論点6・提案0のaと利用者の対応hostの補足に合意し、agent_execution_standardsの実行規範と共通script・回帰testを作業branchへ反映・局所確認した。現時点のscriptはCodexのクラウド環境向けであり、Claudeでも方針は共通だがscriptやadapterは変わり得る。論点7の各SKILL.mdへの追記案とthink経由の起動案はいずれも不採用。論点8・提案0のREADMEの責務境界へ合意し、READMEとvalidatorを適用・局所確認した。その境界を前提に、論点7・提案2へ合意し、recover-cloud-environmentの新設と既存規範等への接続を適用・局所確認した。詳細はvalidation-007.md。006は作業branchで適用・局所確認まで完了。未配布。
-TBD: 007〜008・010の現行との詳細照合、具体の文面・読み方・責務と当てはめる境界。
+007は論点9・提案0でCodex限定のtask-design内部指示、初稿前と途中の訂正からの入口、局所確認と既存loopへの返却を提案し、応答待ち。本体未適用。
+TBD: 008・010の現行との詳細照合、具体の文面・読み方・責務と当てはめる境界。
 
 ### 作業の流れと担当
 
