@@ -95,7 +95,7 @@ const codexManifest = readJson(codexManifestPath);
 const claudeManifest = readJson(claudeManifestPath);
 const marketplace = readJson(".claude-plugin/marketplace.json");
 const codexMarketplace = readJson(".agents/plugins/marketplace.json");
-const expectedRelease = "10.0.3";
+const expectedRelease = "10.1.0";
 const claudePlugin = marketplace?.plugins?.find(
   (plugin) => plugin.name === "tumeda-dev",
 );
@@ -669,6 +669,86 @@ forbidText(taskDesignSkill, "effort:", "main session適用skillへのeffort宣�
 const orderingParallelItemsDoc = thinkStandardsPath("ordering_parallel_items.md");
 const advancingDiscussionDoc = thinkStandardsPath("advancing_discussion.md");
 const designingForVariationsDoc = thinkStandardsPath("designing_for_variations.md");
+const creatingAndReviewingDoc = thinkStandardsPath("creating_and_reviewing.md");
+const buildingPrototypeDoc = thinkStandardsPath("building_a_prototype.md");
+const selectingComponentsDoc = thinkStandardsPath("selecting_and_refining_components.md");
+const collaborationDoc = thinkStandardsPath("designing_collaboration.md");
+requireText(
+  thinkStandardsPath("README.md"),
+  "[作成とレビューを組み合わせるとき](./creating_and_reviewing.md)",
+);
+for (const expected of [
+  "**主軸: 品質は作る工程で目指し、レビューはそれでも残る漏れを拾う。**",
+  "必要な吟味や根拠を作る仕事を確認担当へ渡してはならない。",
+  "骨子や前提が崩れていれば作る工程又はその前提を決める工程へ戻す。",
+  "独立した視点、異なる方法、自動検査を不要にはしない。",
+  "方向性を比べるためのラフ案に、最終製品の全受入れ基準を満たすことは要求しない。",
+]) {
+  requireText(creatingAndReviewingDoc, expected);
+}
+requireText(
+  thinkStandardsPath("README.md"),
+  "[叩き台・共通の型を作る、横展開を計画するとき](./building_a_prototype.md)",
+);
+requireText(
+  thinkStandardsPath("making_and_choosing_options.md"),
+  "複数対象へ同じ構成・手順を広げる案では、[叩き台を作るとき](./building_a_prototype.md)を使う。",
+);
+for (const expected of [
+  "**主軸: 叩き台は横展開で検証するまで成立していない**",
+  "## 一つの仕事を環境へ通してから、共通の型を取り出す",
+  "どの入力から何を作り、その出力の何を使って、受け手が必要な判断や行動へ進めたか。",
+  "一つ目が機能したことは型の候補を得る根拠であり、横展開できた証明ではない。",
+  "当たる範囲は再利用してよく、毎回一から型を作り直す必要はない。",
+  "## 2 個目は、最も性質が違うものを選ぶ",
+]) {
+  requireText(buildingPrototypeDoc, expected);
+}
+for (const relativePath of [thinkStandardsPath("README.md"), advancingDiscussionDoc]) {
+  requireText(
+    relativePath,
+    "[全体の構成要素を選び、磨くとき](./selecting_and_refining_components.md)",
+  );
+}
+for (const expected of [
+  "**主軸: 全体に必要な働きから要素を選別し、具体で磨いた結果で構成を選び直す**",
+  "## 働きを失わずに、要素を選別する",
+  "## 全体を左右する要素から、中身を磨く",
+  "## 磨いた結果で、残りの構成を選び直す",
+]) {
+  requireText(selectingComponentsDoc, expected);
+}
+for (const relativePath of [thinkStandardsPath("README.md"), selectingComponentsDoc]) {
+  requireText(
+    relativePath,
+    "[専門の分担と連携を考えるとき](./designing_collaboration.md)",
+  );
+}
+for (const expected of [
+  "**主軸: 協調を役割と出力に組み込み、残る調整の責務を絞る**",
+  "## 受け手が自分の仕事を進められる出力を設計する",
+  "## 問い返し・不足・衝突の戻し先を決める",
+  "## 残る調整の責務を薄く保つ",
+]) {
+  requireText(collaborationDoc, expected);
+}
+requireText(
+  thinkStandardsPath("README.md"),
+  "[考え始める・考え直すとき](./starting_to_think.md)",
+);
+for (const expected of [
+  "## 補助: ゼロベースで考え直す時の立ち位置",
+  "### 材料を保って組み直す（フラットベース）",
+  "### 議論を知らない初見で見る（無垢ベース）",
+  "対象を評価するための目的・要求・制約・一次資料は渡す。",
+  "同じsessionで視点を模しただけなら、経緯を知らない独立評価とは報告しない。",
+]) {
+  requireText(thinkStandardsPath("starting_to_think.md"), expected);
+}
+requireText(
+  thinkStandardsPath("questioning_existing.md"),
+  "[考え始める・考え直すとき](./starting_to_think.md#補助-ゼロベースで考え直す時の立ち位置)",
+);
 for (const expected of [
   "**主軸: readyな確定事項を先に完了する**",
   "未決事項への問いかけや新しい作業を先行させない",
@@ -707,9 +787,22 @@ const thinkStandardsFiles = [
   thinkStandardsPath("making_and_choosing_options.md"),
   orderingParallelItemsDoc,
   designingForVariationsDoc,
+  creatingAndReviewingDoc,
+  buildingPrototypeDoc,
+  selectingComponentsDoc,
+  collaborationDoc,
 ];
 for (const relativePath of thinkStandardsFiles) {
   requireExists(relativePath);
+}
+// 汎用の思考作法を、具体のオペレーションの共通起動口へ変えない。
+for (const expected of [
+  "## 扱うことと扱わないこと",
+  "汎用であっても、仕事を実行するworkflow、tool・commandの操作、実行状態の監視・保存・再開の手順は対象外とする。",
+  "本文を外へ置き、この標準群から参照して運用処理を起動させるだけの形にも、同じ境界を適用する。",
+  "具体例の有無や、抽象的な表現かどうかで配置を決めない。",
+]) {
+  requireText(thinkStandardsPath("README.md"), expected);
 }
 requireText(thinkThroughSkill, "docs/think_standards/");
 forbidText(
@@ -902,9 +995,92 @@ requireText(runtimeContract, "- `blocked`: 必須入力・外部状態・権限�
 requireText(runtimeContract, "commandを実行しうる任意のskillが従う、実行環境に止められた時の規範は[`blocked_commands.md`](../../docs/agent_execution_standards/blocked_commands.md)が持つ。");
 requireText(callerContract, "それでも実行環境に止められた時の扱いは[`blocked_commands.md`](../../docs/agent_execution_standards/blocked_commands.md)に従う。");
 requireText(docPath("README.md"), "## 6群への入口");
-requireText(docPath("README.md"), "[agent_execution_standards/blocked_commands.md](./agent_execution_standards/blocked_commands.md)** — AI agent に作業を実行させる時に、AI agent と、それを動かす実行環境（host の実行許可の仕組み、sandbox、分類器等）の性質から起きる、AI agent に特有の詰まり方への対処の群。");
+requireText(docPath("README.md"), "[agent_execution_standards/](./agent_execution_standards/)** — AI agent に作業を実行させる時に、AI agent と、それを動かす実行環境（host の実行許可の仕組み、sandbox、分類器等）の性質から起きる、AI agent に特有の詰まり方への対処の群。");
 requireText(docPath("README.md"), "  - 判断の問い: 「この規範は、既存の群のどれか一つに収まるか。収まらないなら、開発・文書・思考のどの作業にも同じ形で効くか」");
 requireText(docPath("README.md"), "**[development_standards/](./development_standards/)** — 開発にまつわる標準（命名、エンティティ設計、開発の進め方、基盤）");
+
+// 復帰確認を元作業の再実行と分け、実行規範・処理・検証を対応させる。
+const cloudRecoveryStandard = docPath("agent_execution_standards/cloud_environment_recovery.md");
+for (const expected of [
+  "# クラウド環境の待機・復帰確認",
+  "## 監視する条件と実行する場所を確かめる",
+  "## 接続中に処理と再開点を準備する",
+  "## 待機を通知し、実際の作業先を確認する",
+  "## 結果を元作業へ返し、照合して再開する",
+  "## 停止・監視不能・実行hostの終了を区別する",
+  "監視処理は、元作業の書込み・commit・pushを再実行しない。",
+  "現時点のscriptはCodexのクラウド環境に特化している。",
+  "Claudeでも方針は共通だが、scriptやadapterは実行環境やtoolに応じて変わり得る。",
+]) {
+  requireText(cloudRecoveryStandard, expected);
+}
+for (const path of [
+  `${pluginRoot}/scripts/cloud-environment/watch-cloud-environment.js`,
+  `${pluginRoot}/scripts/cloud-environment/probe-cloud-workspace.sh`,
+  "scripts/verification/test-cloud-environment-recovery.mjs",
+]) {
+  requireExists(path);
+}
+requireText("README.md", "node --test scripts/verification/test-cloud-environment-recovery.mjs");
+for (const path of [
+  `${pluginRoot}/scripts/cloud-environment/watch-cloud-environment.js`,
+  `${pluginRoot}/scripts/cloud-environment/probe-cloud-workspace.sh`,
+]) {
+  requireText(path, "現時点ではCodexのクラウド環境");
+  requireText(path, "Claudeでも");
+  requireText(path, "変わり得る");
+}
+requireText(`${pluginRoot}/skills/tumeda-dev-plugin-context.md`, "`plugins/tumeda-dev/docs/agent_execution_standards/`");
+
+// 環境復帰は専用skillが所有し、thinkや他skillへ起動指示を配らない。
+const cloudRecoverySkill = skillPath("recover-cloud-environment/SKILL.md");
+requireExists(cloudRecoverySkill);
+requireFrontmatter(cloudRecoverySkill, "name: recover-cloud-environment");
+requireText(cloudRecoverySkill, "cloud_environment_recovery.md");
+requireText(cloudRecoverySkill, "元作業への最初の変更より前");
+requireText(cloudRecoverySkill, "元の担当");
+requireText(cloudRecoverySkill, "権限");
+requireExists(skillPath("recover-cloud-environment/agents/openai.yaml"));
+requireText(skillPath("recover-cloud-environment/agents/openai.yaml"), "$recover-cloud-environment");
+requireText(cloudRecoveryStandard, "準備・待機・復帰確認を実行する入口は[recover-cloud-environment]");
+requireText(cloudRecoveryStandard, "const prepared = load(preparedKey);");
+requireText(skillPath("README.md"), "**recover-cloud-environment**");
+forbidText(thinkThroughSkill, "recover-cloud-environment", "環境復帰をthinkの起動入口にしない");
+forbidText(thinkStandardsPath("README.md"), "[共通の待機・復帰確認]", "却下された環境復帰の共通入口");
+
+// Codexで進め方自体が未決な時だけ、task-design内で合意と局所確認を行う。
+const codexDesignProcess = skillPath("task-design/codex-design-process.md");
+requireExists(codexDesignProcess);
+requireText(taskDesignSkill, "初稿や骨格を具体化する前に[codex-design-process.md](codex-design-process.md)を読む。");
+requireText(taskDesignSkill, "Codexで途中の進め方が未決又は変更を要する時は、[codex-design-process.md](codex-design-process.md)へ戻り");
+for (const expected of [
+  "# Codexで設計作業の進め方を合意する",
+  "## 適用する場面と、元の手順へ返す条件",
+  "## 進め方の判断を分けて議論へ渡す",
+  "## 小さなまとまりで確かめ、次へ進む",
+  "## 進め方が変わった時に合意を更新する",
+  "## 確定した結果を元の設計loopへ返す",
+]) {
+  requireText(codexDesignProcess, expected);
+}
+forbidText(thinkThroughSkill, "codex-design-process.md", "設計の具体の段取りをthinkへ起動させない");
+forbidText(thinkStandardsPath("README.md"), "codex-design-process.md", "設計の具体の段取りをthinkへ起動させない");
+
+// 将来の不足を許しても、完了した部分の現在の約束と実態は一致させる。
+const incrementalConsistency = docPath("development_standards/development_flow/incremental_consistency.md");
+requireExists(incrementalConsistency);
+for (const expected of [
+  "# 段階的に作る時の整合性",
+  "## 完了させるまとまりと、現在の約束を定める",
+  "## 将来の不足と、現在の不整合を分ける",
+  "## 内側と受渡しの両方を確かめる",
+  "## 想定外を切り分け、変更した約束の影響を確認する",
+  "## 確認した小さな完了を、次の変更の土台にする",
+]) {
+  requireText(incrementalConsistency, expected);
+}
+requireText(docPath("development_standards/README.md"), "[incremental_consistency.md](./development_flow/incremental_consistency.md)");
+requireText(skillPath("task-design/tasklist-design.md"), "[段階的に作る時の整合性](../../docs/development_standards/development_flow/incremental_consistency.md)");
 
 const runtimeProfiles = `${pluginRoot}/model-profiles.md`;
 requireText(runtimeProfiles, "## 推論強度の基準");
@@ -1691,6 +1867,19 @@ forbidText(skillPath("tasklist-executor/SKILL.md"), "11. ユーザーに動作�
 // Review boundaries, model roles, and unattended execution.
 for (const expected of ["正常な認可ユーザーの既存操作", "認可漏れの拒否", "部分保存のrollback", "未定義の並行操作の勝敗", "常設service費用"]) requireText(skillPath("exhaustive-review/SKILL.md"), expected);
 requireText(skillPath("exhaustive-review/templates/finding.md"), "全量固定の条件にしない");
+// 想定ケースは併用できる内部指示として選び、テーマ・対象・修正許可を置き換えない。
+requireText(skillPath("exhaustive-review/SKILL.md"), "| `cases` |");
+requireText(skillPath("exhaustive-review/SKILL.md"), "[ケースの使い方と一覧](cases/README.md)");
+for (const [path, title] of [
+  ["exhaustive-review/cases/README.md", "# レビューの想定ケース"],
+  ["exhaustive-review/cases/workflow-dry-run.md", "# ドライランの綻びから仕組みをレビューする"],
+  ["exhaustive-review/cases/preserve-behavior.md", "# 正常な挙動を保って不備をレビューする"],
+]) {
+  requireExists(skillPath(path));
+  requireText(skillPath(path), title);
+}
+requireText(skillPath("exhaustive-review/cases/README.md"), "[workflow-dry-run](workflow-dry-run.md)");
+requireText(skillPath("exhaustive-review/cases/README.md"), "[preserve-behavior](preserve-behavior.md)");
 requireOrderedText(
   skillPath("exhaustive-review/review-findings.md"),
   [
@@ -1791,7 +1980,7 @@ requireText(skillPath("task-design/templates/outcome-sections/caller-contracts.m
 requireText(docPath("development_standards/development_flow/work_scope.md"), "- 正しい判断のための問い: 「回す理由は、三つの条件のどれか。使う側の作りを待つ理由は、提供する側の中にあるか」。");
 requireText(dddCore, "で、呼び出し方を誰の都合で決めるかは、task-design の完成後の姿の [`caller-contracts.md`](../../../skills/task-design/templates/outcome-sections/caller-contracts.md) の判断基準が持つ。");
 forbidText(dddCore, "component_design/provider_and_consumer.md");
-requireText(docPath("development_standards/README.md"), "現在は 25 file・約 118KB である");
+requireText(docPath("development_standards/README.md"), "現在は 26 file・約 126KB である");
 
 // 新しい file と群を作る前に、既に読まれている文書へ置けないかを確かめ、群の新設は条件に当たる時だけにする。
 requireText(docPath("development_standards/README.md"), "### 新しい file と群を作る前に");

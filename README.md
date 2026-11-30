@@ -14,7 +14,8 @@ tumedaが、リポジトリ横断でよく使うskill集としてのplugin。
 ## 変更時の検証と前提
 
 - このrepositoryは `node scripts/verification/validate-plugin.mjs`、`node scripts/verification/test-task-design-handoff.mjs`、
-  `node --test plugins/tumeda-dev/skills/facilitate-discussion/scripts/inspect-discussion.test.mjs` で検証する。
+  `node --test plugins/tumeda-dev/skills/facilitate-discussion/scripts/inspect-discussion.test.mjs`、
+  `node --test scripts/verification/test-cloud-environment-recovery.mjs` で検証する。
   新scriptは `node --check` も実行する。
   assertion（`requireText` / `requireExists` / `requireFrontmatter` / `requireAbsent` / `forbidText` / `requireOrderedText` 等）でskillとdocsの内容を検査する。
   helper自己testはNode標準のtest runnerを使う。

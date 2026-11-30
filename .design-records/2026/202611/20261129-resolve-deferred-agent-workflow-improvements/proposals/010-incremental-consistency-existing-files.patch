@@ -1,0 +1,45 @@
+--- a/plugins/tumeda-dev/docs/development_standards/README.md
++++ b/plugins/tumeda-dev/docs/development_standards/README.md
+@@ -11,6 +11,7 @@
+ - **development_flow/** — 開発の進め方の判断基準。
+   - [branch_pr_issue.md](./development_flow/branch_pr_issue.md) — branch・PR・issue の対応と、merge が何を終わらせるか。
+   - [work_scope.md](./development_flow/work_scope.md) — 作業中に出た判断や気付いた不備を、今の作業で扱うか。作業の目的の内外の判定と、目的の外の不備を拾うか切り出すか。
++  - [incremental_consistency.md](./development_flow/incremental_consistency.md) — 段階的に作る時、将来の不足と作成済み部分の不整合を分け、現在の役割・受渡し・変更の影響を確かめる。
+   - [version_upgrade.md](./development_flow/version_upgrade.md) — runtime・framework・library の version を、複数の版をまたいで上げる進め方。上げる前に基準を作り、一つの段には一種類の変更だけを入れ、大きく上げて動かない時だけ SemVer の上の桁から刻む。
+ - **infrastructure/** — 基盤（cloud の resource とその構成、環境の分け方）の作り方の判断基準。
+   - [log_retention.md](./infrastructure/log_retention.md) — ログをどれだけ残すか。application のログは無期限に残し、cloud の service が自分で持つログは service と一緒に消えてよい。
+--- a/plugins/tumeda-dev/skills/task-design/tasklist-design.md
++++ b/plugins/tumeda-dev/skills/task-design/tasklist-design.md
+@@ -68,6 +68,7 @@
+ ### phase分割の方針
+ 
+ - **MUST**: incremental developmentを基本とし、各phaseを独立して完結・検証できる変更単位にする。phase完了時に、そのphaseの変更だけをDoDで検証できなければならない。
++  - 完了とするまとまりの内外の整合性は[段階的に作る時の整合性](../../docs/development_standards/development_flow/incremental_consistency.md)で判定し、各phaseのDoDと確認方法へ反映する。
+ - 良い分割: `準備 → 一覧機能（完結） → 新規作成機能（完結） → 編集機能（完結） → 品質check → documentation review`。
+ - 悪い分割: `backend実装 → frontend実装 → test`。layerを横切る分割は一つの利用者操作を分断し、独立した検証単位にならないため原則禁止する。
+ - **MUST**: 各phaseのDoDを「ユーザーが一つの操作をした時、何を確認できるか」の形で書く。
+--- a/scripts/verification/validate-plugin.mjs
++++ b/scripts/verification/validate-plugin.mjs
+@@ -1065,6 +1065,22 @@
+ }
+ forbidText(thinkThroughSkill, "codex-design-process.md", "設計の具体の段取りをthinkへ起動させない");
+ forbidText(thinkStandardsPath("README.md"), "codex-design-process.md", "設計の具体の段取りをthinkへ起動させない");
++
++// 将来の不足を許しても、完了した部分の現在の約束と実態は一致させる。
++const incrementalConsistency = docPath("development_standards/development_flow/incremental_consistency.md");
++requireExists(incrementalConsistency);
++for (const expected of [
++  "# 段階的に作る時の整合性",
++  "## 完了させるまとまりと、現在の約束を定める",
++  "## 将来の不足と、現在の不整合を分ける",
++  "## 内側と受渡しの両方を確かめる",
++  "## 想定外を切り分け、変更した約束の影響を確認する",
++  "## 確認した小さな完了を、次の変更の土台にする",
++]) {
++  requireText(incrementalConsistency, expected);
++}
++requireText(docPath("development_standards/README.md"), "[incremental_consistency.md](./development_flow/incremental_consistency.md)");
++requireText(skillPath("task-design/tasklist-design.md"), "[段階的に作る時の整合性](../../docs/development_standards/development_flow/incremental_consistency.md)");
+ 
+ const runtimeProfiles = `${pluginRoot}/model-profiles.md`;
+ requireText(runtimeProfiles, "## 推論強度の基準");

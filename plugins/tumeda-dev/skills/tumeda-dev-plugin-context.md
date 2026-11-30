@@ -25,7 +25,7 @@
 | `plugins/tumeda-dev/docs/documentation_standards/` | docsの書き方・構造化 | skill本体やdocsを書く時、`document-review` の観点として読む |
 | `plugins/tumeda-dev/docs/development_standards/` | 開発にまつわる標準（命名、エンティティ設計、開発の進め方、基盤） | 名前を付ける・設計する・開発の進め方を決める時に、群のREADMEから辿る |
 | `plugins/tumeda-dev/docs/common_standard/function_migration_policy.md` | 機能・仕様の移行で意味を全量保存する、複数の群に効く規範 | file分割、owner変更、skill間・plugin間移植の時 |
-| `plugins/tumeda-dev/docs/agent_execution_standards/blocked_commands.md` | AI agentに特有の詰まり方への対処 | 実行環境にcommandを止められた時 |
+| `plugins/tumeda-dev/docs/agent_execution_standards/` | AI agentに特有の詰まり方への対処 | 実行許可でcommandを止められた時、クラウド環境への接続が失われた時 |
 | `plugins/tumeda-dev/skills/maintenance-plugin-context/maintenance_policies/migration.md` | 他repositoryとの移植・追随・逆輸入の規約 | 他repositoryから移植してpluginを育てる時に、`AGENTS.md` の指示で読む |
 | 各skill directoryの `SKILL.md` | そのskillの実行手順とownership | そのskillを起動した時 |
 | 各skill directoryの内部指示（`SKILL.md` から辿る `*.md`） | `SKILL.md` がそのfileへ割り当てた工程 | `SKILL.md` の実行経路がそのfileを読むよう指示した時 |
@@ -162,6 +162,8 @@
   - repository rootで実行する。成功時は `task-design handoff tests passed` を出力する。
 - `node --test plugins/tumeda-dev/skills/facilitate-discussion/scripts/inspect-discussion.test.mjs`
   - repository rootで実行する。Node標準のtest runnerで、`facilitate-discussion` の読取helperを自己testする。
+- `node --test scripts/verification/test-cloud-environment-recovery.mjs`
+  - 環境外の監視・待機通知・復帰probeを、状態APIのmockと一時Git repositoryで検証する。実環境の停止は行わない。
 
 ### 全体 lint command
 
