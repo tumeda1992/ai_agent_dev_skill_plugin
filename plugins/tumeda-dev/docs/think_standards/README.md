@@ -26,6 +26,6 @@
 - **[案を作る・提示する・選ぶとき](./making_and_choosing_options.md)** — 材料が枯れていないと、案も作れず、選ぶこともできない
 - **[複数事項が並ぶ、または作業中に事項の状態が変わったとき](./ordering_parallel_items.md)** — readyな確定事項を先に完了する
 - **[広くvariationのある対象へ適用方針を作るとき](./designing_for_variations.md)** — 具体caseと方針群を反復往復し、全caseを扱えるまで帰納する
-- **[叩き台を作るとき](./building_a_prototype.md)** — 叩き台は横展開で検証するまで成立していない。やりやすいところから始めない
+- **[叩き台・共通の型を作る、横展開を計画するとき](./building_a_prototype.md)** — 一つの仕事が環境で役割を果たすまで吟味し、そこから型を取り出す。横展開でも検証する
 - **[作成とレビューを組み合わせるとき](./creating_and_reviewing.md)** — 品質は作る工程で目指し、レビューはそれでも残る漏れを拾う
 - **[evolution_policy.md](./evolution_policy.md)** — 維持規律。標準群を変える後続改善者が場面の追加・統合・分割時に読む

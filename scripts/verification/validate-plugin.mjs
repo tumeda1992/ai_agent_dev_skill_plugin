@@ -670,6 +670,7 @@ const orderingParallelItemsDoc = thinkStandardsPath("ordering_parallel_items.md"
 const advancingDiscussionDoc = thinkStandardsPath("advancing_discussion.md");
 const designingForVariationsDoc = thinkStandardsPath("designing_for_variations.md");
 const creatingAndReviewingDoc = thinkStandardsPath("creating_and_reviewing.md");
+const buildingPrototypeDoc = thinkStandardsPath("building_a_prototype.md");
 requireText(
   thinkStandardsPath("README.md"),
   "[作成とレビューを組み合わせるとき](./creating_and_reviewing.md)",
@@ -682,6 +683,24 @@ for (const expected of [
   "方向性を比べるためのラフ案に、最終製品の全受入れ基準を満たすことは要求しない。",
 ]) {
   requireText(creatingAndReviewingDoc, expected);
+}
+requireText(
+  thinkStandardsPath("README.md"),
+  "[叩き台・共通の型を作る、横展開を計画するとき](./building_a_prototype.md)",
+);
+requireText(
+  thinkStandardsPath("making_and_choosing_options.md"),
+  "複数対象へ同じ構成・手順を広げる案では、[叩き台を作るとき](./building_a_prototype.md)を使う。",
+);
+for (const expected of [
+  "**主軸: 叩き台は横展開で検証するまで成立していない**",
+  "## 一つの仕事を環境へ通してから、共通の型を取り出す",
+  "どの入力から何を作り、その出力の何を使って、受け手が必要な判断や行動へ進めたか。",
+  "一つ目が機能したことは型の候補を得る根拠であり、横展開できた証明ではない。",
+  "当たる範囲は再利用してよく、毎回一から型を作り直す必要はない。",
+  "## 2 個目は、最も性質が違うものを選ぶ",
+]) {
+  requireText(buildingPrototypeDoc, expected);
 }
 for (const expected of [
   "**主軸: readyな確定事項を先に完了する**",
@@ -722,6 +741,7 @@ const thinkStandardsFiles = [
   orderingParallelItemsDoc,
   designingForVariationsDoc,
   creatingAndReviewingDoc,
+  buildingPrototypeDoc,
 ];
 for (const relativePath of thinkStandardsFiles) {
   requireExists(relativePath);
