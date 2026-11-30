@@ -1048,6 +1048,24 @@ requireText(skillPath("README.md"), "**recover-cloud-environment**");
 forbidText(thinkThroughSkill, "recover-cloud-environment", "環境復帰をthinkの起動入口にしない");
 forbidText(thinkStandardsPath("README.md"), "[共通の待機・復帰確認]", "却下された環境復帰の共通入口");
 
+// Codexで進め方自体が未決な時だけ、task-design内で合意と局所確認を行う。
+const codexDesignProcess = skillPath("task-design/codex-design-process.md");
+requireExists(codexDesignProcess);
+requireText(taskDesignSkill, "初稿や骨格を具体化する前に[codex-design-process.md](codex-design-process.md)を読む。");
+requireText(taskDesignSkill, "Codexで途中の進め方が未決又は変更を要する時は、[codex-design-process.md](codex-design-process.md)へ戻り");
+for (const expected of [
+  "# Codexで設計作業の進め方を合意する",
+  "## 適用する場面と、元の手順へ返す条件",
+  "## 進め方の判断を分けて議論へ渡す",
+  "## 小さなまとまりで確かめ、次へ進む",
+  "## 進め方が変わった時に合意を更新する",
+  "## 確定した結果を元の設計loopへ返す",
+]) {
+  requireText(codexDesignProcess, expected);
+}
+forbidText(thinkThroughSkill, "codex-design-process.md", "設計の具体の段取りをthinkへ起動させない");
+forbidText(thinkStandardsPath("README.md"), "codex-design-process.md", "設計の具体の段取りをthinkへ起動させない");
+
 const runtimeProfiles = `${pluginRoot}/model-profiles.md`;
 requireText(runtimeProfiles, "## 推論強度の基準");
 requireText(runtimeProfiles, "## delegated-execution");

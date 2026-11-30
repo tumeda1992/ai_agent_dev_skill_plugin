@@ -516,6 +516,9 @@ task-designは確認済みのexactなactive topicと次の一問から既存work
 
 ### Step 1. 初稿（TBD 込み）を作る
 
+Codexで設計の進め方が自明でない場合は、初稿や骨格を具体化する前に[codex-design-process.md](codex-design-process.md)を読む。
+全体と現在の層・まとまりの進め方を合意し、その手順で局所確認しながらこの設計loopへ戻る。進め方が明確なら追加の議論を作らない。
+
 `templates/design.md`と`templates/outcome-sections/catalog.md`を完全に読む。catalogから今回変わる対象に必要なoutcome sectionを一つ以上選び、選んだfileも完全に読んで、task-design全体で一つの完成後の姿としてdesign.mdを初稿する。
 - 合意済みの上位から一意に導ける部分だけ書く。思いついているだけの下位は、案ではなく `TBD:` として残す
 - 未合意の部分は `TBD: （何が未合意か）` の形で残す
@@ -562,6 +565,7 @@ TBD 込みの初稿をユーザーに提示し、**構造への合意**を取る
 ### Step 3. 未解消の設計判断を解消する
 
 これはtask-designが所有する外側の設計loopである。discussionを選んだ後の提案、論点、iteration、feedback routing、合意は`facilitate-discussion`の内側loopであり、ここへ複製しない。
+Codexで途中の進め方が未決又は変更を要する時は、[codex-design-process.md](codex-design-process.md)へ戻り、進め方の合意と影響するまとまりの確認を終えてから続ける。
 
 1. `design.md`と合意済み設計を読み、残る設計上の不確実性を取り出し、それぞれに次の2〜4を当てる。解消すると下位判断を最も多く確定できるものから扱う。
 2. 選んだ不確実性（未決の判断、または作業中に気付いた不備）が今の作業の目的の内にあるかを、[`work_scope.md`](../../docs/development_standards/development_flow/work_scope.md) で判定する。判定の中身は同 file が正本であり、ここへ写さない。
