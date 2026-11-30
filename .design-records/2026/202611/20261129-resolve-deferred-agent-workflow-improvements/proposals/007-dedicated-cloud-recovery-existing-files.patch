@@ -1,0 +1,91 @@
+--- a/plugins/tumeda-dev/docs/agent_execution_standards/cloud_environment_recovery.md
++++ b/plugins/tumeda-dev/docs/agent_execution_standards/cloud_environment_recovery.md
+@@ -7,6 +7,9 @@
+ **現時点のscriptはCodexのクラウド環境に特化している。**
+ Claudeでも方針は共通だが、scriptやadapterは実行環境やtoolに応じて変わり得る。
+ 以下のJavaScript recipeはCodex Cloudの `functions.exec` 側で動くもので、Node/shellの常駐daemonではない。
++
++準備・待機・復帰確認を実行する入口は[recover-cloud-environment](../../skills/recover-cloud-environment/SKILL.md)が持つ。
++個々の業務skillへ同じ起動指示を配らず、業務の保存結果の照合と続きは元の担当へ返す。
+ 
+ ## 監視する条件と実行する場所を確かめる
+ 
+@@ -28,7 +31,7 @@
+ 両方の本文を、作業先の読み書きができる間に実行側へ保持する。
+ sourceのpathだけを保存すると、そのfileを読めない障害時に監視を始められない。probeも本文を保持し、停止対象にあるprobe fileの読取へ依存しない。
+ 
+-監視recipeへ渡す `config` は次の通り。各workflowが、接続中の実際の作業先から得た値を使う。
++監視recipeへ渡す `config` は次の通り。recover-cloud-environmentが、接続中の実際の作業先から得た値を使う。
+ 
+ | 入力 | 意味 |
+ | --- | --- |
+@@ -43,11 +46,13 @@
+ 
+ `intervalMs`は0以上、`heartbeatMs`は正の有限値。試験用の短い間隔を通常運用へ持ち込まない。
+ `checkpoint`に秘密の値や不要な生logを含めず、再開に必要な事実と参照を保持する。
+-recipeの本文を `watchSource`、上の入力を `config` として、例えば同一のtool実行側で次のように保持する。
++recipeの本文を `watchSource`、上の入力を `config` として、同一のtool実行側で次のように保持する。
++`preparedKey`は元作業・作業先へ結び、同じ準備の読書きでは同じkeyを使う。異なる作業・実行側のcacheを上書きせず、監視の `config.stateKey` も分ける。
++復帰先の環境IDやHEADで旧条件を先に上書きせず、元の操作の結果と照合してから準備を更新する。
+ これらの変数には、接続中に読んだ本文と実際に確認した値を用意してから渡す。
+ 
+ ```javascript
+-store('cloud-environment-watch/prepared', { watchSource, config });
++store(preparedKey, { watchSource, config });
+ ```
+ 
+ これは同一実行側のcacheであり、実行hostやsessionの終了を越えるバックアップではない。
+@@ -61,7 +66,7 @@
+ 次はCodexの `functions.exec` 向けの呼出し例であり、shellから実行するcommandではない。
+ 
+ ```javascript
+-const prepared = load('cloud-environment-watch/prepared');
++const prepared = load(preparedKey);
+ if (!prepared || typeof prepared.watchSource !== 'string' || !prepared.watchSource.trim()) {
+   notify('監視用の準備が失われた。現時点では監視できない。');
+   text({ state: 'monitor_unavailable', reason: 'prepared_source_missing' });
+@@ -106,7 +111,8 @@
+ `checkpoint`は返却用の参照であり、監視のstateを作業の完了flagに置き換えない。
+ probeの結果が失われた場合は `cleanupUnconfirmed` を結果へ残す。後のprobeが成功しても、前の一時fileまで掃除できたことの証明にはならない。
+ 元作業へ戻る担当が必要に応じて残った一時fileを確認する。
+-各workflowの準備位置と、結果を照合して実行へ戻る場所は、そのworkflowの手順が定める。
++接続中の準備から待機・実確認・返却までの実行手順はrecover-cloud-environmentが持つ。
++その後の業務に固有の照合と続きは、元の担当とworkflowの手順が持つ。この規範へskill別の復帰手順表を複製しない。
+ 
+ ## 停止・監視不能・実行hostの終了を区別する
+ 
+--- a/plugins/tumeda-dev/skills/README.md
++++ b/plugins/tumeda-dev/skills/README.md
+@@ -32,6 +32,7 @@
+ - **task-design** — 作業の入口。task全体で一つの完成後の姿を設計・合意し、対象成果物変更を分類・適用する。tasklist・roadmapに載せて実行する変更がある場合だけ排他的な`tasklist.md | roadmap.md`を設計・review・合意し、対象zeroならplanなしで公開まで完了するowner。結果を返す前に`wrap-up.md`で締めくくりの確認と実行開始の確認を行う。
+   - **prepare-design-record** — 新しい作業の設計の記録（`.design-records/YYYY/YYYYMM/YYYYMMDD-slug/`）を用意する。命名、directory、前月summary、任意のbranch。task-designを通さない調査の設計からも呼べる。
+ - **advance-roadmap** — 合意済みのroadmapを依存順に一phaseずつ進める。phaseごとにtask-designで設計させ、返ったplanを実行させ、status・完了日を書く。
++- **recover-cloud-environment** — クラウド作業の接続中の準備、障害時の待機・通知・実確認を行い、元の担当へ結果を返す。
+ - **unattended-execution** — 利用者が応答できない間、既承認scopeで独立作業を進め、新たな承認が必要な操作を保留する。
+ - **tasklist-executor** — task-designが生成した`tasklist.md`を上から順に実装・テスト・更新するsingle execution writer。roadmapは更新せず、完了resultをcallerへ返す。
+   - **test-runner** — テスト実行と失敗分析。executor が共通契約で child 委譲する。
+--- a/scripts/verification/validate-plugin.mjs
++++ b/scripts/verification/validate-plugin.mjs
+@@ -1031,6 +1031,22 @@
+   requireText(path, "変わり得る");
+ }
+ requireText(`${pluginRoot}/skills/tumeda-dev-plugin-context.md`, "`plugins/tumeda-dev/docs/agent_execution_standards/`");
++
++// 環境復帰は専用skillが所有し、thinkや他skillへ起動指示を配らない。
++const cloudRecoverySkill = skillPath("recover-cloud-environment/SKILL.md");
++requireExists(cloudRecoverySkill);
++requireFrontmatter(cloudRecoverySkill, "name: recover-cloud-environment");
++requireText(cloudRecoverySkill, "cloud_environment_recovery.md");
++requireText(cloudRecoverySkill, "元作業への最初の変更より前");
++requireText(cloudRecoverySkill, "元の担当");
++requireText(cloudRecoverySkill, "権限");
++requireExists(skillPath("recover-cloud-environment/agents/openai.yaml"));
++requireText(skillPath("recover-cloud-environment/agents/openai.yaml"), "$recover-cloud-environment");
++requireText(cloudRecoveryStandard, "準備・待機・復帰確認を実行する入口は[recover-cloud-environment]");
++requireText(cloudRecoveryStandard, "const prepared = load(preparedKey);");
++requireText(skillPath("README.md"), "**recover-cloud-environment**");
++forbidText(thinkThroughSkill, "recover-cloud-environment", "環境復帰をthinkの起動入口にしない");
++forbidText(thinkStandardsPath("README.md"), "[共通の待機・復帰確認]", "却下された環境復帰の共通入口");
+ 
+ const runtimeProfiles = `${pluginRoot}/model-profiles.md`;
+ requireText(runtimeProfiles, "## 推論強度の基準");

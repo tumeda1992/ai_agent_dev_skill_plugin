@@ -1859,13 +1859,13 @@ status・exec・pollの応答保留中にも継続の通知を出し、同じtoo
 
 ## 論点7: 接続中の準備・障害時の呼出し・元作業の再開を、既存workflowのどこへ接続するか
 
-**ステータス:** 依存先待ち
+**ステータス:** 応答待ち
 
 **種別:** レビュー指摘
 
 **重さ:** 一つずつ考える（波及: 中。実行環境を利用する既存workflowの入口と再開が変わる。確かめる手間: 中。各ownerの実際の呼出しと戻り先を確かめる。他は小）
 
-**依存先:** 論点6（決定・共通処理の適用と局所確認が完了。採用した入力・結果を使って、既存workflowの入口と再開の位置を具体化する）。論点8（汎用思考標準から具体のオペレーションを起動しない責務境界を先に決める）
+**依存先:** 論点6（決定・共通処理の適用と局所確認が完了。採用した入力・結果を使って、既存workflowの入口と再開の位置を具体化する）。論点8（決定・適用・確認済み。汎用思考標準から具体のオペレーションを起動しない責務境界を使う）
 
 原の006の要求は、監視処理の存在だけでなく、使えなくなったら実際に待機・通知し、復帰したら元作業へ戻ることまでを含む。
 論点6の契約に従い、接続中のcache準備、エラーの切分け、提供元の待機の優先、監視の呼出し、保存済み・未実行・結果不明を照合して戻る既存のownerを対象にする。
@@ -2812,6 +2812,275 @@ document-reviewの観点では、主担当がいつ読むか・何を保持す�
 
 READMEへ対象外を明記することは、環境復帰の具体の実装先とは別に合意できるdecisionであるため、論点8へ分ける。
 論点7の次の具体案はその責務境界を適用してから作る。今回の指摘は、既存001〜005を無断で撤去する合意には扱わない。
+
+### イテレーション2（論点7）: 環境復帰を独立した操作skillとして起動し、元の仕事へ返す
+
+#### 提案2（論点7）
+
+環境復帰の操作を、新しい専用skill `recover-cloud-environment`へ持たせる。
+接続中の準備、障害時の待機・通知と実接続の確認、元の担当への返却までを一つのskillの仕事とする。
+元の業務の正本・writer・完了判定は変えない。thinkから起動せず、他の18skillへ呼出し文を配らない。
+
+##### 起動の入口を、このskill自身に持つ
+
+既存のskillの発見経路を使い、新しいSKILL.mdのfrontmatterを次の内容にする。
+障害が起きてから本文を取りに行くだけのskillにしないため、正常時の準備もdescriptionへ明記する。
+
+```yaml
+---
+name: recover-cloud-environment
+description: >-
+  管理されたクラウド実行環境でGit作業先を使い始める時の復帰準備と、
+  起動中・接続喪失・exec transport障害・復帰確認を扱う。
+  作業開始時は障害がなくても元作業への最初の変更より前に使い、同じ実行側の準備は再利用する。
+  待機・通知・実probeの結果を元の担当へ返す。
+  通常の業務APIの失敗、入力不足、許可拒否の迂回には使わない。
+  方針はhost共通だが同梱recipeは現時点でCodex Cloud向け。
+---
+```
+
+pluginが読み込まれdescriptionが見える状態で、agentがこのskillを選ぶ既存の仕組みへ接続する。
+専用のhookやdaemonを入れて強制起動するものではない。配布・reload前に現在のsessionへ自動で有効になったとは扱わない。
+最初からworkspaceやskill本文が読めない場合は、提供元の待機指示を優先する。接続中のsource保持がない状態で、監視scriptを読めたことにはしない。
+
+##### 完成後の配置
+
+対象だけを抜き出したtreeである。監視scriptや共通規範を新skillの下へコピー・移動せず、既存の正本を使う。
+
+```text
+plugins/tumeda-dev/
+├── skills/
+│   ├── recover-cloud-environment/                 新設
+│   │   ├── SKILL.md                              操作の入口と実行手順
+│   │   └── agents/openai.yaml                    UIでの名前と起動例
+│   └── README.md                                人間向けの目次へ一行追加
+├── docs/agent_execution_standards/
+│   └── cloud_environment_recovery.md             操作のownerを新skillへ接続
+└── scripts/cloud-environment/                    変更なし
+    ├── watch-cloud-environment.js
+    └── probe-cloud-workspace.sh
+scripts/verification/validate-plugin.mjs          入口と責務の検査を追加
+```
+
+既存18のSKILL.md、think_standards、hook、manifest、context templateは変更しない。
+新skillの内部に独自README・新しいtask台帳・全workflowの復帰手順表は置かない。
+
+##### 新しいSKILL.mdの節と、それぞれが扱う操作
+
+新規documentのため、本文全文を先に作るのではなく、この構造と各節の内容に合意してから作成する。
+
+```text
+# クラウド環境の復帰を準備し、待機と実確認を行う
+├── ## 提供元の待機と、継続中の実行を確かめる
+│   └── 現在の環境ID、実行側、既存の準備・監視cell・pending probeを確認する。
+│       starting時の提供元の待機を優先し、同じ監視の二重起動を防ぐ。
+├── ## 作業限定の暫定指示を取得する
+│   └── 元作業と実際のplugin取得元で既存の管理担当へ取得を依頼する。
+│       取得不能を指示なしとせず、元作業不明を別作業で補わない。
+├── ## 接続中に復帰の準備を保持する
+│   └── 既存の実行規範を読み、実際のplugin配置からrecipe・probe本文を読む。
+│       元作業への最初の変更より前に、環境ID・実root・branch・HEADと再開点を
+│       環境外の実行側へ保持する。同じ実行側・元作業では再利用し、準備だけで返せる。
+├── ## 接続障害を切り分け、待機して実確認する
+│   └── 業務の入力不足・状態不整合・許可拒否を環境障害に置き換えない。
+│       元の操作と結果不明を保ち、利用者へ実際の待機手段を伝えて既存recipeを呼ぶ。
+│       providerの待機、同じcell/sessionの待機、実probeまでを実行する。
+└── ## 結果を元の担当へ返す
+    └── 準備だけなら準備完了と返し、監視中・復帰済みとは言わない。
+        監視した場合はready/needs_review/blocked/monitor_unavailable、照合条件、
+        再開点、結果不明・cleanup未確認を返す。元の業務の完了は決めない。
+```
+
+ここで保持する再開点は、元の担当が既に持つ実行位置と未完・結果不明の操作の参照である。
+別の担当へ渡す時も元の読取gateを保ち、制限対象の本文や判断をcheckpoint経由で先読みさせない。
+業務操作の直前の位置や正常なcommit後の結果が更新されたら準備を合わせるが、skillを呼ぶたびに別の監視を増やさない。
+復帰時は旧HEAD・旧環境IDとの照合より先に現在値へ上書きしない。
+環境外のtoolを持たない子は、既存の返却経路から呼出し元へ障害と未完位置を返す。新しい実行権限を足さない。
+
+##### UI metadata
+
+`agents/openai.yaml`は次の三値をskill-creatorの生成scriptで作る。新しいtoolや依存宣言は追加しない。
+
+```yaml
+interface:
+  display_name: "クラウド環境の復帰"
+  short_description: "クラウド作業の事前準備から接続障害時の待機・実確認・結果返却まで行う"
+  default_prompt: "$recover-cloud-environment でクラウド作業の復帰準備をし、接続障害時は待機して実確認の結果を返して。"
+```
+
+##### 既存三fileの完全な変更
+
+新skillを既存の実行規範・人間向け目次・validatorへ接続する。[候補patch](proposals/007-dedicated-cloud-recovery-existing-files.patch)は次と同一で、本体へは未適用。
+
+````diff
+--- a/plugins/tumeda-dev/docs/agent_execution_standards/cloud_environment_recovery.md
++++ b/plugins/tumeda-dev/docs/agent_execution_standards/cloud_environment_recovery.md
+@@ -7,6 +7,9 @@
+ **現時点のscriptはCodexのクラウド環境に特化している。**
+ Claudeでも方針は共通だが、scriptやadapterは実行環境やtoolに応じて変わり得る。
+ 以下のJavaScript recipeはCodex Cloudの `functions.exec` 側で動くもので、Node/shellの常駐daemonではない。
++
++準備・待機・復帰確認を実行する入口は[recover-cloud-environment](../../skills/recover-cloud-environment/SKILL.md)が持つ。
++個々の業務skillへ同じ起動指示を配らず、業務の保存結果の照合と続きは元の担当へ返す。
+ 
+ ## 監視する条件と実行する場所を確かめる
+ 
+@@ -28,7 +31,7 @@
+ 両方の本文を、作業先の読み書きができる間に実行側へ保持する。
+ sourceのpathだけを保存すると、そのfileを読めない障害時に監視を始められない。probeも本文を保持し、停止対象にあるprobe fileの読取へ依存しない。
+ 
+-監視recipeへ渡す `config` は次の通り。各workflowが、接続中の実際の作業先から得た値を使う。
++監視recipeへ渡す `config` は次の通り。recover-cloud-environmentが、接続中の実際の作業先から得た値を使う。
+ 
+ | 入力 | 意味 |
+ | --- | --- |
+@@ -43,11 +46,13 @@
+ 
+ `intervalMs`は0以上、`heartbeatMs`は正の有限値。試験用の短い間隔を通常運用へ持ち込まない。
+ `checkpoint`に秘密の値や不要な生logを含めず、再開に必要な事実と参照を保持する。
+-recipeの本文を `watchSource`、上の入力を `config` として、例えば同一のtool実行側で次のように保持する。
++recipeの本文を `watchSource`、上の入力を `config` として、同一のtool実行側で次のように保持する。
++`preparedKey`は元作業・作業先へ結び、同じ準備の読書きでは同じkeyを使う。異なる作業・実行側のcacheを上書きせず、監視の `config.stateKey` も分ける。
++復帰先の環境IDやHEADで旧条件を先に上書きせず、元の操作の結果と照合してから準備を更新する。
+ これらの変数には、接続中に読んだ本文と実際に確認した値を用意してから渡す。
+ 
+ ```javascript
+-store('cloud-environment-watch/prepared', { watchSource, config });
++store(preparedKey, { watchSource, config });
+ ```
+ 
+ これは同一実行側のcacheであり、実行hostやsessionの終了を越えるバックアップではない。
+@@ -61,7 +66,7 @@
+ 次はCodexの `functions.exec` 向けの呼出し例であり、shellから実行するcommandではない。
+ 
+ ```javascript
+-const prepared = load('cloud-environment-watch/prepared');
++const prepared = load(preparedKey);
+ if (!prepared || typeof prepared.watchSource !== 'string' || !prepared.watchSource.trim()) {
+   notify('監視用の準備が失われた。現時点では監視できない。');
+   text({ state: 'monitor_unavailable', reason: 'prepared_source_missing' });
+@@ -106,7 +111,8 @@
+ `checkpoint`は返却用の参照であり、監視のstateを作業の完了flagに置き換えない。
+ probeの結果が失われた場合は `cleanupUnconfirmed` を結果へ残す。後のprobeが成功しても、前の一時fileまで掃除できたことの証明にはならない。
+ 元作業へ戻る担当が必要に応じて残った一時fileを確認する。
+-各workflowの準備位置と、結果を照合して実行へ戻る場所は、そのworkflowの手順が定める。
++接続中の準備から待機・実確認・返却までの実行手順はrecover-cloud-environmentが持つ。
++その後の業務に固有の照合と続きは、元の担当とworkflowの手順が持つ。この規範へskill別の復帰手順表を複製しない。
+ 
+ ## 停止・監視不能・実行hostの終了を区別する
+ 
+--- a/plugins/tumeda-dev/skills/README.md
++++ b/plugins/tumeda-dev/skills/README.md
+@@ -32,6 +32,7 @@
+ - **task-design** — 作業の入口。task全体で一つの完成後の姿を設計・合意し、対象成果物変更を分類・適用する。tasklist・roadmapに載せて実行する変更がある場合だけ排他的な`tasklist.md | roadmap.md`を設計・review・合意し、対象zeroならplanなしで公開まで完了するowner。結果を返す前に`wrap-up.md`で締めくくりの確認と実行開始の確認を行う。
+   - **prepare-design-record** — 新しい作業の設計の記録（`.design-records/YYYY/YYYYMM/YYYYMMDD-slug/`）を用意する。命名、directory、前月summary、任意のbranch。task-designを通さない調査の設計からも呼べる。
+ - **advance-roadmap** — 合意済みのroadmapを依存順に一phaseずつ進める。phaseごとにtask-designで設計させ、返ったplanを実行させ、status・完了日を書く。
++- **recover-cloud-environment** — クラウド作業の接続中の準備、障害時の待機・通知・実確認を行い、元の担当へ結果を返す。
+ - **unattended-execution** — 利用者が応答できない間、既承認scopeで独立作業を進め、新たな承認が必要な操作を保留する。
+ - **tasklist-executor** — task-designが生成した`tasklist.md`を上から順に実装・テスト・更新するsingle execution writer。roadmapは更新せず、完了resultをcallerへ返す。
+   - **test-runner** — テスト実行と失敗分析。executor が共通契約で child 委譲する。
+--- a/scripts/verification/validate-plugin.mjs
++++ b/scripts/verification/validate-plugin.mjs
+@@ -1031,6 +1031,22 @@
+   requireText(path, "変わり得る");
+ }
+ requireText(`${pluginRoot}/skills/tumeda-dev-plugin-context.md`, "`plugins/tumeda-dev/docs/agent_execution_standards/`");
++
++// 環境復帰は専用skillが所有し、thinkや他skillへ起動指示を配らない。
++const cloudRecoverySkill = skillPath("recover-cloud-environment/SKILL.md");
++requireExists(cloudRecoverySkill);
++requireFrontmatter(cloudRecoverySkill, "name: recover-cloud-environment");
++requireText(cloudRecoverySkill, "cloud_environment_recovery.md");
++requireText(cloudRecoverySkill, "元作業への最初の変更より前");
++requireText(cloudRecoverySkill, "元の担当");
++requireText(cloudRecoverySkill, "権限");
++requireExists(skillPath("recover-cloud-environment/agents/openai.yaml"));
++requireText(skillPath("recover-cloud-environment/agents/openai.yaml"), "$recover-cloud-environment");
++requireText(cloudRecoveryStandard, "準備・待機・復帰確認を実行する入口は[recover-cloud-environment]");
++requireText(cloudRecoveryStandard, "const prepared = load(preparedKey);");
++requireText(skillPath("README.md"), "**recover-cloud-environment**");
++forbidText(thinkThroughSkill, "recover-cloud-environment", "環境復帰をthinkの起動入口にしない");
++forbidText(thinkStandardsPath("README.md"), "[共通の待機・復帰確認]", "却下された環境復帰の共通入口");
+ 
+ const runtimeProfiles = `${pluginRoot}/model-profiles.md`;
+ requireText(runtimeProfiles, "## 推論強度の基準");
+````
+
+##### 作成と確認を終えたとする条件
+
+合意後にskill-creatorで新skillを初期化し、この構造で本文を書き、実物へdocument-reviewとskill-update-reviewを当てる。
+creatorの形式検査、pluginの既定検査、参照の実解決に加え、実際に読み込んだ新skillで正常時の準備と同じ準備の再利用を確認する。
+停止を起こさず実環境でのprobeを一度通し、それとは別に一時Git repositoryの制御した中断fixtureで、保存結果不明・child resultありから元担当へ返すところを確かめる。
+二重保存・二重起動・権限拡大がなく、元の担当が既存の正本を照合して未完部分だけへ戻れることを確認する。
+本物の長い障害やhost/session終了後の常駐、別hostのscriptまで確認できたとは報告しない。
+
+このskillの新設・起動条件・配置・節の役割と、既存三fileの変更を採用してよいか。本文は合意後に作成し、書かれた実物を確認する。
+
+#### 検討記録（論点7・イテレーション2）
+
+##### 使う前提と、前案から変えるところ
+
+論点8のREADME境界を合意・適用・確認した。thinkを環境復帰の起動入口へしない。全SKILL.md又は主要四つへの共通の追記もしない。
+論点6の監視recipe・実probe・回帰testと、現在のscriptのCodex Cloud向けという範囲は維持する。
+新しい専用skillが、正常時の準備から障害時の待機・通知・実確認・元担当への返却までを所有する構成を検討する。
+
+##### 調査: 新しい操作skill自身のdescriptionから、障害前と障害時の両方で起動できるか
+
+###### 問い・探索先・方法
+
+既存のskills/README.mdの起動契約、CodexとClaudeのmanifest、公式skill-creatorのdescription・配置・生成手順、既存の監視recipeと実行規範を照合する。
+新しいskillのdescriptionに「接続中にクラウド作業を始める時」と「起動中・接続喪失・transport障害・復帰確認」の両方を載せる場合に、既存skillの本文を更新する必要があるかを確かめる。
+pluginの読込・reloadが必要なことと、単なるファイル追加で実行hostに自動常駐することは分ける。
+別agentへのcache継承、最初からsourceが読めない時、pendingの監視tool、旧HEADとの差、結果不明の業務操作を反例として、正常時の準備・監視の実行場所・返却する範囲を検討する。
+新規SKILL.mdは構造と各節の役割へ先に合意し、合意後にskill-creatorで初期化・作成・確認する。名前だけ又は空のファイルだけを先に本体へ追加しない。
+
+###### 専用skill自身のmetadataが既存の発見経路になる
+
+skills/README.mdは、AIが各SKILL.mdのdescriptionから起動時と役割を判断する契約を明記している。
+公式skill-creatorもname・descriptionを起動の判定に使い、本文は起動後に読むと説明する。新しいskillは既存のskills/配下へ置けばよく、Codex manifestはそのdirectoryをすでに宣言している。
+このため、操作skill自身のdescriptionへ正常時の準備と障害時の対処を含める構成を選べる。他の18skillやthinkから呼ぶ文を追加する必要はない。
+この発見経路はagentによるskill選択であり、hostのtool呼出しを機械的に横取りするmiddlewareとは異なる。install・reload後にdescriptionが実際に見えることと、準備時の選択を確認する必要がある。
+
+###### 同じ接続の準備を、skillの個数だけ作らない
+
+新しいskillは同じsessionの実行担当が使う操作であり、別の中央agentや別の業務stateを置かない。
+正常時にsource・probe本文・環境とGitの照合条件を環境外へcacheし、同じ元作業・実行側では使い回す。
+障害時には旧条件を保持したまま同じ監視を待ち、元操作の結果不明を元の担当へ返す。
+既存のrecipeは監視の観測をstoreするが、失われた実行cellを任意に復元するloaderではない。cellやprobeの生存が不明なら、新しい監視を無条件に重ねて起動したり、古いstateを現在の監視中という証拠にしたりしない。
+cacheの自動的な別agentへの継承、会話終了後の常駐、元業務の実行権限の拡大は含めない。
+
+##### 判断: 環境復帰を一つの操作skillとして持つ
+
+skillの追加を避けるために汎用思考へ載せる案は、論点8の決定と合わない。
+一方、今回の操作には現在の単独利用の要求、環境の状態と監視結果、固有の返却条件、host側の変更による改訂理由がある。独立skillとする実質がある。
+skill-update-reviewの設計時の観点では、このまとまりを他の既存skillへ抱え込ませない構成を選ぶ。
+正常時の準備と障害時の監視を別skillへ分けると、同じsource・照合条件の受渡しと起動条件が増える。両方が一つの復帰操作の準備と実行であるため、一つに保つ。
+監視scriptとprobeの詳細は既存の実行規範と実装へ保ち、新skillの本文へ複写しない。
+
+##### 検証: 新設前の構造と既存fileの差分を確認する
+
+###### 方法と合格条件
+
+新しいskillはまだ作らず、SKILL.mdのfrontmatterと節ごとの責務、UI metadata、完成後のtreeを提案で示す。
+既存三fileの変更は完全なpatchとして保存し、現行HEADに適用可能かとvalidatorの構文を確かめる。
+新skillの本文が未作成なので、その契約のassertionを含む全体validatorが通ったとは報告しない。
+合意後の作成・確認では、descriptionから正常時に選ぶ経路、準備の再利用、保存結果不明とpending childの返却を小さな実行へ通し、元のwriter・権限・業務の完了を変えないかを確かめる。
+
+###### 設計段階の確認結果と限界
+
+既存三fileの候補patchは、現行HEADへの適用確認が成功した。新しいskillはまだ初期化・作成していない。
+skill自身のname・descriptionを入口とすることは、既存のskills/README.mdと公式skill-creatorの契約に基づく。新しいdescriptionが配布後のhostで実際に選ばれた動作確認は未実施である。
+新SKILL.mdの構造をskill-update-reviewの設計時の観点へ当て、正常時の準備と障害時の監視は同じ復帰操作のstate・返却を扱うこと、監視の詳細は既存scriptと規範へ保つことを確認した。追加の切り出し候補なし。
+文書の観点では、起動前に見えるdescriptionと起動後の本文を分け、障害前の準備を読めない本文の中だけへ隠していないことを確認した。
+専用skillという名前だけでは常駐や自動起動を保証できないため、agentのskill選択という既存の実行方式と、未配布・未検証の範囲を提案へ残した。
+この段階で全体validatorや実動作を通したとは扱わない。新skill作成後の検査と実行確認は上の完了条件へ残す。
+
+
+既存三fileの候補は隔離checkoutへの適用も成功し、候補の空白・validatorの構文検査も成功した。
+提案中のfrontmatterとUI metadataをYAMLとしてparseし、name・descriptionの二field、正常時の起動条件、UIの起動例を照合した。short_descriptionは34文字で、creatorの25〜64文字の範囲にある。
+作業記録三fileのローカルlink31件に問題はなかった。論点1〜6と論点8の確定履歴を保ち、提案2の既存file差分は保存patchと一致する。
+
+#### 提案2へのフィードバック（論点7）
 
 ## 論点8: 汎用思考標準へ具体のオペレーションを持ち込まない境界をREADMEにどう明記するか
 
