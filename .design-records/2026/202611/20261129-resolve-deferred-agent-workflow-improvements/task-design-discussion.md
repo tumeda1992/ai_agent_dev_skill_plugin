@@ -2487,3 +2487,314 @@ skill-creatorは利用できるcloud/executorのcatalogとローカル配置で�
 論点1〜6の確定履歴を保持し、論点7の提案と検討記録、空の応答欄だけを準備した。本体への適用・配布・006全体の完了は未実施である。
 
 #### 提案0へのフィードバック（論点7）
+
+
+**結果:** 各SKILL.mdへの追記を前提にした提案は不採用。共通の入口と責務から再検討する。
+
+> いや、どれにも書くなよ。メンテ辛くなるだろ。
+> ゼロベースで考え直しても全部に、さらに絞って4つにも書かなきゃいけないって本当か？
+
+18か4かの選好の変更ではなく、環境障害への対処を個々のskillへ接続しなければならない、という前提への訂正として受け取る。
+元の006の目的と論点6の共通処理は維持する。提案0の本体は未適用であり、その差分を減らして適用する合意にも扱わない。
+共通の待機・復帰確認と、元作業が持つ保存・再開の責務を分け直す。同じ論点7のイテレーション1で、各SKILL.mdを変えない接続を検討する。
+
+### イテレーション1（論点7）: 共通の入口から環境対処へつなぎ、個々のskillへの依存をなくす
+
+#### 提案1（論点7）
+
+クラウド環境の準備・待機・復帰確認をsessionの共通の実行条件として扱い、個別のSKILL.mdへの追記をなくすか。
+各SKILL.mdへ薄い参照だけを書く案も、新しいskillや参照先変更のたびに追随が必要になる。提案0の18個・4個の両案は採らない。
+
+##### a. （推奨）既存think-throughの共通入口へ一つ接続し、環境対処を共通規範へ閉じる
+
+現在の運用で既に読むthink_standards/README.mdに、クラウドの作業file・commandを使う時だけ共通の復帰規範を読む入口を一つ加える。
+具体の処理はagent_execution_standards/cloud_environment_recovery.mdが所有する。
+環境外のtoolを使える既存の主担当が準備と待機を担い、個別のskillは自分の保存先と照合・再開の責務を保つ。新しい管理agentは置かない。
+
+```text
+既存の常時適用: think-through → 共通README
+                                  │ クラウドを使う時
+                                  ▼
+                       共通の実行規範を一度読む
+                         接続中: 準備を保持・再利用
+                         障害時: 待機・通知・実接続の確認
+                                  │ 復帰結果と元の実行位置
+                                  ▼
+                       元の担当が既存の照合・再開へ戻る
+```
+
+同じ実行側で別のskillへ進んでも、環境対処の準備を新しく作らない。
+例えばdiscussion保存の応答だけが失われたら、復帰後に元のwriterが実本文を照合し、既存の中断復帰へ戻る。共通処理は提案を再保存せず、writerも移さない。
+保存結果を確認する前に現在のHEADへ更新したり、結果不明のchildを起動し直したりしない。
+読み取り専用の担当や、受け取った文から名前だけを返す処理へ、新しい実行権限やGit取得を加えない。
+
+###### 変更する三fileと、変更しない範囲
+
+| 対象 | 変更 |
+| --- | --- |
+| plugins/tumeda-dev/docs/think_standards/README.md | 既存の引き方へ、クラウド利用時だけ復帰規範を読む一つの入口を追加 |
+| plugins/tumeda-dev/docs/agent_execution_standards/cloud_environment_recovery.md | 準備・待機の共通責務、再利用、元の担当へ戻す境界を具体化。各workflowが準備位置を定める旧記述を置換 |
+| scripts/verification/validate-plugin.mjs | 共通入口と責務境界のassertionを追加。skill列挙・各入口の強制は追加しない |
+
+全18のSKILL.md、script、manifest、hook、context templateは変更しない。
+共通の実行規範にもskill別の復帰手順一覧を持たせず、各workflowの内部変更に追随する別の正本を作らない。
+現時点のscriptはCodex Cloud向け、他hostでも方針は共通という既決事項を保持する。
+
+###### 共通入口を採用する前提
+
+このpluginのinstallだけで全hostに自動実行される、とする案ではない。
+think-throughを常時適用し、その本体から共通READMEを読む既存の運用に接続する。
+その運用がないhostには主担当の共通指示から一度つなぐ必要があり、未設定のhostへ自動適用済みとは言わない。
+最初の読取より前に環境が止まっていれば、提供元の待機指示を使う。読めないsourceを読めたことにせず、準備のcacheはhost/session終了を越えるとは保証しない。
+
+###### aの完全な差分
+
+[候補patch](proposals/007-connect-recovery-through-common-entry.patch)も同じ内容で保持する。本体へは未適用。
+
+````diff
+--- a/plugins/tumeda-dev/docs/think_standards/README.md
++++ b/plugins/tumeda-dev/docs/think_standards/README.md
+@@ -9,6 +9,7 @@
+ ## この標準群の引き方
+ 
+ - コアは場面を問わず先に適用する。
++- クラウド環境の作業file・commandを使う時は、個別作業へ入る前に[共通の待機・復帰確認](../agent_execution_standards/cloud_environment_recovery.md)を読む。接続中の準備・障害時の待機・復帰後の照合は、環境を利用する主担当が引き受ける。同じ実行側では準備を再利用し、skillの起動ごとに増やさない。具体の実行手順は同規範が持つ。
+ - 該当する場面を判定し、その場面のfileを読む。
+ - 複数の場面が同時に該当するなら、該当分をすべて読む。
+ - 形式はconsumer側の指定が優先される（[core.mdの形式の優先順位](./core.md#形式の優先順位)を参照）。
+--- a/plugins/tumeda-dev/docs/agent_execution_standards/cloud_environment_recovery.md
++++ b/plugins/tumeda-dev/docs/agent_execution_standards/cloud_environment_recovery.md
+@@ -24,11 +24,36 @@
+ 
+ ## 接続中に処理と再開点を準備する
+ 
++### 環境を利用する主担当が一度準備する
++
++この規範は、個々のskillの業務手順ではなく、環境を利用するsessionの共通の実行条件を扱う。
++think-throughの共通入口から接続中に読み、環境外のtoolを使える主担当が、元作業への最初の変更より前に準備する。
++この入口をまだ読めない最初の接続は、提供元の待機指示に従う。作業先の同定に必要な最初の読取を妨げず、未確定の作業先や環境IDを推測しない。
++
++同じ実行側・作業先の準備は再利用する。毎返信・skillの起動・fileの読取ごとに準備や監視を増やさない。
++元作業の操作前に、既存の実行位置と未完又は結果不明の操作を再開点へ合わせる。
++正常な操作の結果を確認した時にbranch・HEADを更新し、復帰時は古い条件との照合より先に現在値で上書きしない。
++異なる元作業・作業先を同じcacheで上書きせず、呼出し元が持つ識別子から準備のkeyと監視用のstateKeyを分ける。
++
++同じ実行側で補助skillを呼ぶ時は主担当の準備を使う。別agentへcacheが自動継承されるとは扱わない。
++環境外のtoolを使えない担当は、接続障害・実行位置・結果不明を既存の返却経路で主担当へ返す。
++監視のために読み取り専用の担当へ実行権限を加えず、議論やtaskのwriter・完了判定も移さない。
++受け取った内容だけで名前や判断を返す処理には、この準備のためのGit取得を加えない。
++対応するscriptやtoolがないhostでも正常な作業は続け、障害時に使える提供元の手段と監視不能を区別する。
++
++pluginのinstallだけでこの共通入口が自動実行されるわけではない。
++think-throughを常時適用する既存の運用が前提であり、hookの要約を本体の読取と見なさない。
++その運用を持たないhostでは、環境を使う主担当の共通指示からこの規範を一度読む。個々のskillへ同じ指示を複写しない。
++
++### 接続中に保持する内容
++
+ 使う処理は[監視recipe](../../scripts/cloud-environment/watch-cloud-environment.js)と[実probe](../../scripts/cloud-environment/probe-cloud-workspace.sh)。
+ 両方の本文を、作業先の読み書きができる間に実行側へ保持する。
++sourceは実際に使うpluginの配置から読み、利用先repositoryに同じpathがあると仮定しない。
++環境IDは現在の提供元の選択から、Git情報は実際の作業先から得る。
+ sourceのpathだけを保存すると、そのfileを読めない障害時に監視を始められない。probeも本文を保持し、停止対象にあるprobe fileの読取へ依存しない。
+ 
+-監視recipeへ渡す `config` は次の通り。各workflowが、接続中の実際の作業先から得た値を使う。
++監視recipeへ渡す `config` は次の通り。環境を利用する主担当が、接続中の実際の作業先から得た値を使う。
+ 
+ | 入力 | 意味 |
+ | --- | --- |
+@@ -43,11 +68,13 @@
+ 
+ `intervalMs`は0以上、`heartbeatMs`は正の有限値。試験用の短い間隔を通常運用へ持ち込まない。
+ `checkpoint`に秘密の値や不要な生logを含めず、再開に必要な事実と参照を保持する。
+-recipeの本文を `watchSource`、上の入力を `config` として、例えば同一のtool実行側で次のように保持する。
++recipeの本文を `watchSource`、上の入力を `config` として、同一のtool実行側で次のように保持する。
++`preparedKey`は元作業・作業先に結び付けて主担当が選び、同じ準備の読書きには同じkeyを使う。
++復帰時に環境IDが変わったことを隠す新しいkeyを作らない。
+ これらの変数には、接続中に読んだ本文と実際に確認した値を用意してから渡す。
+ 
+ ```javascript
+-store('cloud-environment-watch/prepared', { watchSource, config });
++store(preparedKey, { watchSource, config });
+ ```
+ 
+ これは同一実行側のcacheであり、実行hostやsessionの終了を越えるバックアップではない。
+@@ -57,11 +84,18 @@
+ 
+ ## 待機を通知し、実際の作業先を確認する
+ 
++クラウド接続障害では、元の操作を重ねず、元作業・実行位置・結果不明の有無を保持して、この共通の待機へ入る。
++業務上の入力不足・状態不整合・実行許可の拒否まで接続障害に置き換えない。
++利用者へ、何の作業をどの手段で待ち、復帰後に何を確かめるかを伝える。
+ 提供元の待機指示を確認した上で、準備したrecipeを同じ実行側から呼ぶ。
++下の例では準備時と同じ `preparedKey` を使う。準備が失われたことを、元の操作が未実行だった証拠にしない。
++
++提供元の明示された環境待機は、個別業務の受付deadlineや一時障害の再試行回数とは別に扱う。
++個別toolの受付や処理の監視には元の制限を保ち、環境待機を口実に取消不明の書込み・テスト等を起動し直さない。
+ 次はCodexの `functions.exec` 向けの呼出し例であり、shellから実行するcommandではない。
+ 
+ ```javascript
+-const prepared = load('cloud-environment-watch/prepared');
++const prepared = load(preparedKey);
+ if (!prepared || typeof prepared.watchSource !== 'string' || !prepared.watchSource.trim()) {
+   notify('監視用の準備が失われた。現時点では監視できない。');
+   text({ state: 'monitor_unavailable', reason: 'prepared_source_missing' });
+@@ -106,7 +140,15 @@
+ `checkpoint`は返却用の参照であり、監視のstateを作業の完了flagに置き換えない。
+ probeの結果が失われた場合は `cleanupUnconfirmed` を結果へ残す。後のprobeが成功しても、前の一時fileまで掃除できたことの証明にはならない。
+ 元作業へ戻る担当が必要に応じて残った一時fileを確認する。
+-各workflowの準備位置と、結果を照合して実行へ戻る場所は、そのworkflowの手順が定める。
++準備と待機はこの共通の実行規範が所有し、接続を確かめた後は、中断した業務の担当と既存の照合・再開手順へ戻す。
++環境の回復のためにskillを起動し直したり、別の作業・論点・requestへ置き換えたりしない。
++保存先の実本文、元の操作の結果、既存のrequest・result等を、元の担当が読める範囲で確かめ、保存済み・未完・結果不明を分ける。
++例えば保存の応答だけを失った場合は実本文を確かめ、既に保存された内容を追記し直さない。
++
++共通処理は業務の正本を解釈して完成させず、各workflowの内部手順や分岐表をここへ複製しない。
++同じ担当が続きを扱えるか不明なら、元の引継ぎ・読取gateへ戻す。
++checkpoint経由でも、そのgateの前に許されない本文や判断内容を新しい担当へ渡さない。
++同じ処理・保存先・結果を解決できなければ、その不明を残して元の停止手順へ返し、盲目的に再実行しない。
+ 
+ ## 停止・監視不能・実行hostの終了を区別する
+ 
+--- a/scripts/verification/validate-plugin.mjs
++++ b/scripts/verification/validate-plugin.mjs
+@@ -1022,6 +1022,21 @@
+   requireText(path, "変わり得る");
+ }
+ requireText(`${pluginRoot}/skills/tumeda-dev-plugin-context.md`, "`plugins/tumeda-dev/docs/agent_execution_standards/`");
++
++// クラウド利用の共通入口と、業務へ戻す境界を対応させる。
++requireText(thinkStandardsPath("README.md"), "[共通の待機・復帰確認](../agent_execution_standards/cloud_environment_recovery.md)");
++for (const expected of [
++  "### 環境を利用する主担当が一度準備する",
++  "同じ実行側・作業先の準備は再利用する。",
++  "元作業への最初の変更より前に準備する。",
++  "復帰時は古い条件との照合より先に現在値で上書きしない。",
++  "個々のskillへ同じ指示を複写しない。",
++  "提供元の明示された環境待機は、個別業務の受付deadlineや一時障害の再試行回数とは別に扱う。",
++  "各workflowの内部手順や分岐表をここへ複製しない。",
++  "const prepared = load(preparedKey);",
++]) {
++  requireText(cloudRecoveryStandard, expected);
++}
+ 
+ const runtimeProfiles = `${pluginRoot}/model-profiles.md`;
+ requireText(runtimeProfiles, "## 推論強度の基準");
+````
+
+###### 合意後に確認すること
+
+共通入口から準備し、元の保存結果が不明になった場合に、復帰確認後に同じ担当が実結果を照合して未完部分へ戻れることを、小さな実行で確かめる。
+既存resultがある子処理、主担当の準備を使う補助処理でも、二重起動や権限拡大がないかを確認する。
+候補への静的な検査の成功だけを、実際のsessionが復帰した証拠へ広げない。006全体は適用とその確認まで未完とする。
+
+##### b. hostの共通指示から直接つなぎ、think-throughの入口は使わない
+
+環境を利用する主担当が読むAGENTS.md等の共通指示から、復帰規範へ一度接続する方式にする。これでも個別のSKILL.mdへ追記する必要はない。
+think-throughを採用しないsessionでも使える一方、利用先とhostのどの共通指示へ読み込ませるかを、その導入先ごとに確かめる必要がある。
+このplugin内のmanifestや既存のClaude要約hookだけで、それが全hostへ配布されるとは確認できていない。
+現在の常時適用経路を使える今回にはaを推す。bを選ぶ場合はhost側の実際の接続先と読取を具体化してから適用し、root AGENTS.md一か所を変えて全利用先へ対応したとは扱わない。
+
+#### 検討記録（論点7・イテレーション1）
+
+##### 診断: 入口の網羅を、同じ依存を各skillへ配ることと取り違えた
+
+元の要求はクラウド接続の喪失時にも待機・通知・保全・再開を行うことであり、各skillの起動ごとに環境管理を引き受けさせることではない。
+提案0は、sourceの読取を実行の前提とする必要性から、各SKILL.mdでその読取を指示する必要性までを導いてしまった。
+skillが単独起動できることと、sessionが共通の思考・実行規範を持てないことは同じではない。共通child契約だけでは届かないことも、全SKILL.mdへの追記の証拠にはならない。
+
+このturnの先行調査としてAGENTS.md、think-through/SKILL.md、think_standards/README.mdとhandling_errors.md、Claudeの二つのhookとsettings、Codex manifest、context template、共通の復帰規範を読んだ。
+think-throughはすでに全思考場面から共通READMEを読む既存の経路を持つ。Claudeのhookは要約であって起動ではなく、Codex manifestも自動実行の証拠ではない。
+従って、共通入口を使う案と、hostへ新しい仕組みを作る案と、単に文書を置く案を区別して比べる。プラグインのinstallだけで全hostへ自動適用される、と補完しない。
+
+##### 調査: 既存の共通入口で、障害前の準備から元作業への復帰までを扱えるか
+
+###### 問い・探索範囲・方法
+
+各SKILL.mdを変えず、既存のthink-throughから読む共通入口へ一つの条件付き参照を置けるかを確かめる。
+既読の共通入口・実行規範に加え、思考標準の維持規律、共有規範とconsumerの責務境界、元のdiscussion・実行・reviewが持つ中断時の手順を照合する。
+接続障害より前に必要なsourceの準備と、障害後に既存手順へ戻すための情報・権限を分ける。
+障害が最初の読取より前に起きた場合、共通入口を採用していないsession、別agent、結果不明の書込み、reviewのdeadline、名前だけを返す処理を反例として使う。
+全skillの列挙を新しい必須台帳へ移さず、同じ共通規範で扱える境界かを確かめる。
+
+
+###### 共通入口は既にあり、個別skillと独立して使える
+
+think-through/SKILL.mdの「思考標準の参照」は、README.mdの引き方に従う既存の経路である。READMEはすでに複数の場面の参照先を選ぶ。
+この入口へクラウド利用時だけ読む短い参照を一つ置けば、共通の実行規範を読ませるために18のSKILL.mdへ同じ文を配る必要はない。
+個別skillが知らなくてよいのは監視script・cache・providerの待機の方法であり、個別skillが保つのは自分の正本・保存結果・再開手順である。
+
+思考標準のcoreは場面を問わない原則だけを持つため、クラウド固有の処理をcoreへ入れる案は採らない。
+入口READMEは参照先の選択だけを増やし、待機の中身はagent_execution_standardsの既存fileへ保つ。
+maintenance-plugin-contextの安定factへsessionの接続状態を混ぜたり、呼出しごとに一律の環境管理を加えたりもしない。
+
+###### 元の保存・再開手順は作り直す必要がない
+
+facilitate-discussion/iteration.mdの「保存境界から中断処理へ戻る」は、実本文・tool結果から同じ処理へ戻し、保存済みを重ねず、不明なら停止する。
+executorのexecution-contracts.mdは、同じrequest ID・attemptのresultがあれば消費し、pendingなら新しいchildを作らない。
+環境側がするのは実接続の確認と元の実行位置の返却までであり、それらの業務判断を代行する必要はない。
+新しい共通規範へskillごとの分岐表を集約すると、skillの変更に毎回追随する別の正本になるため、その表も採らない。
+
+exhaustive-reviewの60秒以下の受付deadlineは業務toolの呼出しを扱う。提供元から明示された環境の起動・復帰待ちを、そのdeadlineで取り消してよい根拠にはならない。
+この区別は共通の実行規範へ置き、個別skillの業務受付の制限を緩めず、書込み・テストの再起動も許さない。reviewのSKILL.mdにも今回の追記はしない。
+
+###### pluginの自動実行と、既存の常時適用を区別する
+
+このpluginには、すべてのhostのtool呼出しを横取りする共通middlewareがあるとは確認できなかった。
+Claudeの二つのhookは要約であり、Codex manifestはskillの配置を宣言する。pluginのinstallだけで準備が自動実行されるとは言えない。
+一方、現在の運用はthink-throughを全思考場面で使う。その本体が持つ共通入口から準備へ進む経路はある。
+前案で「hookだけでは届かない」ことから「各skillへの追記が必要」とした結論は撤回する。
+
+共通入口を適用しないhostでは、そのhostの主担当の共通指示へ一度つなぐ必要が残る。未設定のhostまで自動対応済みと報告しない。
+この前提が変わる時はhost共通の接続だけを扱い、skillの数だけの接続点を新設しない。今回、新しいhook・daemon・中央agent・自動installは作らない。
+
+##### 判断: 接続点の数ではなく、共通の実行責務の所在で選ぶ
+
+必須なのは、障害前に準備する入口、環境外で待つ担当、実接続の確認、元の操作と結果を照合する戻り先である。
+共通の実行規範に準備と待機を集め、既存think-throughの共通入口から一度読む案は、その四つを保ちながら個別skillの追記をなくせる。
+
+各SKILL.mdへ同じ参照を置く案は、本文が短くても新skill・参照先・適用条件の変更を多数のconsumerへ追随させる。
+主要四つだけに減らす案も同じ配置のまま適用漏れを作るため、提案0のa・bの両方をやめる。
+エラーが起きてからhandling_errors.mdだけを読む案は、止まった環境内のsourceを取得できず、事前準備の要求を満たさない。
+提供元の自動middleware・配布hookを新設する案は、現状のCodex側に共通の起動能力を確認できておらず、このために未確認のhost実装を増やすので採らない。
+共通入口なしで復帰規範を置くだけの案も、いつ読むかが決まらないため採らない。
+
+##### 検証: 各SKILL.mdを変えない候補が、必要な実行条件と既存の境界を保つか
+
+###### 主張・方法・合格条件
+
+候補はthink_standards/README.md、既存の復帰規範、validatorの三fileだけとする。SKILL.md・script・manifest・hook・context templateは変更しない。
+完全な差分を提案用patchとして保存し、現行HEADへの適用確認と、隔離したcheckoutでvalidator・構文・参照を検査する。
+共通入口から障害前の準備へ到達すること、同じ準備の再利用、実復帰確認、元の担当の照合へ戻ることを、前の調査で挙げた反例へ当てる。
+候補の検査は動作証明ではない。合意後の適用・実際の保存結果不明からの復帰確認と区別する。
+
+
+###### 候補の検査結果と、言える範囲
+
+三fileのpatchは現行HEADへ適用確認が成功した。隔離したcheckoutへ適用し、validator・JavaScript構文・git diff --checkが成功した。
+全18のSKILL.mdは元とbyte単位で同一で、sourceの差分は上記三fileだけだった。
+これは候補の適用可能性と規約の静的な照合であり、新しい共通入口を通ったagentの実復帰確認ではない。
+
+###### 反例へ当てた境界
+
+机上の照合では、最初の読取より前の接続喪失は提供元の待機、通常の接続中は主担当の一度の準備へ分けられる。
+同じ実行側でのskillの切替は準備の再利用、別agentがtoolを持たない場合は既存の返却経路へ接続する。
+保存結果不明は元writerの実本文照合、child resultありは元executorの既存result消費へ戻り、共通処理はそれらを再実行しない。
+名前だけの処理にはGit取得が増えず、権限拒否は監視による迂回にならない。
+reviewの受付deadlineは保持し、提供元の明示された環境待機を打ち切る理由にはしない。
+新しいownerへの引継ぎは元の読取gateを通し、checkpointで制限対象の本文を渡さない。
+常時適用の共通入口を持たないhostは自動対応の対象とはしない。この制約はa・bの選択と規範本文へ残した。
+
+###### 構造と文書のreview
+
+skill-update-reviewの設計時の観点では、既読のthink-through本体と共通READMEは参照先の選択を保ち、独立した監視stateや完了を抱え込まない。復帰の状態と手順は既存の実行規範・scriptへ保持するため、新たな切り出し候補なし。
+document-reviewの観点では、主担当がいつ読むか・何を保持するか・障害時に何を待つか・誰の既存手順へ戻るかを候補本文から追えることを照合した。
+提案0にあった「全入口へ同じ参照を置く」条件とworkflow別の表は、必要な働きを失わず除外した。障害前の準備を省く案へはしていない。
+このreviewは同じ担当による候補の確認であり、初見の独立agentやAstraによる動作評価とは報告しない。
+
+
+
+候補の二文書と更新した作業記録三fileのローカルlinkを実解決し、50件に問題はなかった。提案1に埋め込んだ差分は保存したpatchと一致する。
+論点1〜6と提案0の本文・検討記録は保持し、実際のfeedbackと提案1だけを追加した。
+記録のdiffに現れる一文字の空白行は、完全なunified diffの文脈行である。候補の実sourceはgit diff --checkが成功し、作業記録のfence外にも行末空白はない。
+
+#### 提案1へのフィードバック（論点7）

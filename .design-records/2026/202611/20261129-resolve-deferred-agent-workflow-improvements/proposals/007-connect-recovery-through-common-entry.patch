@@ -1,0 +1,127 @@
+--- a/plugins/tumeda-dev/docs/think_standards/README.md
++++ b/plugins/tumeda-dev/docs/think_standards/README.md
+@@ -9,6 +9,7 @@
+ ## この標準群の引き方
+ 
+ - コアは場面を問わず先に適用する。
++- クラウド環境の作業file・commandを使う時は、個別作業へ入る前に[共通の待機・復帰確認](../agent_execution_standards/cloud_environment_recovery.md)を読む。接続中の準備・障害時の待機・復帰後の照合は、環境を利用する主担当が引き受ける。同じ実行側では準備を再利用し、skillの起動ごとに増やさない。具体の実行手順は同規範が持つ。
+ - 該当する場面を判定し、その場面のfileを読む。
+ - 複数の場面が同時に該当するなら、該当分をすべて読む。
+ - 形式はconsumer側の指定が優先される（[core.mdの形式の優先順位](./core.md#形式の優先順位)を参照）。
+--- a/plugins/tumeda-dev/docs/agent_execution_standards/cloud_environment_recovery.md
++++ b/plugins/tumeda-dev/docs/agent_execution_standards/cloud_environment_recovery.md
+@@ -24,11 +24,36 @@
+ 
+ ## 接続中に処理と再開点を準備する
+ 
++### 環境を利用する主担当が一度準備する
++
++この規範は、個々のskillの業務手順ではなく、環境を利用するsessionの共通の実行条件を扱う。
++think-throughの共通入口から接続中に読み、環境外のtoolを使える主担当が、元作業への最初の変更より前に準備する。
++この入口をまだ読めない最初の接続は、提供元の待機指示に従う。作業先の同定に必要な最初の読取を妨げず、未確定の作業先や環境IDを推測しない。
++
++同じ実行側・作業先の準備は再利用する。毎返信・skillの起動・fileの読取ごとに準備や監視を増やさない。
++元作業の操作前に、既存の実行位置と未完又は結果不明の操作を再開点へ合わせる。
++正常な操作の結果を確認した時にbranch・HEADを更新し、復帰時は古い条件との照合より先に現在値で上書きしない。
++異なる元作業・作業先を同じcacheで上書きせず、呼出し元が持つ識別子から準備のkeyと監視用のstateKeyを分ける。
++
++同じ実行側で補助skillを呼ぶ時は主担当の準備を使う。別agentへcacheが自動継承されるとは扱わない。
++環境外のtoolを使えない担当は、接続障害・実行位置・結果不明を既存の返却経路で主担当へ返す。
++監視のために読み取り専用の担当へ実行権限を加えず、議論やtaskのwriter・完了判定も移さない。
++受け取った内容だけで名前や判断を返す処理には、この準備のためのGit取得を加えない。
++対応するscriptやtoolがないhostでも正常な作業は続け、障害時に使える提供元の手段と監視不能を区別する。
++
++pluginのinstallだけでこの共通入口が自動実行されるわけではない。
++think-throughを常時適用する既存の運用が前提であり、hookの要約を本体の読取と見なさない。
++その運用を持たないhostでは、環境を使う主担当の共通指示からこの規範を一度読む。個々のskillへ同じ指示を複写しない。
++
++### 接続中に保持する内容
++
+ 使う処理は[監視recipe](../../scripts/cloud-environment/watch-cloud-environment.js)と[実probe](../../scripts/cloud-environment/probe-cloud-workspace.sh)。
+ 両方の本文を、作業先の読み書きができる間に実行側へ保持する。
++sourceは実際に使うpluginの配置から読み、利用先repositoryに同じpathがあると仮定しない。
++環境IDは現在の提供元の選択から、Git情報は実際の作業先から得る。
+ sourceのpathだけを保存すると、そのfileを読めない障害時に監視を始められない。probeも本文を保持し、停止対象にあるprobe fileの読取へ依存しない。
+ 
+-監視recipeへ渡す `config` は次の通り。各workflowが、接続中の実際の作業先から得た値を使う。
++監視recipeへ渡す `config` は次の通り。環境を利用する主担当が、接続中の実際の作業先から得た値を使う。
+ 
+ | 入力 | 意味 |
+ | --- | --- |
+@@ -43,11 +68,13 @@
+ 
+ `intervalMs`は0以上、`heartbeatMs`は正の有限値。試験用の短い間隔を通常運用へ持ち込まない。
+ `checkpoint`に秘密の値や不要な生logを含めず、再開に必要な事実と参照を保持する。
+-recipeの本文を `watchSource`、上の入力を `config` として、例えば同一のtool実行側で次のように保持する。
++recipeの本文を `watchSource`、上の入力を `config` として、同一のtool実行側で次のように保持する。
++`preparedKey`は元作業・作業先に結び付けて主担当が選び、同じ準備の読書きには同じkeyを使う。
++復帰時に環境IDが変わったことを隠す新しいkeyを作らない。
+ これらの変数には、接続中に読んだ本文と実際に確認した値を用意してから渡す。
+ 
+ ```javascript
+-store('cloud-environment-watch/prepared', { watchSource, config });
++store(preparedKey, { watchSource, config });
+ ```
+ 
+ これは同一実行側のcacheであり、実行hostやsessionの終了を越えるバックアップではない。
+@@ -57,11 +84,18 @@
+ 
+ ## 待機を通知し、実際の作業先を確認する
+ 
++クラウド接続障害では、元の操作を重ねず、元作業・実行位置・結果不明の有無を保持して、この共通の待機へ入る。
++業務上の入力不足・状態不整合・実行許可の拒否まで接続障害に置き換えない。
++利用者へ、何の作業をどの手段で待ち、復帰後に何を確かめるかを伝える。
+ 提供元の待機指示を確認した上で、準備したrecipeを同じ実行側から呼ぶ。
++下の例では準備時と同じ `preparedKey` を使う。準備が失われたことを、元の操作が未実行だった証拠にしない。
++
++提供元の明示された環境待機は、個別業務の受付deadlineや一時障害の再試行回数とは別に扱う。
++個別toolの受付や処理の監視には元の制限を保ち、環境待機を口実に取消不明の書込み・テスト等を起動し直さない。
+ 次はCodexの `functions.exec` 向けの呼出し例であり、shellから実行するcommandではない。
+ 
+ ```javascript
+-const prepared = load('cloud-environment-watch/prepared');
++const prepared = load(preparedKey);
+ if (!prepared || typeof prepared.watchSource !== 'string' || !prepared.watchSource.trim()) {
+   notify('監視用の準備が失われた。現時点では監視できない。');
+   text({ state: 'monitor_unavailable', reason: 'prepared_source_missing' });
+@@ -106,7 +140,15 @@
+ `checkpoint`は返却用の参照であり、監視のstateを作業の完了flagに置き換えない。
+ probeの結果が失われた場合は `cleanupUnconfirmed` を結果へ残す。後のprobeが成功しても、前の一時fileまで掃除できたことの証明にはならない。
+ 元作業へ戻る担当が必要に応じて残った一時fileを確認する。
+-各workflowの準備位置と、結果を照合して実行へ戻る場所は、そのworkflowの手順が定める。
++準備と待機はこの共通の実行規範が所有し、接続を確かめた後は、中断した業務の担当と既存の照合・再開手順へ戻す。
++環境の回復のためにskillを起動し直したり、別の作業・論点・requestへ置き換えたりしない。
++保存先の実本文、元の操作の結果、既存のrequest・result等を、元の担当が読める範囲で確かめ、保存済み・未完・結果不明を分ける。
++例えば保存の応答だけを失った場合は実本文を確かめ、既に保存された内容を追記し直さない。
++
++共通処理は業務の正本を解釈して完成させず、各workflowの内部手順や分岐表をここへ複製しない。
++同じ担当が続きを扱えるか不明なら、元の引継ぎ・読取gateへ戻す。
++checkpoint経由でも、そのgateの前に許されない本文や判断内容を新しい担当へ渡さない。
++同じ処理・保存先・結果を解決できなければ、その不明を残して元の停止手順へ返し、盲目的に再実行しない。
+ 
+ ## 停止・監視不能・実行hostの終了を区別する
+ 
+--- a/scripts/verification/validate-plugin.mjs
++++ b/scripts/verification/validate-plugin.mjs
+@@ -1022,6 +1022,21 @@
+   requireText(path, "変わり得る");
+ }
+ requireText(`${pluginRoot}/skills/tumeda-dev-plugin-context.md`, "`plugins/tumeda-dev/docs/agent_execution_standards/`");
++
++// クラウド利用の共通入口と、業務へ戻す境界を対応させる。
++requireText(thinkStandardsPath("README.md"), "[共通の待機・復帰確認](../agent_execution_standards/cloud_environment_recovery.md)");
++for (const expected of [
++  "### 環境を利用する主担当が一度準備する",
++  "同じ実行側・作業先の準備は再利用する。",
++  "元作業への最初の変更より前に準備する。",
++  "復帰時は古い条件との照合より先に現在値で上書きしない。",
++  "個々のskillへ同じ指示を複写しない。",
++  "提供元の明示された環境待機は、個別業務の受付deadlineや一時障害の再試行回数とは別に扱う。",
++  "各workflowの内部手順や分岐表をここへ複製しない。",
++  "const prepared = load(preparedKey);",
++]) {
++  requireText(cloudRecoveryStandard, expected);
++}
+ 
+ const runtimeProfiles = `${pluginRoot}/model-profiles.md`;
+ requireText(runtimeProfiles, "## 推論強度の基準");
