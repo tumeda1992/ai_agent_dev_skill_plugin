@@ -669,6 +669,20 @@ forbidText(taskDesignSkill, "effort:", "main session適用skillへのeffort宣�
 const orderingParallelItemsDoc = thinkStandardsPath("ordering_parallel_items.md");
 const advancingDiscussionDoc = thinkStandardsPath("advancing_discussion.md");
 const designingForVariationsDoc = thinkStandardsPath("designing_for_variations.md");
+const creatingAndReviewingDoc = thinkStandardsPath("creating_and_reviewing.md");
+requireText(
+  thinkStandardsPath("README.md"),
+  "[作成とレビューを組み合わせるとき](./creating_and_reviewing.md)",
+);
+for (const expected of [
+  "**主軸: 品質は作る工程で目指し、レビューはそれでも残る漏れを拾う。**",
+  "必要な吟味や根拠を作る仕事を確認担当へ渡してはならない。",
+  "骨子や前提が崩れていれば作る工程又はその前提を決める工程へ戻す。",
+  "独立した視点、異なる方法、自動検査を不要にはしない。",
+  "方向性を比べるためのラフ案に、最終製品の全受入れ基準を満たすことは要求しない。",
+]) {
+  requireText(creatingAndReviewingDoc, expected);
+}
 for (const expected of [
   "**主軸: readyな確定事項を先に完了する**",
   "未決事項への問いかけや新しい作業を先行させない",
@@ -707,6 +721,7 @@ const thinkStandardsFiles = [
   thinkStandardsPath("making_and_choosing_options.md"),
   orderingParallelItemsDoc,
   designingForVariationsDoc,
+  creatingAndReviewingDoc,
 ];
 for (const relativePath of thinkStandardsFiles) {
   requireExists(relativePath);
