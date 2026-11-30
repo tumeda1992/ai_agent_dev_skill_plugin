@@ -1066,6 +1066,22 @@ for (const expected of [
 forbidText(thinkThroughSkill, "codex-design-process.md", "設計の具体の段取りをthinkへ起動させない");
 forbidText(thinkStandardsPath("README.md"), "codex-design-process.md", "設計の具体の段取りをthinkへ起動させない");
 
+// 将来の不足を許しても、完了した部分の現在の約束と実態は一致させる。
+const incrementalConsistency = docPath("development_standards/development_flow/incremental_consistency.md");
+requireExists(incrementalConsistency);
+for (const expected of [
+  "# 段階的に作る時の整合性",
+  "## 完了させるまとまりと、現在の約束を定める",
+  "## 将来の不足と、現在の不整合を分ける",
+  "## 内側と受渡しの両方を確かめる",
+  "## 想定外を切り分け、変更した約束の影響を確認する",
+  "## 確認した小さな完了を、次の変更の土台にする",
+]) {
+  requireText(incrementalConsistency, expected);
+}
+requireText(docPath("development_standards/README.md"), "[incremental_consistency.md](./development_flow/incremental_consistency.md)");
+requireText(skillPath("task-design/tasklist-design.md"), "[段階的に作る時の整合性](../../docs/development_standards/development_flow/incremental_consistency.md)");
+
 const runtimeProfiles = `${pluginRoot}/model-profiles.md`;
 requireText(runtimeProfiles, "## 推論強度の基準");
 requireText(runtimeProfiles, "## delegated-execution");
@@ -1951,7 +1967,7 @@ requireText(skillPath("task-design/templates/outcome-sections/caller-contracts.m
 requireText(docPath("development_standards/development_flow/work_scope.md"), "- 正しい判断のための問い: 「回す理由は、三つの条件のどれか。使う側の作りを待つ理由は、提供する側の中にあるか」。");
 requireText(dddCore, "で、呼び出し方を誰の都合で決めるかは、task-design の完成後の姿の [`caller-contracts.md`](../../../skills/task-design/templates/outcome-sections/caller-contracts.md) の判断基準が持つ。");
 forbidText(dddCore, "component_design/provider_and_consumer.md");
-requireText(docPath("development_standards/README.md"), "現在は 25 file・約 118KB である");
+requireText(docPath("development_standards/README.md"), "現在は 26 file・約 126KB である");
 
 // 新しい file と群を作る前に、既に読まれている文書へ置けないかを確かめ、群の新設は条件に当たる時だけにする。
 requireText(docPath("development_standards/README.md"), "### 新しい file と群を作る前に");

@@ -68,6 +68,7 @@ assistantが行うことを禁じられている操作と、assistantの権限�
 ### phase分割の方針
 
 - **MUST**: incremental developmentを基本とし、各phaseを独立して完結・検証できる変更単位にする。phase完了時に、そのphaseの変更だけをDoDで検証できなければならない。
+  - 完了とするまとまりの内外の整合性は[段階的に作る時の整合性](../../docs/development_standards/development_flow/incremental_consistency.md)で判定し、各phaseのDoDと確認方法へ反映する。
 - 良い分割: `準備 → 一覧機能（完結） → 新規作成機能（完結） → 編集機能（完結） → 品質check → documentation review`。
 - 悪い分割: `backend実装 → frontend実装 → test`。layerを横切る分割は一つの利用者操作を分断し、独立した検証単位にならないため原則禁止する。
 - **MUST**: 各phaseのDoDを「ユーザーが一つの操作をした時、何を確認できるか」の形で書く。
