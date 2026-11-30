@@ -671,6 +671,7 @@ const advancingDiscussionDoc = thinkStandardsPath("advancing_discussion.md");
 const designingForVariationsDoc = thinkStandardsPath("designing_for_variations.md");
 const creatingAndReviewingDoc = thinkStandardsPath("creating_and_reviewing.md");
 const buildingPrototypeDoc = thinkStandardsPath("building_a_prototype.md");
+const selectingComponentsDoc = thinkStandardsPath("selecting_and_refining_components.md");
 requireText(
   thinkStandardsPath("README.md"),
   "[作成とレビューを組み合わせるとき](./creating_and_reviewing.md)",
@@ -701,6 +702,20 @@ for (const expected of [
   "## 2 個目は、最も性質が違うものを選ぶ",
 ]) {
   requireText(buildingPrototypeDoc, expected);
+}
+for (const relativePath of [thinkStandardsPath("README.md"), advancingDiscussionDoc]) {
+  requireText(
+    relativePath,
+    "[全体の構成要素を選び、磨くとき](./selecting_and_refining_components.md)",
+  );
+}
+for (const expected of [
+  "**主軸: 全体に必要な働きから要素を選別し、具体で磨いた結果で構成を選び直す**",
+  "## 働きを失わずに、要素を選別する",
+  "## 全体を左右する要素から、中身を磨く",
+  "## 磨いた結果で、残りの構成を選び直す",
+]) {
+  requireText(selectingComponentsDoc, expected);
 }
 for (const expected of [
   "**主軸: readyな確定事項を先に完了する**",
@@ -742,6 +757,7 @@ const thinkStandardsFiles = [
   designingForVariationsDoc,
   creatingAndReviewingDoc,
   buildingPrototypeDoc,
+  selectingComponentsDoc,
 ];
 for (const relativePath of thinkStandardsFiles) {
   requireExists(relativePath);
