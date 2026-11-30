@@ -717,6 +717,23 @@ for (const expected of [
 ]) {
   requireText(selectingComponentsDoc, expected);
 }
+requireText(
+  thinkStandardsPath("README.md"),
+  "[考え始める・考え直すとき](./starting_to_think.md)",
+);
+for (const expected of [
+  "## 補助: ゼロベースで考え直す時の立ち位置",
+  "### 材料を保って組み直す（フラットベース）",
+  "### 議論を知らない初見で見る（無垢ベース）",
+  "対象を評価するための目的・要求・制約・一次資料は渡す。",
+  "同じsessionで視点を模しただけなら、経緯を知らない独立評価とは報告しない。",
+]) {
+  requireText(thinkStandardsPath("starting_to_think.md"), expected);
+}
+requireText(
+  thinkStandardsPath("questioning_existing.md"),
+  "[考え始める・考え直すとき](./starting_to_think.md#補助-ゼロベースで考え直す時の立ち位置)",
+);
 for (const expected of [
   "**主軸: readyな確定事項を先に完了する**",
   "未決事項への問いかけや新しい作業を先行させない",
