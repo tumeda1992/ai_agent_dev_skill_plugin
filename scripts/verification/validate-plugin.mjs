@@ -1032,6 +1032,22 @@ for (const path of [
 }
 requireText(`${pluginRoot}/skills/tumeda-dev-plugin-context.md`, "`plugins/tumeda-dev/docs/agent_execution_standards/`");
 
+// 環境復帰は専用skillが所有し、thinkや他skillへ起動指示を配らない。
+const cloudRecoverySkill = skillPath("recover-cloud-environment/SKILL.md");
+requireExists(cloudRecoverySkill);
+requireFrontmatter(cloudRecoverySkill, "name: recover-cloud-environment");
+requireText(cloudRecoverySkill, "cloud_environment_recovery.md");
+requireText(cloudRecoverySkill, "元作業への最初の変更より前");
+requireText(cloudRecoverySkill, "元の担当");
+requireText(cloudRecoverySkill, "権限");
+requireExists(skillPath("recover-cloud-environment/agents/openai.yaml"));
+requireText(skillPath("recover-cloud-environment/agents/openai.yaml"), "$recover-cloud-environment");
+requireText(cloudRecoveryStandard, "準備・待機・復帰確認を実行する入口は[recover-cloud-environment]");
+requireText(cloudRecoveryStandard, "const prepared = load(preparedKey);");
+requireText(skillPath("README.md"), "**recover-cloud-environment**");
+forbidText(thinkThroughSkill, "recover-cloud-environment", "環境復帰をthinkの起動入口にしない");
+forbidText(thinkStandardsPath("README.md"), "[共通の待機・復帰確認]", "却下された環境復帰の共通入口");
+
 const runtimeProfiles = `${pluginRoot}/model-profiles.md`;
 requireText(runtimeProfiles, "## 推論強度の基準");
 requireText(runtimeProfiles, "## delegated-execution");

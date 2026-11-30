@@ -48,8 +48,8 @@ READMEの入口と本文見出しを対応させ、`questioning_existing.md` の
 005は `designing_collaboration.md` で、専門の役割・出力へ全体への貢献を組み込み、受け手の本来の仕事と補作を区別し、問い返し・不足・衝突の戻し先と残る調整の責務を絞る。
 READMEの場面選択と003の選別後の接続の吟味から読む。各部品の全体理解、中央agent、全件共通のschemaを必須にせず、必要な全体判断と協調の責任は保つ。
 提供側と利用側の原則、001〜003の基準は正本を参照する。採用理由は[論点5の決定](task-design-discussion.md#決定論点5)。
-006は、論点6・提案0のaと利用者の対応hostの補足に合意し、agent_execution_standardsの実行規範と共通script・回帰testを作業branchへ反映・局所確認した。現時点のscriptはCodexのクラウド環境向けであり、Claudeでも方針は共通だがscriptやadapterは変わり得る。論点7の各SKILL.mdへの追記案とthink経由の起動案はいずれも不採用。論点8・提案0のREADMEの責務境界へ合意し、READMEとvalidatorを適用・局所確認した。その境界を前提に、論点7・提案2でrecover-cloud-environmentの新設と既存規範等への接続を応答待ち。新skillは未作成、本体接続も未適用。本体への接続は未適用。両方の確認まで006は未完とする。
-TBD: 006のworkflowへの接続、および007〜008・010の現行との詳細照合、具体の文面・読み方・責務と当てはめる境界。
+006は、論点6・提案0のaと利用者の対応hostの補足に合意し、agent_execution_standardsの実行規範と共通script・回帰testを作業branchへ反映・局所確認した。現時点のscriptはCodexのクラウド環境向けであり、Claudeでも方針は共通だがscriptやadapterは変わり得る。論点7の各SKILL.mdへの追記案とthink経由の起動案はいずれも不採用。論点8・提案0のREADMEの責務境界へ合意し、READMEとvalidatorを適用・局所確認した。その境界を前提に、論点7・提案2へ合意し、recover-cloud-environmentの新設と既存規範等への接続を適用・局所確認した。詳細はvalidation-007.md。006は作業branchで適用・局所確認まで完了。未配布。
+TBD: 007〜008・010の現行との詳細照合、具体の文面・読み方・責務と当てはめる境界。
 
 ### 作業の流れと担当
 
@@ -82,12 +82,12 @@ TBD: 006以降の合意した変更ごとのvalidator・必要な実行検証と
 003の新本文・入口と対応validatorを反映した。[003の確認結果](validation-003.md)を正とする。
 004の立ち位置の補助・入口と対応validatorを反映した。[004の確認結果](validation-004.md)を正とする。
 005の協調の新本文・入口と対応validatorを反映した。[005の確認結果](validation-005.md)を正とする。
-006は共通の実行規範・監視script・probe・回帰testと入口・validatorを反映した。[006の共通処理の確認](validation-006.md)を正とし、workflowへの接続は論点7の未完へ残す。
+006は共通の実行規範・監視script・probe・回帰testと入口・validatorを反映した。[006の共通処理の確認](validation-006.md)を正とし、専用skillからの接続は論点7で適用・確認した。[専用skillと返却の確認](validation-007.md)を併せて正とする。
 論点8ではthinkのREADMEへ汎用思考と具体の実行手順の境界を明記し、対応validatorとともに適用・確認した。詳細は論点8の適用結果。
 
 ### 設計中に反映する、他の判断を待っている変更
 
-なし。001〜005と006の共通処理は他の未決に依存せず反映・確認した。006の接続と007〜008・010は未合意のため未適用。
+なし。001〜006と論点8は他の未決に依存せず反映・確認した。007〜008・010は未合意のため未適用。
 
 ### tasklist・roadmapに載せて実行する変更
 

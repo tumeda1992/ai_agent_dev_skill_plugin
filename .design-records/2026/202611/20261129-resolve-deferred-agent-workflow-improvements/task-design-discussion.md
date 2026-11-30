@@ -1859,7 +1859,7 @@ status・exec・pollの応答保留中にも継続の通知を出し、同じtoo
 
 ## 論点7: 接続中の準備・障害時の呼出し・元作業の再開を、既存workflowのどこへ接続するか
 
-**ステータス:** 応答待ち
+**ステータス:** 決定
 
 **種別:** レビュー指摘
 
@@ -3081,6 +3081,41 @@ skill自身のname・descriptionを入口とすることは、既存のskills/RE
 作業記録三fileのローカルlink31件に問題はなかった。論点1〜6と論点8の確定履歴を保ち、提案2の既存file差分は保存patchと一致する。
 
 #### 提案2へのフィードバック（論点7）
+
+**結果:** 提案2の専用skillの新設・構造・起動条件と、既存三fileへの接続へ合意。
+
+> ok
+
+直前に提示した論点7・提案2への明示合意として保存する。新SKILL.mdは合意したoutlineから作成し、実物をreviewして動作確認する。
+提案0の各SKILL.mdへの追記、提案1のthink経由の起動は不採用のまま保つ。
+
+### 決定（論点7）
+
+環境復帰を専用skill recover-cloud-environmentが所有する。descriptionへ正常時の事前準備と障害時の起動条件を明記し、元作業への最初の変更より前に準備できる入口にする。
+接続中のsource・probe・実際の照合条件と再開点の保持、障害時の待機・通知・実probe、元の担当への返却を、提案2の五つの節で扱う。
+同じ実行側の準備と同じ監視の待機を再利用する。監視の結果を業務の完了とせず、元のwriter・権限・既存の保存結果の照合と再開手順を保つ。
+新SKILL.mdとUI metadataを作成し、提案2の完全diffで既存の実行規範・人間向け目次・validatorへ接続する。
+他の18skillやthinkへ起動文を配らず、既存の監視script・probeは複写・変更しない。現時点のscriptのCodex Cloud向けという範囲を保持する。
+新規作成した実物のreview、既定検査、実接続と制御した中断fixtureの確認まで行い、未配布・実障害や他hostの未検証を区別する。
+
+### 適用中の確認（論点7）
+
+提案2への合意を保存した後、既存三fileの承認patchを適用し、公式skill-creatorのinit_skill.pyで新skillとUI metadataを初期化した。
+合意したfrontmatter・五つの節でSKILL.md本文を書き、creatorの形式検査とplugin validatorが成功した。
+
+この後の確認では、新しく書いたSKILL.mdを実際に読み、同じ担当が正常時の準備と再利用、現在の正常なクラウドへの実probeを行う。
+別の一時Git repositoryでは、保存応答だけを失ったとする制御したfixtureと、既存child resultを持つfixtureで、結果を元担当へ返して保存・実行を重ねないことを確かめる。
+状態APIの一時障害はmockで与え、shellとGit・probe・保存の実体は実際に使う。実環境の停止や、配布・reload後の別sessionによる自動選択の確認とは区別する。
+
+### 適用結果（論点7）
+
+2026-11-30、合意した構造からrecover-cloud-environmentのSKILL.mdとagents/openai.yamlを作成し、提案2のpatchどおりに既存三fileへ接続した。
+編集後のskill-update-reviewとdocument-reviewを当て、追加の切り出し・未合意の修正候補なし。同じoriginのdoc-enricherも、今回の入口と役割の手間は新skillと既存規範への接続で扱えるため追加提案なし。
+creatorの形式検査、plugin validator、handoff、構文・source空白検査が成功した。discussion helperは27成功・0失敗・指定fixtureを要する1skip、既存のクラウド復帰testは20成功・0失敗。
+新しい本文を読んだ同じ担当で、準備の再利用と正常な実環境のprobeを行い、一回でreadyを確認した。
+状態APIだけをmockした二つの一時Git fixtureでは、実probeが業務fileとGitを変えず、unknownの再開点を元担当へ返した。保存済みの提案を重ねず、既存child resultは元executor役が消費して、二重起動なしに未完部分へ戻れた。
+詳細と検査側の文字列比較の訂正は[専用skillと返却の確認](validation-007.md)へ保存した。実障害・別host・配布後のfresh sessionの選択・会話終了後の常駐まで確認したとは扱わない。
+既存18のSKILL.md、think、hook、manifest、context template、監視の二つのsourceは保持した。元006はこの作業branchで適用・局所確認まで完了し、配布は全対象をまとめる後段に残す。
 
 ## 論点8: 汎用思考標準へ具体のオペレーションを持ち込まない境界をREADMEにどう明記するか
 

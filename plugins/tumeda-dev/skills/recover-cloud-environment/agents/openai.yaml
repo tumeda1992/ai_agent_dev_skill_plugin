@@ -1,0 +1,4 @@
+interface:
+  display_name: "クラウド環境の復帰"
+  short_description: "クラウド作業の事前準備から接続障害時の待機・実確認・結果返却まで行う"
+  default_prompt: "$recover-cloud-environment でクラウド作業の復帰準備をし、接続障害時は待機して実確認の結果を返して。"

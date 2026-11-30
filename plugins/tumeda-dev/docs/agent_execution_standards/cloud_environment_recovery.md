@@ -8,6 +8,9 @@
 Claudeでも方針は共通だが、scriptやadapterは実行環境やtoolに応じて変わり得る。
 以下のJavaScript recipeはCodex Cloudの `functions.exec` 側で動くもので、Node/shellの常駐daemonではない。
 
+準備・待機・復帰確認を実行する入口は[recover-cloud-environment](../../skills/recover-cloud-environment/SKILL.md)が持つ。
+個々の業務skillへ同じ起動指示を配らず、業務の保存結果の照合と続きは元の担当へ返す。
+
 ## 監視する条件と実行する場所を確かめる
 
 shellの接続切れやexec-serverのtransport障害は、実行許可による拒否と分ける。
@@ -28,7 +31,7 @@ shellの接続切れやexec-serverのtransport障害は、実行許可による�
 両方の本文を、作業先の読み書きができる間に実行側へ保持する。
 sourceのpathだけを保存すると、そのfileを読めない障害時に監視を始められない。probeも本文を保持し、停止対象にあるprobe fileの読取へ依存しない。
 
-監視recipeへ渡す `config` は次の通り。各workflowが、接続中の実際の作業先から得た値を使う。
+監視recipeへ渡す `config` は次の通り。recover-cloud-environmentが、接続中の実際の作業先から得た値を使う。
 
 | 入力 | 意味 |
 | --- | --- |
@@ -43,11 +46,13 @@ sourceのpathだけを保存すると、そのfileを読めない障害時に監
 
 `intervalMs`は0以上、`heartbeatMs`は正の有限値。試験用の短い間隔を通常運用へ持ち込まない。
 `checkpoint`に秘密の値や不要な生logを含めず、再開に必要な事実と参照を保持する。
-recipeの本文を `watchSource`、上の入力を `config` として、例えば同一のtool実行側で次のように保持する。
+recipeの本文を `watchSource`、上の入力を `config` として、同一のtool実行側で次のように保持する。
+`preparedKey`は元作業・作業先へ結び、同じ準備の読書きでは同じkeyを使う。異なる作業・実行側のcacheを上書きせず、監視の `config.stateKey` も分ける。
+復帰先の環境IDやHEADで旧条件を先に上書きせず、元の操作の結果と照合してから準備を更新する。
 これらの変数には、接続中に読んだ本文と実際に確認した値を用意してから渡す。
 
 ```javascript
-store('cloud-environment-watch/prepared', { watchSource, config });
+store(preparedKey, { watchSource, config });
 ```
 
 これは同一実行側のcacheであり、実行hostやsessionの終了を越えるバックアップではない。
@@ -61,7 +66,7 @@ WIP commit・push又は実データを含むexport等を用い、退避先へ実
 次はCodexの `functions.exec` 向けの呼出し例であり、shellから実行するcommandではない。
 
 ```javascript
-const prepared = load('cloud-environment-watch/prepared');
+const prepared = load(preparedKey);
 if (!prepared || typeof prepared.watchSource !== 'string' || !prepared.watchSource.trim()) {
   notify('監視用の準備が失われた。現時点では監視できない。');
   text({ state: 'monitor_unavailable', reason: 'prepared_source_missing' });
@@ -106,7 +111,8 @@ pushの成否が不明なら必要なremoteを照会し、既に反映された�
 `checkpoint`は返却用の参照であり、監視のstateを作業の完了flagに置き換えない。
 probeの結果が失われた場合は `cleanupUnconfirmed` を結果へ残す。後のprobeが成功しても、前の一時fileまで掃除できたことの証明にはならない。
 元作業へ戻る担当が必要に応じて残った一時fileを確認する。
-各workflowの準備位置と、結果を照合して実行へ戻る場所は、そのworkflowの手順が定める。
+接続中の準備から待機・実確認・返却までの実行手順はrecover-cloud-environmentが持つ。
+その後の業務に固有の照合と続きは、元の担当とworkflowの手順が持つ。この規範へskill別の復帰手順表を複製しない。
 
 ## 停止・監視不能・実行hostの終了を区別する
 
