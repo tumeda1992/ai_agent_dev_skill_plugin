@@ -672,6 +672,7 @@ const designingForVariationsDoc = thinkStandardsPath("designing_for_variations.m
 const creatingAndReviewingDoc = thinkStandardsPath("creating_and_reviewing.md");
 const buildingPrototypeDoc = thinkStandardsPath("building_a_prototype.md");
 const selectingComponentsDoc = thinkStandardsPath("selecting_and_refining_components.md");
+const collaborationDoc = thinkStandardsPath("designing_collaboration.md");
 requireText(
   thinkStandardsPath("README.md"),
   "[作成とレビューを組み合わせるとき](./creating_and_reviewing.md)",
@@ -716,6 +717,20 @@ for (const expected of [
   "## 磨いた結果で、残りの構成を選び直す",
 ]) {
   requireText(selectingComponentsDoc, expected);
+}
+for (const relativePath of [thinkStandardsPath("README.md"), selectingComponentsDoc]) {
+  requireText(
+    relativePath,
+    "[専門の分担と連携を考えるとき](./designing_collaboration.md)",
+  );
+}
+for (const expected of [
+  "**主軸: 協調を役割と出力に組み込み、残る調整の責務を絞る**",
+  "## 受け手が自分の仕事を進められる出力を設計する",
+  "## 問い返し・不足・衝突の戻し先を決める",
+  "## 残る調整の責務を薄く保つ",
+]) {
+  requireText(collaborationDoc, expected);
 }
 requireText(
   thinkStandardsPath("README.md"),
@@ -775,6 +790,7 @@ const thinkStandardsFiles = [
   creatingAndReviewingDoc,
   buildingPrototypeDoc,
   selectingComponentsDoc,
+  collaborationDoc,
 ];
 for (const relativePath of thinkStandardsFiles) {
   requireExists(relativePath);
