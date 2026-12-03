@@ -1341,7 +1341,7 @@ forbidText(
 
 const contextMaintainer = skillPath("maintenance-plugin-context/SKILL.md");
 // 配る雛形と、このrepository自身のcontextは別のfileである（issue #29）。
-// 雛形は maintenance-plugin-context が自分の templates/ から写す。
+// 雛形は maintenance-plugin-context が自分の templates/ から写す。雛形には見出しと記入の手引きだけを置き、このrepositoryの事実を書かない。
 const contextTemplate = skillPath("maintenance-plugin-context/templates/tumeda-dev-plugin-context.md");
 const repositoryContext = ".agents/skills/tumeda-dev-plugin-context.md";
 requireExists(contextTemplate);
@@ -1350,6 +1350,27 @@ requireAbsent(skillPath("tumeda-dev-plugin-context.md"));
 requireText(contextMaintainer, "現在実行中のこのskillの`SKILL.md`と同じdirectoryにある`templates/tumeda-dev-plugin-context.md`をtemplateとして読む。");
 forbidText(contextMaintainer, "親の親directory（pluginの`skills/` root）", "雛形をskillsの直下から読む旧手順");
 requireText(contextTemplate, "置き場所の一覧（形と作り方は `doc-enricher/place-map.md`）");
+for (const guide of [
+  "<!-- 技術検証 command、成果物配置、技術検証制約、tasklist設計で必要な事項だけこの下に記載 -->",
+  "<!-- commit、push、PRをtasklistへ含められる条件、remote、branch規約。公開を常に要求する記述にはしない -->",
+  "<!-- 例: `AGENTS.md`。skill が読むべき instruction file と役割を記載 -->",
+  "<!-- 例: `docs/architecture.md`。設計意図・責務境界を知る文書だけ記載 -->",
+  "<!-- 例: `docs/development/formatting.md`。命名、formatting、test 方針などを記載 -->",
+  "<!-- 例: test の配置・命名・必須範囲を記載。実行 command は書かない -->",
+  "<!-- 例: package test suite を実行する command と前提条件を記載 -->",
+  "<!-- 例: repository 全体の lint / format check command と前提条件を記載 -->",
+]) {
+  requireText(contextTemplate, guide);
+}
+for (const fact of [
+  "plugins/tumeda-dev",
+  "scripts/",
+  "なし。このrepository",
+  "### version bump",
+  "### 置き場所の一覧",
+]) {
+  forbidText(contextTemplate, fact, `配る雛形に入ったこのrepositoryの事実「${fact}」`);
+}
 for (const heading of ["### version bump", "### 置き場所の一覧", "### Git / GitHub公開条件", "### 全体 test command"]) {
   requireText(repositoryContext, heading);
 }
