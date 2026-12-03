@@ -1517,6 +1517,26 @@ requireText(agentsSample, "## repository の構成");
 requireOrderedText(agentsSample, [managedBegin, "## 常用するplugin", "## 口調", "## 毎ターン適用する思考の作法", "## memory を使わない", "## 文書の言語", managedEnd], "見本の管理する範囲の節の順");
 forbidText(agentsSample, "plugins/tumeda-dev/", "見本に入ったこのrepositoryのpath");
 forbidText(agentsSample, ".claude/hooks/", "見本に入ったhookによる常時注入");
+// このrepositoryの AGENTS.md も、見本と同じ管理する範囲を持つ。見本を直した時に遅れないようにする（論点8、論点21）。
+{
+  const extractManaged = (relativePath) => {
+    const source = read(relativePath);
+    const begin = source.indexOf(managedBegin);
+    const end = source.indexOf(managedEnd);
+    if (begin === -1 || end === -1 || end < begin) {
+      failures.push(`${relativePath}: pluginが管理する範囲の印が無い`);
+      return undefined;
+    }
+    return source.slice(begin, end + managedEnd.length);
+  };
+  const sampleManaged = extractManaged(agentsSample);
+  const repositoryManaged = extractManaged("AGENTS.md");
+  if (sampleManaged !== undefined && repositoryManaged !== undefined && sampleManaged !== repositoryManaged) {
+    failures.push("AGENTS.md: pluginが管理する範囲が、見本 initialize-repository-for-plugin/AGENTS.md.sample と一字一句同じでない");
+  }
+}
+requireText("AGENTS.md", "## repository の構成");
+requireText("AGENTS.md", "## 思考の作法の常時注入");
 requireText(skillPath("README.md"), "**initialize-repository-for-plugin**");
 
 requireText(
