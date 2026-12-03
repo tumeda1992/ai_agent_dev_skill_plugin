@@ -1,3 +1,5 @@
-このディレクトリのskillsは `../plugins/tumeda-dev/skills`のシンボリックリンクである。
+このディレクトリの`skills/`は普通のディレクトリであり、`../plugins/tumeda-dev/skills`の各skillのディレクトリへのシンボリックリンクと、このrepository自身のcontext（`skills/tumeda-dev-plugin-context.md`）を置く。
 
-そのため `skills/tumeda-dev-plugin-context.md` は利用先向けのcontext instanceではなく、配布されるtemplate実体を指す。`maintenance-plugin-context` の解決手順をこのrepositoryで実行し、instanceとして書き込むと配布templateを汚染する。
+`skills/tumeda-dev-plugin-context.md`は、このrepositoryのcontextである。利用先へ配る雛形（`plugins/tumeda-dev/skills/maintenance-plugin-context/templates/tumeda-dev-plugin-context.md`）とは別のfileであり、`maintenance-plugin-context`の手順は、利用先と同じくこのfileを読み書きする。
+
+skillを足す・消す・名前を変える時は、`skills/`のシンボリックリンクも直す。

@@ -48,7 +48,7 @@ repository固有のfactは各利用先の `.agents/skills/tumeda-dev-plugin-cont
 
 `skills/` の直下には、skill の directory とこの README だけを置く。一つの skill が持つ手順・契約・雛形・対応表は、他の skill が読むものでも、その skill の directory の中へ置く。複数の skill を横断する規範は `docs/` の群へ置く。
 
-例外は **tumeda-dev-plugin-context.md**（利用先 repository に置く context ファイルの雛形）である。plugin repository の `.agents/skills` が `plugins/tumeda-dev/skills` への symlink のため、この file は plugin repository 自身の context を兼ねる。`maintenance-plugin-context` は雛形を plugin の `skills/` の直下から読む。
+例えば、利用先 repository に置く context ファイルの雛形は、それを写す `maintenance-plugin-context` の `templates/` に置く。
 
 ## 詳細を知りたいとき
 

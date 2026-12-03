@@ -8,8 +8,10 @@ tumedaが、リポジトリ横断でよく使うskill集としてのplugin。
 - repository固有の文書・command・規約は、`<repository-root>/.agents/skills/tumeda-dev-plugin-context.md`に置く。作成・更新・読取範囲の解決は`maintenance-plugin-context`だけが担う。
 - shared skillはrepository固有の固定path・固定commandを暗黙に読まない。必要な文脈はcontext maintainerから返された範囲だけを使う。
 - hostごとのmodel差は`plugins/tumeda-dev/model-profiles.md`の能力profileで吸収する。provider固有model名をskill手順が直接参照する基準にしない。
-- このrepository自身も`<repository-root>/.agents/skills/tumeda-dev-plugin-context.md`のinstanceを持つ。pluginを開発する時もshared skillは同じcontract上で動くため、このrepositoryだけを例外にしない。
-  - `.agents/skills`は`plugins/tumeda-dev/skills`へのsymlinkであり、このrepositoryのinstanceは配布するtemplateと同じfileである。
+- このrepository自身も`<repository-root>/.agents/skills/tumeda-dev-plugin-context.md`のcontextを持つ。pluginを開発する時もshared skillは同じcontract上で動くため、このrepositoryだけを例外にしない。
+  - `.agents/skills`は普通のdirectoryであり、`plugins/tumeda-dev/skills`の各skillのdirectoryへのsymlinkと、このrepository自身のcontext（普通のfile）を置く。
+  - 利用先へ配るcontextの雛形は`plugins/tumeda-dev/skills/maintenance-plugin-context/templates/tumeda-dev-plugin-context.md`にあり、このrepositoryのcontextとは別のfileである。
+  - skillを足す・消す・名前を変える時は、`.agents/skills`のsymlinkも直す。直し忘れは`scripts/verification/validate-plugin.mjs`が検出する。
 
 ## 変更時の検証と前提
 
