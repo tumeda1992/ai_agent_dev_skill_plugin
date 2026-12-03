@@ -513,6 +513,9 @@ for (const forbidden of [
 requireText(taskDesignSkill, "discussion_file_name=task-design-discussion.md");
 // 新しい作業では、設計前調査の前に初期化skillを呼ぶ（論点5）。
 requireText(taskDesignSkill, "新しい作業では、設計前調査を始める前に、pluginの`initialize-repository-for-plugin` skillを明示適用し");
+// 読むと定めたfileが読めない時は、そのfileを使う工程へ進まずに止まる（論点9、論点20）。
+requireText(taskDesignSkill, "このSKILL.mdが読むと定めたfile（雛形、catalog、選んだsectionのfile、長さのために分けた手順のfile等）のどれかが読めない時は、そのfileを使う工程へ進まずに止まる。");
+requireText(taskDesignSkill, "- 判断の問い: 「いま書いている見出しと観点は、読んだ雛形とsectionのfileから来たか」");
 for (const expected of [
   "### Step 3. 未解消の設計判断を解消する",
   "### PrepareStep 2. 配置先確定",
