@@ -2089,6 +2089,8 @@ requireText(docPath("development_standards/README.md"), "[terraform/modules.md](
 // 直すかを利用者が決める提案では、今回表に出た経緯と、直さない時に続くことを書き、直さない案も並べる（締めくくりの確認の提案A）。
 requireText(`${pluginRoot}/docs/think_standards/making_and_choosing_options.md`, "それが今回表に出た経緯（どの作業で、何回起きたか、なぜ今まで表に出なかったか）と、直さない時に何が続くかを書き、直さない案も並べる。");
 requireText(`${pluginRoot}/docs/think_standards/making_and_choosing_options.md`, "- 正しい判断のための問い: 「この提案を読んだ人は、直さない場合と比べて、直すかを決められるか」");
+// Codexからskillが見えるかの確かめ方（締めくくりの確認の提案B）。
+requireText("README.md", "`codex debug prompt-input` を実行し、出力の「Skill roots」に `.agents/skills` が出て");
 // Terraform の版ごとの書き方は、modules.md の範囲に入らないため別の file に置く（論点10〜12）。
 const terraformSyntaxByVersion = docPath("development_standards/infrastructure/terraform/syntax_by_version.md");
 requireExists(terraformSyntaxByVersion);

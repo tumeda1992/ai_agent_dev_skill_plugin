@@ -19,6 +19,7 @@ tumedaが、リポジトリ横断でよく使うskill集としてのplugin。
   `node --test plugins/tumeda-dev/skills/facilitate-discussion/scripts/inspect-discussion.test.mjs`、
   `node --test scripts/verification/test-cloud-environment-recovery.mjs` で検証する。
   新scriptは `node --check` も実行する。
+  Codexからこのrepositoryのskillが見えるかは、repository rootで `codex debug prompt-input` を実行し、出力の「Skill roots」に `.agents/skills` が出て、確かめたいskillが一覧に出ることで確かめる。
   assertion（`requireText` / `requireExists` / `requireFrontmatter` / `requireAbsent` / `forbidText` / `requireOrderedText` 等）でskillとdocsの内容を検査する。
   helper自己testはNode標準のtest runnerを使う。
   lint、formatter、CI設定は存在しない。
