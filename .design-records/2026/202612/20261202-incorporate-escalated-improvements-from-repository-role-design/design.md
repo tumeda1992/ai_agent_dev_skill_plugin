@@ -265,6 +265,21 @@
 
 | 対象 | 反映内容 | validation結果 | 参照するdesign section |
 | --- | --- | --- | --- |
+| `.design-records/2026/202611/summary.md` | `prepare-design-record` の手順で、11月の設計の記録のsummaryを作った（26件。状態は完了24件、不明2件） | 各作業の `design.md` の付録の旧名を `task-design/templates/breaking_changes/20261115-rename-template-labels.md` で新名として読んだ。不明の2件は、付録に判断待ちの変更、または分類保留の節がある | なし（設計の記録の置き場所の規約） |
+| `.agents/skills`（symbolic linkから普通のdirectoryへ）と `.agents/skills/<skill名>`（20個） | 提案2: `plugins/tumeda-dev/skills` へのsymbolic linkを消し、普通のdirectoryに各skillのdirectoryへのsymbolic linkを置いた（初期化skillを含む） | validatorのsymbolic linkの検査を通った。1つ消すと検査が落ちることを確かめた。`ls -L .claude/skills/task-design/SKILL.md` で辿れる。`codex debug prompt-input` のskill rootに `.agents/skills` が出て、初期化skillが一覧に出た | [文書以外に作るfileの中身](#文書以外に作るfileの中身) |
+| `.agents/skills/tumeda-dev-plugin-context.md` | 提案2: このrepository自身のcontext。変更前の雛形（このrepositoryの事実を含む）を写した | validatorで、`### version bump`、`### 置き場所の一覧` 等の事実の節を持つことを確かめた | 同上 |
+| `plugins/tumeda-dev/skills/maintenance-plugin-context/templates/tumeda-dev-plugin-context.md`（`skills/` の直下から移した） | 提案2: 論点3で移し、論点4の表のとおり、見出しと記入の手引きだけにした | validatorで、戻した手引き8つがあり、このrepositoryの事実（`plugins/tumeda-dev`、`scripts/`、「なし。このrepository」、2つの節）が無いことを確かめた | 同上 |
+| `plugins/tumeda-dev/skills/maintenance-plugin-context/SKILL.md` | 提案2: 「解決とmaintenance」4の、雛形を読む場所を `templates/tumeda-dev-plugin-context.md` へ変えた | validatorで新しい文があり、旧い文が無いことを確かめた。雛形のpathを変えただけで工程は増えないため、編集後の `skill-update-review` は変更した手順4の前後だけを読んで候補なし | 同上 |
+| root `README.md`、`.agents/AGENTS.md`、`plugins/tumeda-dev/skills/README.md` | 提案2: `.agents/skills` の形と雛形の置き場所の説明を直し、「instance」を「context」と言い直した。skillsのREADMEの例外の段落を、雛形を `maintenance-plugin-context/templates/` に置く例に変えた。提案1: skillsのREADMEの「階層構造」に初期化skillを足した | validatorで、例外の段落が無く、新しい例と初期化skillの行があることを確かめた | 同上 |
+| `plugins/tumeda-dev/skills/initialize-repository-for-plugin/`（`SKILL.md`、`AGENTS.md.sample`、`agents/openai.yaml`） | 提案1: 新規。手順は「担当、状態、引き継ぎを持つ作業の流れ」の提案1、見本は論点7の構成のとおり | validatorで、手順の表、承認、範囲を置く位置、見本の節の順と印を確かめた。編集後の `skill-update-review` は候補なし | [担当、状態、引き継ぎを持つ作業の流れ](#担当状態引き継ぎを持つ作業の流れ) |
+| root `AGENTS.md` | 提案1: 論点8のとおり、範囲の外に `## repository の構成` と `## 思考の作法の常時注入` を置き、管理する範囲を見本から写した | validatorで、範囲が見本と一字一句同じことを確かめた。範囲の中を1文字変えると検査が落ちることを確かめた | [文書以外に作るfileの中身](#文書以外に作るfileの中身) |
+| `plugins/tumeda-dev/skills/task-design/SKILL.md` | 提案1: PrepareStep 3の初めに、初期化skillを呼ぶ段落。提案3: section 5の冒頭に、読めない時に止まる規則。Step 1に失敗例（論点9の文面。Step 1の段落に続く箇条書きの後に置いた） | validatorで3つの文を確かめた。編集後の `skill-update-review` は、変更した節（PrepareStep 3、section 5の冒頭、Step 1）とそこから辿る工程だけを読んで候補なし。`SKILL.md` 全体と内部指示の読み直しはしていない | 同上 |
+| `plugins/tumeda-dev/docs/development_standards/infrastructure/terraform/syntax_by_version.md` | 提案4: 新規。保ち方、引き方、項目の表と各項目の節。子moduleの `import` の1.16より前の書き方は、v1.15.xの `import` ブロックの文書の例（`to = module.group[...]...`）で確かめた | validatorで、保ち方が冒頭にあること、表の行、移し方を確かめた。`document-review` で、表のセルを短くし、「一般提供」を言い換えた | [文書にまとめる知識と、その保ち方](#文書にまとめる知識とその保ち方) |
+| `plugins/tumeda-dev/docs/development_standards/README.md` | 提案4: 「収録している標準」に一行足し、維持規律を「27 file・約 133KB」に直した（`wc -c` の実測） | validatorで確かめた | 同上 |
+| `scripts/verification/validate-plugin.mjs` | 提案1〜4の検査を足し、雛形のpathと、このrepositoryの事実の検査先を移した | `plugin validation passed`、`task-design handoff tests passed`、`inspect-discussion.test.mjs` 27 pass・1 skip、`test-cloud-environment-recovery.mjs` 20 pass | 各提案 |
+| `plugins/tumeda-dev/.codex-plugin/plugin.json`、`plugins/tumeda-dev/.claude-plugin/plugin.json`、`.claude-plugin/marketplace.json`（2箇所）、validatorの `expectedRelease` | 10.1.0 から 10.2.0 へ上げた（論点13） | `plugin validation passed`。`10.1.0` の残りが無いことをgrepで確かめた | [文書以外に作るfileの中身](#文書以外に作るfileの中身) |
+| `plugins/tumeda-dev/docs/think_standards/making_and_choosing_options.md` | 締めくくりの確認の提案A: 「補助: 提案は、何が困るかの具体から書く」に、直すかを決める材料を書く段と失敗例を足した（`wrap-up-review.md`） | validatorで足した文を確かめた。`plugin validation passed` | なし（締めくくりの確認） |
+| root `README.md` | 締めくくりの確認の提案B: 「変更時の検証と前提」に、Codexからskillが見えるかの確かめ方を足した | validatorで足した文を確かめた | なし（締めくくりの確認） |
 
 ### 設計中に反映する、他の判断を待っている変更
 
