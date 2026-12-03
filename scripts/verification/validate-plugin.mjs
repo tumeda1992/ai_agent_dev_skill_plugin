@@ -2086,6 +2086,21 @@ requireExists(terraformModules);
 requireText(terraformModules, "## module は、意味のある単位でまとめる");
 requireText(terraformModules, "## 作る順に制約がある resource を足す時は、変更の入れ方で解く");
 requireText(docPath("development_standards/README.md"), "[terraform/modules.md](./infrastructure/terraform/modules.md)");
+// Terraform の版ごとの書き方は、modules.md の範囲に入らないため別の file に置く（論点10〜12）。
+const terraformSyntaxByVersion = docPath("development_standards/infrastructure/terraform/syntax_by_version.md");
+requireExists(terraformSyntaxByVersion);
+requireText(docPath("development_standards/README.md"), "[terraform/syntax_by_version.md](./infrastructure/terraform/syntax_by_version.md)");
+requireOrderedText(terraformSyntaxByVersion, ["## 保ち方", "## 引き方", "## 項目"], "保ち方を冒頭に置く順");
+for (const expected of [
+  "各項目に、確かめた版と、公式の出典（CHANGELOG、upgrade guide、文書）を書く。",
+  "`tumeda-dev:escalate-plugin-skill-fix` でこの plugin へ渡す",
+  "| `use_lockfile = true` を書き、`dynamodb_table` を書かない | 1.11 以上（1.10 で追加、1.11 で正式な機能になった） |",
+  "| 取り込む resource を定義する子 module の中に `import` ブロックを置く | 1.16.0 以上 |",
+  "`terraform init -reconfigure` を行う。bucket と key が同じなら、state は移らない。",
+  "項目を足す時は、利用先で実際に指摘・訂正が起きたものだけを足す。",
+]) {
+  requireText(terraformSyntaxByVersion, expected);
+}
 // 案を比べる・選ぶ・示す時の補助。
 for (const expected of ["## 補助: 相手の案は、欠けを埋めた一番強い形と比べる", "## 補助: 技術の選択は、後続に強いる依存まで辿って比べる", "## 補助: 提案は、何が困るかの具体から書く"]) requireText(thinkStandardsPath("making_and_choosing_options.md"), expected);
 requireText(docPath("development_standards/infrastructure/cost_judgment.md"), "手段の額には、その手段が後続に強いる別の resource（経路等）の額も含める");
@@ -2096,7 +2111,7 @@ requireText(skillPath("task-design/templates/outcome-sections/caller-contracts.m
 requireText(docPath("development_standards/development_flow/work_scope.md"), "- 正しい判断のための問い: 「回す理由は、三つの条件のどれか。使う側の作りを待つ理由は、提供する側の中にあるか」。");
 requireText(dddCore, "で、呼び出し方を誰の都合で決めるかは、task-design の完成後の姿の [`caller-contracts.md`](../../../skills/task-design/templates/outcome-sections/caller-contracts.md) の判断基準が持つ。");
 forbidText(dddCore, "component_design/provider_and_consumer.md");
-requireText(docPath("development_standards/README.md"), "現在は 26 file・約 126KB である");
+requireText(docPath("development_standards/README.md"), "現在は 27 file・約 133KB である");
 
 // 新しい file と群を作る前に、既に読まれている文書へ置けないかを確かめ、群の新設は条件に当たる時だけにする。
 requireText(docPath("development_standards/README.md"), "### 新しい file と群を作る前に");
