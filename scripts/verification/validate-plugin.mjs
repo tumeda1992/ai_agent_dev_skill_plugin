@@ -511,6 +511,8 @@ for (const forbidden of [
   forbidText(taskDesignTemplate, forbidden, "撤去済みの固定設計判断format");
 }
 requireText(taskDesignSkill, "discussion_file_name=task-design-discussion.md");
+// 新しい作業では、設計前調査の前に初期化skillを呼ぶ（論点5）。
+requireText(taskDesignSkill, "新しい作業では、設計前調査を始める前に、pluginの`initialize-repository-for-plugin` skillを明示適用し");
 for (const expected of [
   "### Step 3. 未解消の設計判断を解消する",
   "### PrepareStep 2. 配置先確定",
@@ -1488,6 +1490,35 @@ requireText(skillPath("prepare-design-record/.gitignore.sample"), "*/*/*/task-de
 }
 requireAbsent(skillPath("steering/.gitignore.sample"));
 
+// 初期化skillは、利用先のrootの AGENTS.md を見本から置き、pluginが管理する範囲を見本と照らす（論点5、7、15〜18、22〜24）。
+const initializeSkill = skillPath("initialize-repository-for-plugin/SKILL.md");
+const agentsSample = skillPath("initialize-repository-for-plugin/AGENTS.md.sample");
+const managedBegin = "<!-- tumeda-dev:managed:begin\nこの範囲は、tumeda-dev pluginの初期化skillが見本と同じに保つ。ここを直さず、範囲の外へ書く。\n-->";
+const managedEnd = "<!-- tumeda-dev:managed:end -->";
+requireExists(initializeSkill);
+requireExists(agentsSample);
+requireExists(skillPath("initialize-repository-for-plugin/agents/openai.yaml"));
+requireFrontmatter(initializeSkill, "name: initialize-repository-for-plugin");
+for (const expected of [
+  "## 見本と、pluginが管理する範囲",
+  "[`AGENTS.md.sample`](AGENTS.md.sample)",
+  "| 無い | 無い | [見本を置く](#見本を置く) |",
+  "| 無い | file | [`CLAUDE.md`の中身を`AGENTS.md`へ移す](#claudemdの中身をagentsmdへ移す) |",
+  "| ある | 無い | [`CLAUDE.md`のsymbolic linkを置く](#claudemdのsymbolic-linkを置く)の後、[範囲を見本と照らす](#範囲を見本と照らす) |",
+  "| ある | file（`AGENTS.md`へのsymbolic linkでない） | [`CLAUDE.md`の中身を`AGENTS.md`へ移す](#claudemdの中身をagentsmdへ移す) |",
+  "どの変更も、示して承認を得てから行う。",
+  "印の無い`AGENTS.md`へ範囲を置く時は、範囲をfileの末尾に置く。",
+  "- 他の節は、そのままの順で範囲の前に残す",
+  "`.design-records/`の中のfileであり、`prepare-design-record`の手順6が確かめる",
+]) {
+  requireText(initializeSkill, expected);
+}
+requireText(agentsSample, "## repository の構成");
+requireOrderedText(agentsSample, [managedBegin, "## 常用するplugin", "## 口調", "## 毎ターン適用する思考の作法", "## memory を使わない", "## 文書の言語", managedEnd], "見本の管理する範囲の節の順");
+forbidText(agentsSample, "plugins/tumeda-dev/", "見本に入ったこのrepositoryのpath");
+forbidText(agentsSample, ".claude/hooks/", "見本に入ったhookによる常時注入");
+requireText(skillPath("README.md"), "**initialize-repository-for-plugin**");
+
 requireText(
   `${pluginRoot}/docs/development_standards/naming/core.md`,
   "## 表現が同じでも、名前空間が違えば別の意味を持つ"
@@ -1623,7 +1654,7 @@ for (const expected of ["保留を保存する", "再開条件を確認する", 
 for (const expected of ["保留時の内容", "関連情報", "追跡"]) requireText(pendingTemplate, expected);
 for (const expected of ["元作業と依頼を確認する", "記録を登録・改訂する", "適用候補と実行版を照合する", "実効指示または停止理由を返す", "終了を記録する", "active", "none", "paused", "unavailable", "ended", "無関係な更新でも", "全面代替"]) requireText(temporaryOverrides, expected);
 for (const expected of ["## 指示", "## 適用状況", "## 変更と終了の履歴"]) requireText(overrideTemplate, expected);
-const overrideConsumers = ["doc-enricher", "document-review", "escalate-plugin-skill-fix", "facilitate-discussion", "maintenance-plugin-context", "name-work-directory", "share-work-in-progress", "prepare-design-record", "advance-roadmap", "task-design", "tasklist-executor", "test-runner", "think-through", "visual-inspector", "skill-update-review"];
+const overrideConsumers = ["doc-enricher", "document-review", "escalate-plugin-skill-fix", "facilitate-discussion", "maintenance-plugin-context", "name-work-directory", "share-work-in-progress", "prepare-design-record", "initialize-repository-for-plugin", "advance-roadmap", "task-design", "tasklist-executor", "test-runner", "think-through", "visual-inspector", "skill-update-review"];
 for (const name of overrideConsumers) {
   const path = skillPath(`${name}/SKILL.md`);
   for (const expected of ["## 作業限定の暫定指示を取得する", "resume", "SKILL.md", "paused/unavailable"]) requireText(path, expected);
@@ -1640,6 +1671,8 @@ requireText(discussionResolve, "`.md`以外の拡張子や拡張子なしを追�
 requireText(discussionSplit, "## 元fileと最終directoryが同pathになる場合");
 
 const portableFiles = [
+  initializeSkill,
+  agentsSample,
   ...newFunctionalFiles,
   ...structureReviewFiles,
   skillPath("doc-enricher/SKILL.md"),

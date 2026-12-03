@@ -496,6 +496,8 @@ task-designは確認済みのexactなactive topicと次の一問から既存work
 
 ### PrepareStep 3. 設計前調査
 
+新しい作業では、設計前調査を始める前に、pluginの`initialize-repository-for-plugin` skillを明示適用し、利用先repositoryがpluginを使うために置いておく物（rootの`AGENTS.md`）を確かめさせる。置く・置き換えるかは同skillが利用者へ問う。断られても設計前調査へ進む。既にある作業を再開する時は呼ばない。
+
 `plugins/tumeda-dev/docs/development_standards/`配下をすべて読む。「今回は命名判断を含むか」「entity設計に該当するか」を自分で判定しない。判定を挟むと、判定を誤った経路だけが標準に触れないまま進み、その経路では判定を誤った自覚が残らない。参照を無条件にすれば、判定の誤りが参照の欠落へ伝播しない。
 
 `working_dir`を確定した後、初稿を書く前に、`maintenance-plugin-context`へconsumer=`task-design`、必要理由、必要fact、確認元候補を渡す。返された文書・command・環境だけを使い、固定pathやrepository構造を推測しない。
