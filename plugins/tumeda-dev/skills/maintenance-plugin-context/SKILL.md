@@ -79,7 +79,7 @@ consumerから、自由なMarkdownで次を受け取る。
 1. Git rootを取得する。`git rev-parse --show-toplevel`が失敗したら、cwdをrootとみなさない。`unavailable`を返す。
 2. `<git-root>/.agents/skills/tumeda-dev-plugin-context.md` を探す。
 3. instanceがあれば構造を読む。構造を読めない時は修復・再生成せず`unavailable`を返す。読める時だけ、consumerのsectionと、このskillが定めた対象`共通`項目を解決する。
-4. instanceがなく、repository固有文脈が必要なら、現在実行中のこのskillの`SKILL.md`から親の親directory（pluginの`skills/` root）にある`tumeda-dev-plugin-context.md`をtemplateとして読む。template sourceを特定または読取できなければ、独自形式のfileを作らず`unavailable`を返す。
+4. instanceがなく、repository固有文脈が必要なら、現在実行中のこのskillの`SKILL.md`と同じdirectoryにある`templates/tumeda-dev-plugin-context.md`をtemplateとして読む。template sourceを特定または読取できなければ、独自形式のfileを作らず`unavailable`を返す。
 5. `.agents/skills/`を必要最小限に作り、templateをinstanceへコピーする。確認元から検証できる安定factだけを、要求されたsectionへ最小限に書く。
 6. 既存instanceを更新する時も、要求されたsectionだけを追記または修正する。他skillのsection、未要求の`共通`項目、既存の利用者記載を消去・再生成しない。
 7. 保存後に同じinstanceを読み直す。書込み結果と選択的読取範囲を確認してから返す。

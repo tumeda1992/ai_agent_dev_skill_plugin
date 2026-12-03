@@ -1,0 +1,4 @@
+interface:
+  display_name: "Initialize Repository For Plugin"
+  short_description: "Place and keep the tumeda-dev AGENTS.md sections"
+  default_prompt: "Use $initialize-repository-for-plugin to check that this repository has the AGENTS.md sections the tumeda-dev plugin needs."

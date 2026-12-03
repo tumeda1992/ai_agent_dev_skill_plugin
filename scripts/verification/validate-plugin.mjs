@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, lstatSync, readFileSync, readdirSync, readlinkSync } from "node:fs";
 import { resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "../..");
@@ -95,7 +95,7 @@ const codexManifest = readJson(codexManifestPath);
 const claudeManifest = readJson(claudeManifestPath);
 const marketplace = readJson(".claude-plugin/marketplace.json");
 const codexMarketplace = readJson(".agents/plugins/marketplace.json");
-const expectedRelease = "10.1.0";
+const expectedRelease = "10.2.0";
 const claudePlugin = marketplace?.plugins?.find(
   (plugin) => plugin.name === "tumeda-dev",
 );
@@ -511,6 +511,11 @@ for (const forbidden of [
   forbidText(taskDesignTemplate, forbidden, "撤去済みの固定設計判断format");
 }
 requireText(taskDesignSkill, "discussion_file_name=task-design-discussion.md");
+// 新しい作業では、設計前調査の前に初期化skillを呼ぶ（論点5）。
+requireText(taskDesignSkill, "新しい作業では、設計前調査を始める前に、pluginの`initialize-repository-for-plugin` skillを明示適用し");
+// 読むと定めたfileが読めない時は、そのfileを使う工程へ進まずに止まる（論点9、論点20）。
+requireText(taskDesignSkill, "このSKILL.mdが読むと定めたfile（雛形、catalog、選んだsectionのfile、長さのために分けた手順のfile等）のどれかが読めない時は、そのfileを使う工程へ進まずに止まる。");
+requireText(taskDesignSkill, "- 判断の問い: 「いま書いている見出しと観点は、読んだ雛形とsectionのfileから来たか」");
 for (const expected of [
   "### Step 3. 未解消の設計判断を解消する",
   "### PrepareStep 2. 配置先確定",
@@ -596,10 +601,11 @@ requireText(skillPath("task-design/templates/tasklist.md"), "implementation_revi
 requireText(skillPath("task-design/templates/tasklist.md"), "適用する担当を特定のskillに固定しない");
 requireText(skillPath("README.md"), "facilitate-discussion");
 requireText(skillPath("README.md"), "escalate-plugin-skill-fix");
-// skills の直下には skill の directory と README だけを置き、context の雛形だけを例外にする。
+// skills の直下には skill の directory と README だけを置く。context の雛形も、それを写す skill の directory に置く（issue #29）。
 requireText(skillPath("README.md"), "## skills の直下に置くもの");
 requireText(skillPath("README.md"), "`skills/` の直下には、skill の directory とこの README だけを置く。");
-requireText(skillPath("README.md"), "例外は **tumeda-dev-plugin-context.md**（利用先 repository に置く context ファイルの雛形）である。");
+requireText(skillPath("README.md"), "例えば、利用先 repository に置く context ファイルの雛形は、それを写す `maintenance-plugin-context` の `templates/` に置く。");
+forbidText(skillPath("README.md"), "例外は **tumeda-dev-plugin-context.md**", "skills 直下に雛形を置く例外");
 forbidText(skillPath("README.md"), "## 共有リファレンス（skill ではない）", "skills 直下の共有リファレンスの節");
 for (const retired of [
   "runtime-execution-contracts.md",
@@ -1030,7 +1036,7 @@ for (const path of [
   requireText(path, "Claudeでも");
   requireText(path, "変わり得る");
 }
-requireText(`${pluginRoot}/skills/tumeda-dev-plugin-context.md`, "`plugins/tumeda-dev/docs/agent_execution_standards/`");
+requireText(".agents/skills/tumeda-dev-plugin-context.md", "`plugins/tumeda-dev/docs/agent_execution_standards/`");
 
 // 環境復帰は専用skillが所有し、thinkや他skillへ起動指示を配らない。
 const cloudRecoverySkill = skillPath("recover-cloud-environment/SKILL.md");
@@ -1262,7 +1268,8 @@ for (const relativePath of [
   tasklistTemplate,
   skillPath("tasklist-executor/SKILL.md"),
   skillPath("share-work-in-progress/SKILL.md"),
-  skillPath("tumeda-dev-plugin-context.md"),
+  skillPath("maintenance-plugin-context/templates/tumeda-dev-plugin-context.md"),
+  ".agents/skills/tumeda-dev-plugin-context.md",
 ]) {
   forbidText(relativePath, "skills directory", "PR 作成 script の旧い起点");
 }
@@ -1338,8 +1345,66 @@ forbidText(
 );
 
 const contextMaintainer = skillPath("maintenance-plugin-context/SKILL.md");
-const contextTemplate = skillPath("tumeda-dev-plugin-context.md");
+// 配る雛形と、このrepository自身のcontextは別のfileである（issue #29）。
+// 雛形は maintenance-plugin-context が自分の templates/ から写す。雛形には見出しと記入の手引きだけを置き、このrepositoryの事実を書かない。
+const contextTemplate = skillPath("maintenance-plugin-context/templates/tumeda-dev-plugin-context.md");
+const repositoryContext = ".agents/skills/tumeda-dev-plugin-context.md";
+requireExists(contextTemplate);
+requireExists(repositoryContext);
+requireAbsent(skillPath("tumeda-dev-plugin-context.md"));
+requireText(contextMaintainer, "現在実行中のこのskillの`SKILL.md`と同じdirectoryにある`templates/tumeda-dev-plugin-context.md`をtemplateとして読む。");
+forbidText(contextMaintainer, "親の親directory（pluginの`skills/` root）", "雛形をskillsの直下から読む旧手順");
 requireText(contextTemplate, "置き場所の一覧（形と作り方は `doc-enricher/place-map.md`）");
+for (const guide of [
+  "<!-- 技術検証 command、成果物配置、技術検証制約、tasklist設計で必要な事項だけこの下に記載 -->",
+  "<!-- commit、push、PRをtasklistへ含められる条件、remote、branch規約。公開を常に要求する記述にはしない -->",
+  "<!-- 例: `AGENTS.md`。skill が読むべき instruction file と役割を記載 -->",
+  "<!-- 例: `docs/architecture.md`。設計意図・責務境界を知る文書だけ記載 -->",
+  "<!-- 例: `docs/development/formatting.md`。命名、formatting、test 方針などを記載 -->",
+  "<!-- 例: test の配置・命名・必須範囲を記載。実行 command は書かない -->",
+  "<!-- 例: package test suite を実行する command と前提条件を記載 -->",
+  "<!-- 例: repository 全体の lint / format check command と前提条件を記載 -->",
+]) {
+  requireText(contextTemplate, guide);
+}
+for (const fact of [
+  "plugins/tumeda-dev",
+  "scripts/",
+  "なし。このrepository",
+  "### version bump",
+  "### 置き場所の一覧",
+]) {
+  forbidText(contextTemplate, fact, `配る雛形に入ったこのrepositoryの事実「${fact}」`);
+}
+for (const heading of ["### version bump", "### 置き場所の一覧", "### Git / GitHub公開条件", "### 全体 test command"]) {
+  requireText(repositoryContext, heading);
+}
+// .agents/skills は普通のdirectoryで、各skillのdirectoryへのsymbolic linkと、このrepository自身のcontextだけを持つ（論点2）。
+{
+  const agentsSkills = resolve(root, ".agents/skills");
+  if (lstatSync(agentsSkills).isSymbolicLink()) {
+    failures.push(".agents/skills: 普通のdirectoryであるべきところがsymbolic linkである");
+  } else {
+    const skillNames = readdirSync(resolve(root, pluginRoot, "skills"), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name);
+    for (const name of skillNames) {
+      const linkPath = resolve(agentsSkills, name);
+      if (!existsSync(linkPath) || !lstatSync(linkPath).isSymbolicLink()) {
+        failures.push(`.agents/skills/${name}: skillのdirectoryへのsymbolic linkが無い`);
+      } else if (readlinkSync(linkPath) !== `../../${pluginRoot}/skills/${name}`) {
+        failures.push(`.agents/skills/${name}: symbolic linkの先が ../../${pluginRoot}/skills/${name} でない`);
+      }
+    }
+    for (const entry of readdirSync(agentsSkills, { withFileTypes: true })) {
+      if (entry.isSymbolicLink() && !skillNames.includes(entry.name)) {
+        failures.push(`.agents/skills/${entry.name}: 対応するskillのdirectoryが無いsymbolic link`);
+      } else if (!entry.isSymbolicLink() && entry.name !== "tumeda-dev-plugin-context.md") {
+        failures.push(`.agents/skills/${entry.name}: skillへのsymbolic linkとcontext以外のfile`);
+      }
+    }
+  }
+}
 for (const expected of [
   "| `task-design` | プロジェクト指示、アーキテクチャ文書、開発規約、テスト方針、全体 test command、全体 lint command |",
   "UI確認環境、Git/GitHub公開条件、作業の外へ残るactionの差し込み",
@@ -1395,7 +1460,7 @@ requireText(escalateIntegration, "GitHub上でPRをmergeする操作は、assist
 forbidText(escalateIntegration, "PRを経由せず");
 forbidText(escalateSkill, "修正後のskillで動きたい場合は、sessionをresumeする");
 // escalate経由の取り込みの規則はescalateが持つ。利用先へ配る文脈のtemplateに写さない。
-requireText(contextTemplate, "default branchの上で直接commitしない。作業はbranchで行う。");
+requireText(repositoryContext, "default branchの上で直接commitしない。作業はbranchで行う。");
 forbidText(contextTemplate, "plugin repositoryでの作業完了後の取り込み");
 forbidText(contextTemplate, "commitとpushをdefault branchへ直接行わない");
 
@@ -1427,6 +1492,55 @@ requireText(skillPath("prepare-design-record/.gitignore.sample"), "*/*/*/task-de
   for (const pattern of samplePatterns) requireText(".design-records/.gitignore", pattern);
 }
 requireAbsent(skillPath("steering/.gitignore.sample"));
+
+// 初期化skillは、利用先のrootの AGENTS.md を見本から置き、pluginが管理する範囲を見本と照らす（論点5、7、15〜18、22〜24）。
+const initializeSkill = skillPath("initialize-repository-for-plugin/SKILL.md");
+const agentsSample = skillPath("initialize-repository-for-plugin/AGENTS.md.sample");
+const managedBegin = "<!-- tumeda-dev:managed:begin\nこの範囲は、tumeda-dev pluginの初期化skillが見本と同じに保つ。ここを直さず、範囲の外へ書く。\n-->";
+const managedEnd = "<!-- tumeda-dev:managed:end -->";
+requireExists(initializeSkill);
+requireExists(agentsSample);
+requireExists(skillPath("initialize-repository-for-plugin/agents/openai.yaml"));
+requireFrontmatter(initializeSkill, "name: initialize-repository-for-plugin");
+for (const expected of [
+  "## 見本と、pluginが管理する範囲",
+  "[`AGENTS.md.sample`](AGENTS.md.sample)",
+  "| 無い | 無い | [見本を置く](#見本を置く) |",
+  "| 無い | file | [`CLAUDE.md`の中身を`AGENTS.md`へ移す](#claudemdの中身をagentsmdへ移す) |",
+  "| ある | 無い | [`CLAUDE.md`のsymbolic linkを置く](#claudemdのsymbolic-linkを置く)の後、[範囲を見本と照らす](#範囲を見本と照らす) |",
+  "| ある | file（`AGENTS.md`へのsymbolic linkでない） | [`CLAUDE.md`の中身を`AGENTS.md`へ移す](#claudemdの中身をagentsmdへ移す) |",
+  "どの変更も、示して承認を得てから行う。",
+  "印の無い`AGENTS.md`へ範囲を置く時は、範囲をfileの末尾に置く。",
+  "- 他の節は、そのままの順で範囲の前に残す",
+  "`.design-records/`の中のfileであり、`prepare-design-record`の手順6が確かめる",
+]) {
+  requireText(initializeSkill, expected);
+}
+requireText(agentsSample, "## repository の構成");
+requireOrderedText(agentsSample, [managedBegin, "## 常用するplugin", "## 口調", "## 毎ターン適用する思考の作法", "## memory を使わない", "## 文書の言語", managedEnd], "見本の管理する範囲の節の順");
+forbidText(agentsSample, "plugins/tumeda-dev/", "見本に入ったこのrepositoryのpath");
+forbidText(agentsSample, ".claude/hooks/", "見本に入ったhookによる常時注入");
+// このrepositoryの AGENTS.md も、見本と同じ管理する範囲を持つ。見本を直した時に遅れないようにする（論点8、論点21）。
+{
+  const extractManaged = (relativePath) => {
+    const source = read(relativePath);
+    const begin = source.indexOf(managedBegin);
+    const end = source.indexOf(managedEnd);
+    if (begin === -1 || end === -1 || end < begin) {
+      failures.push(`${relativePath}: pluginが管理する範囲の印が無い`);
+      return undefined;
+    }
+    return source.slice(begin, end + managedEnd.length);
+  };
+  const sampleManaged = extractManaged(agentsSample);
+  const repositoryManaged = extractManaged("AGENTS.md");
+  if (sampleManaged !== undefined && repositoryManaged !== undefined && sampleManaged !== repositoryManaged) {
+    failures.push("AGENTS.md: pluginが管理する範囲が、見本 initialize-repository-for-plugin/AGENTS.md.sample と一字一句同じでない");
+  }
+}
+requireText("AGENTS.md", "## repository の構成");
+requireText("AGENTS.md", "## 思考の作法の常時注入");
+requireText(skillPath("README.md"), "**initialize-repository-for-plugin**");
 
 requireText(
   `${pluginRoot}/docs/development_standards/naming/core.md`,
@@ -1563,7 +1677,7 @@ for (const expected of ["保留を保存する", "再開条件を確認する", 
 for (const expected of ["保留時の内容", "関連情報", "追跡"]) requireText(pendingTemplate, expected);
 for (const expected of ["元作業と依頼を確認する", "記録を登録・改訂する", "適用候補と実行版を照合する", "実効指示または停止理由を返す", "終了を記録する", "active", "none", "paused", "unavailable", "ended", "無関係な更新でも", "全面代替"]) requireText(temporaryOverrides, expected);
 for (const expected of ["## 指示", "## 適用状況", "## 変更と終了の履歴"]) requireText(overrideTemplate, expected);
-const overrideConsumers = ["doc-enricher", "document-review", "escalate-plugin-skill-fix", "facilitate-discussion", "maintenance-plugin-context", "name-work-directory", "share-work-in-progress", "prepare-design-record", "advance-roadmap", "task-design", "tasklist-executor", "test-runner", "think-through", "visual-inspector", "skill-update-review"];
+const overrideConsumers = ["doc-enricher", "document-review", "escalate-plugin-skill-fix", "facilitate-discussion", "maintenance-plugin-context", "name-work-directory", "share-work-in-progress", "prepare-design-record", "initialize-repository-for-plugin", "advance-roadmap", "task-design", "tasklist-executor", "test-runner", "think-through", "visual-inspector", "skill-update-review"];
 for (const name of overrideConsumers) {
   const path = skillPath(`${name}/SKILL.md`);
   for (const expected of ["## 作業限定の暫定指示を取得する", "resume", "SKILL.md", "paused/unavailable"]) requireText(path, expected);
@@ -1580,6 +1694,8 @@ requireText(discussionResolve, "`.md`以外の拡張子や拡張子なしを追�
 requireText(discussionSplit, "## 元fileと最終directoryが同pathになる場合");
 
 const portableFiles = [
+  initializeSkill,
+  agentsSample,
   ...newFunctionalFiles,
   ...structureReviewFiles,
   skillPath("doc-enricher/SKILL.md"),
@@ -1718,7 +1834,7 @@ requireText(skillPath("tasklist-executor/SKILL.md"), `確認前にcommit・push�
 requireText(skillPath("tasklist-executor/SKILL.md"), `ユーザー動作確認より先にcommit・push・PRへ進まない${confirmEnvExclusion}`);
 requireText(callerContract, `ユーザー動作確認が完了する前にcommit、push、PRへ進ませない${confirmEnvExclusion}`);
 requireText(callerContract, `ユーザー動作確認前にcommit、push、PRを行う${confirmEnvExclusion}`);
-requireText(skillPath("tumeda-dev-plugin-context.md"), "tasklist-design・tasklist-executor・tasklist-executorを起動する側 は、ここに書かれた commit・push と、作業の外へ残る action を含む phase の最後の commit・push だけを、利用者の動作確認の前に許す");
+requireText(contextTemplate, "tasklist-design・tasklist-executor・tasklist-executorを起動する側 は、ここに書かれた commit・push と、作業の外へ残る action を含む phase の最後の commit・push だけを、利用者の動作確認の前に許す");
 requireText(tasklistDesign, "確認の前に行ってよいのは、次の二つだけである。それ以外のcommit・push・PRは確認の後に行う。");
 requireText(tasklistDesign, "- 作業の外へ残るactionのcommit・push: 作業の外へ残るactionを含むphaseの最後のcommit・push（上の「作業の外へ残るactionを含むphaseの原則」）。");
 
@@ -1734,7 +1850,7 @@ requireText(tasklistDesign, "- 正しい判断のための問い: 「対象actio
 forbidText(tasklistDesign, "「ここで作業を停止し、対象actionの結果をユーザーに確認する。次phaseへは進まない」というtaskを置く");
 requireText(tasklistDesign, "**対象actionを含むphaseの最後に、元になった変更と作業記録のcommit・pushのtaskがあるか**");
 requireText(tasklistDesign, "**利用者にしかできない操作のtaskが、操作を必要とするphaseの最後にあり、利用者が行う操作と、その後にassistantが確かめて続けることを書いているか**");
-requireText(skillPath("tumeda-dev-plugin-context.md"), "対象actionを含むphaseの最後に、既定のcommit・pushへ加えて行うこと、または問うことを記載する。");
+requireText(contextTemplate, "対象actionを含むphaseの最後に、既定のcommit・pushへ加えて行うこと、または問うことを記載する。");
 // 確認の前の除外は確認環境のためのcommit・pushに限る。phaseごとに確認の前にcommitする形へ広げない。
 forbidText(tasklistTemplate, "このphaseの差分をlocalでcommitする");
 forbidText(tasklistDesign, "作業branchのpush・PRより前にユーザー動作確認を必須にする");
@@ -1805,7 +1921,7 @@ requireText(referenceImplementationStandard, "論点にするのは、参考実�
 requireText(referenceImplementationStandard, "ただし design の完成後の姿には、参考実装への参照ではなく、実際に作るもの（directory の構成、resource と権限、workflow の手順等）を具体的に書く。");
 requireText(referenceImplementationStandard, "参考実装の細部（directory の構成、role の権限、workflow の手順）は、plugin の docs・skill へ写さず、参考実装の最新を正とする。");
 requireText(docPath("development_standards/README.md"), "[reference_implementation.md](./infrastructure/reference_implementation.md)");
-requireText(skillPath("tumeda-dev-plugin-context.md"), "### 基盤の参考実装");
+requireText(contextTemplate, "### 基盤の参考実装");
 const reviewEnvironmentStandard = docPath("development_standards/infrastructure/review_environment.md");
 for (const expected of [
   "基盤を持つ repository は、review 環境を作ることを既定にする。作らない時は、その理由を design に書く。",
@@ -1915,7 +2031,7 @@ requireText(dddCore, "`### ドメイン駆動設計の採用` が、採用を宣
 requireText(dddCore, "### 正統に則っているかを論点にしない");
 requireText(dddCore, "新しい code の置き場は、その code 自身が何をするか（自分で決めること、自分で書き換える data）で決める。呼ぶ先が何をするかでは決めない。");
 requireText(dddCore, "失敗は層で書く。class の種類の名前（service、command）で書くと");
-requireText(skillPath("tumeda-dev-plugin-context.md"), "### ドメイン駆動設計の採用");
+requireText(contextTemplate, "### ドメイン駆動設計の採用");
 requireText(docPath("development_standards/README.md"), "[core.md](./domain_driven_design/core.md)");
 
 // 重い container image の build は CI へ任せる。仕組みは各 repository が持ち、標準は規約だけを持つ。
@@ -1970,6 +2086,26 @@ requireExists(terraformModules);
 requireText(terraformModules, "## module は、意味のある単位でまとめる");
 requireText(terraformModules, "## 作る順に制約がある resource を足す時は、変更の入れ方で解く");
 requireText(docPath("development_standards/README.md"), "[terraform/modules.md](./infrastructure/terraform/modules.md)");
+// 直すかを利用者が決める提案では、今回表に出た経緯と、直さない時に続くことを書き、直さない案も並べる（締めくくりの確認の提案A）。
+requireText(`${pluginRoot}/docs/think_standards/making_and_choosing_options.md`, "それが今回表に出た経緯（どの作業で、何回起きたか、なぜ今まで表に出なかったか）と、直さない時に何が続くかを書き、直さない案も並べる。");
+requireText(`${pluginRoot}/docs/think_standards/making_and_choosing_options.md`, "- 正しい判断のための問い: 「この提案を読んだ人は、直さない場合と比べて、直すかを決められるか」");
+// Codexからskillが見えるかの確かめ方（締めくくりの確認の提案B）。
+requireText("README.md", "`codex debug prompt-input` を実行し、出力の「Skill roots」に `.agents/skills` が出て");
+// Terraform の版ごとの書き方は、modules.md の範囲に入らないため別の file に置く（論点10〜12）。
+const terraformSyntaxByVersion = docPath("development_standards/infrastructure/terraform/syntax_by_version.md");
+requireExists(terraformSyntaxByVersion);
+requireText(docPath("development_standards/README.md"), "[terraform/syntax_by_version.md](./infrastructure/terraform/syntax_by_version.md)");
+requireOrderedText(terraformSyntaxByVersion, ["## 保ち方", "## 引き方", "## 項目"], "保ち方を冒頭に置く順");
+for (const expected of [
+  "各項目に、確かめた版と、公式の出典（CHANGELOG、upgrade guide、文書）を書く。",
+  "`tumeda-dev:escalate-plugin-skill-fix` でこの plugin へ渡す",
+  "| `use_lockfile = true` を書き、`dynamodb_table` を書かない | 1.11 以上（1.10 で追加、1.11 で正式な機能になった） |",
+  "| 取り込む resource を定義する子 module の中に `import` ブロックを置く | 1.16.0 以上 |",
+  "`terraform init -reconfigure` を行う。bucket と key が同じなら、state は移らない。",
+  "項目を足す時は、利用先で実際に指摘・訂正が起きたものだけを足す。",
+]) {
+  requireText(terraformSyntaxByVersion, expected);
+}
 // 案を比べる・選ぶ・示す時の補助。
 for (const expected of ["## 補助: 相手の案は、欠けを埋めた一番強い形と比べる", "## 補助: 技術の選択は、後続に強いる依存まで辿って比べる", "## 補助: 提案は、何が困るかの具体から書く"]) requireText(thinkStandardsPath("making_and_choosing_options.md"), expected);
 requireText(docPath("development_standards/infrastructure/cost_judgment.md"), "手段の額には、その手段が後続に強いる別の resource（経路等）の額も含める");
@@ -1980,7 +2116,7 @@ requireText(skillPath("task-design/templates/outcome-sections/caller-contracts.m
 requireText(docPath("development_standards/development_flow/work_scope.md"), "- 正しい判断のための問い: 「回す理由は、三つの条件のどれか。使う側の作りを待つ理由は、提供する側の中にあるか」。");
 requireText(dddCore, "で、呼び出し方を誰の都合で決めるかは、task-design の完成後の姿の [`caller-contracts.md`](../../../skills/task-design/templates/outcome-sections/caller-contracts.md) の判断基準が持つ。");
 forbidText(dddCore, "component_design/provider_and_consumer.md");
-requireText(docPath("development_standards/README.md"), "現在は 26 file・約 126KB である");
+requireText(docPath("development_standards/README.md"), "現在は 27 file・約 133KB である");
 
 // 新しい file と群を作る前に、既に読まれている文書へ置けないかを確かめ、群の新設は条件に当たる時だけにする。
 requireText(docPath("development_standards/README.md"), "### 新しい file と群を作る前に");

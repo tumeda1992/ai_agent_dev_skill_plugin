@@ -31,6 +31,7 @@ repository固有のfactは各利用先の `.agents/skills/tumeda-dev-plugin-cont
 - **skill-update-review** — 汎用skillのSKILL.mdと内部指示から、切り出せる工程を候補として知らせる。
 - **task-design** — 作業の入口。task全体で一つの完成後の姿を設計・合意し、対象成果物変更を分類・適用する。tasklist・roadmapに載せて実行する変更がある場合だけ排他的な`tasklist.md | roadmap.md`を設計・review・合意し、対象zeroならplanなしで公開まで完了するowner。結果を返す前に`wrap-up.md`で締めくくりの確認と実行開始の確認を行う。
   - **prepare-design-record** — 新しい作業の設計の記録（`.design-records/YYYY/YYYYMM/YYYYMMDD-slug/`）を用意する。命名、directory、前月summary、任意のbranch。task-designを通さない調査の設計からも呼べる。
+  - **initialize-repository-for-plugin** — 利用先repositoryがpluginを使うために置いておく物（rootの`AGENTS.md`）を確かめ、足りない物を見本から置き、pluginが管理する範囲を見本と照らす。task-designが新しい作業を始める時に呼ぶ。利用者が直接呼んでもよい。
 - **advance-roadmap** — 合意済みのroadmapを依存順に一phaseずつ進める。phaseごとにtask-designで設計させ、返ったplanを実行させ、status・完了日を書く。
 - **recover-cloud-environment** — クラウド作業の接続中の準備、障害時の待機・通知・実確認を行い、元の担当へ結果を返す。
 - **unattended-execution** — 利用者が応答できない間、既承認scopeで独立作業を進め、新たな承認が必要な操作を保留する。
@@ -48,7 +49,7 @@ repository固有のfactは各利用先の `.agents/skills/tumeda-dev-plugin-cont
 
 `skills/` の直下には、skill の directory とこの README だけを置く。一つの skill が持つ手順・契約・雛形・対応表は、他の skill が読むものでも、その skill の directory の中へ置く。複数の skill を横断する規範は `docs/` の群へ置く。
 
-例外は **tumeda-dev-plugin-context.md**（利用先 repository に置く context ファイルの雛形）である。plugin repository の `.agents/skills` が `plugins/tumeda-dev/skills` への symlink のため、この file は plugin repository 自身の context を兼ねる。`maintenance-plugin-context` は雛形を plugin の `skills/` の直下から読む。
+例えば、利用先 repository に置く context ファイルの雛形は、それを写す `maintenance-plugin-context` の `templates/` に置く。
 
 ## 詳細を知りたいとき
 

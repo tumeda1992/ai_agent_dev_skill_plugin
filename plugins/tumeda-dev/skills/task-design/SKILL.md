@@ -416,6 +416,10 @@ assistantが結論を持っている論点ほどdiscussionを外しやすい。�
 
 設計を進める手順。思想（section 3）と分離した「動作」レイヤ。
 
+このSKILL.mdが読むと定めたfile（雛形、catalog、選んだsectionのfile、長さのために分けた手順のfile等）のどれかが読めない時は、そのfileを使う工程へ進まずに止まる。
+読めないfile、読めない理由（権限が無い、fileが無い等）、読むのに要るもの（付与する権限等）を利用者へ伝える。
+そのfileの中身を、記憶や自分で考えた構成で代わりに埋めない。読めるようになったら、そのfileを読んでから工程を始める。
+
 ### PrepareStep 1. トリガー判定
 
 変更または設計タスクが来たら、このスキルの起動条件に該当するか確認する（section 7 参照）。
@@ -496,6 +500,8 @@ task-designは確認済みのexactなactive topicと次の一問から既存work
 
 ### PrepareStep 3. 設計前調査
 
+新しい作業では、設計前調査を始める前に、pluginの`initialize-repository-for-plugin` skillを明示適用し、利用先repositoryがpluginを使うために置いておく物（rootの`AGENTS.md`）を確かめさせる。置く・置き換えるかは同skillが利用者へ問う。断られても設計前調査へ進む。既にある作業を再開する時は呼ばない。
+
 `plugins/tumeda-dev/docs/development_standards/`配下をすべて読む。「今回は命名判断を含むか」「entity設計に該当するか」を自分で判定しない。判定を挟むと、判定を誤った経路だけが標準に触れないまま進み、その経路では判定を誤った自覚が残らない。参照を無条件にすれば、判定の誤りが参照の欠落へ伝播しない。
 
 `working_dir`を確定した後、初稿を書く前に、`maintenance-plugin-context`へconsumer=`task-design`、必要理由、必要fact、確認元候補を渡す。返された文書・command・環境だけを使い、固定pathやrepository構造を推測しない。
@@ -520,9 +526,14 @@ Codexで設計の進め方が自明でない場合は、初稿や骨格を具体
 全体と現在の層・まとまりの進め方を合意し、その手順で局所確認しながらこの設計loopへ戻る。進め方が明確なら追加の議論を作らない。
 
 `templates/design.md`と`templates/outcome-sections/catalog.md`を完全に読む。catalogから今回変わる対象に必要なoutcome sectionを一つ以上選び、選んだfileも完全に読んで、task-design全体で一つの完成後の姿としてdesign.mdを初稿する。
+
 - 合意済みの上位から一意に導ける部分だけ書く。思いついているだけの下位は、案ではなく `TBD:` として残す
 - 未合意の部分は `TBD: （何が未合意か）` の形で残す
 - 解消が必要な設計上の不確実性をTBDとして識別する。ユーザーへ問わなければ確定しないTBDは、識別した時点で`facilitate-discussion`へ渡し、論点として立ててもらう。設計の途中で新しく識別した時も同じである。論点の採番・親子関係・依存先・重さ・提案は、task-designで組み立てず`facilitate-discussion`に委ねる
+
+- やってしまいがちな失敗: pluginのfileを読む権限がまだ無く、雛形とcatalogを読めなかったのに、自分で考えた見出しで`design.md`を組む。読めるようになった後も読み直さない
+- それをやると何が起きるか: catalogの観点（選ぶsectionと、そのsectionが問うこと）が抜ける。例えば、`documentation.md`の「内容を最新に保つ方法」が問う、文書を誰がいつ直すかが論点にならないまま設計が進み、後で雛形とcatalogを読んで組み直す
+- 判断の問い: 「いま書いている見出しと観点は、読んだ雛形とsectionのfileから来たか」
 
 この時点ではまだユーザーに「レビューお願いします」を出さない。
 
