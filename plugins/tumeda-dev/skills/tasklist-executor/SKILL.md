@@ -79,6 +79,9 @@ tasklist.md が与えられていないときには、tasklist.md を要求し�
 
 - checkboxはtask・subtaskを実測完了した直後に`[x]`へ更新する。phase末や作業末にまとめて更新しない。停止時点のcheckboxが実態とずれると、再開時にどこから再開すべきかが決まらない
 - tasklistが止まるtaskを置いたPhase境界では、完了済みtaskを保存したうえで`phase_checkpoint`を返せる。止まるtaskの無いPhase境界では止まらず、次のPhaseへ進む
+  - やってしまいがちな行動: 作業の量やcontextの多さを理由に、止まるtaskの無いPhase境界で報告を返す
+  - それをやると何が起きるか: 呼出し側は、止まった理由を確かめて再開を頼む往復を払う。tasklistがphaseの最後に「止まらずに次へ進む」と書いた境界でも起きた
+  - 正しい判断のための問い: 「この停止は、共通契約の停止理由のどれに当たるか」。当たらないなら止まらない
 - ユーザー動作確認がtasklistにある時は`user_confirmation_required`で停止し、確認前にcommit・pushへ進まない（確認環境へ載せるために`UI確認環境`が定めるcommit・pushと、作業の外へ残るactionを含むphaseの最後のcommit・pushを除く）
 - 利用上限に達した時は、完了済みtask、pending request/result、次の`[ ]`を`limit_reached`として返す
 - 再開時は最初の`[ ]`と既存artifactを再評価する
@@ -185,6 +188,12 @@ Codexでは親sessionがこのskillをchildとして起動し、必須入力を�
 
 停止時は、共通契約の停止理由、完了task、次の未完了task、pending request/result、実行した検証を親へ返す。全task完了時はtasklist path、sibling design path、完了結果をcallerへ返すが、親roadmapを探索・更新しない。tasklistが定めるユーザー動作確認より先にcommit・push・PRへ進まない（確認環境へ載せるために`UI確認環境`が定めるcommit・pushと、作業の外へ残るactionを含むphaseの最後のcommit・pushを除く）。
 
+停止理由は、共通契約の一覧から一つを名指して返す。名指せない停止はしない。返却に書くtaskの完了状態（`[x]` / `[ ]`）は、返す直前にtasklist.mdを読み直して確かめた値を書く。記憶の中の更新を報告しない。
+
+- やってしまいがちな行動: 更新したと覚えているcheckboxを、fileを読み直さずに「更新済み」と報告する
+- それをやると何が起きるか: 報告とfileが食い違い、呼出し側がfileを読み直して食い違いを見つけ、どこから再開するかを確かめ直す
+- 正しい判断のための問い: 「報告に書いた完了状態は、今読み直したtasklist.mdの値か」
+
 # 禁止事項
 - design.md を勝手に再設計しない
 - tasklist.md の順序を勝手に組み替えない
@@ -192,6 +201,10 @@ Codexでは親sessionがこのskillをchildとして起動し、必須入力を�
 - DoD を実際に確認せず `[x]` にすること
 - visual-inspector の結果を tasklist.md に記録せずに完了扱いにすること
 - tasklist にない大きな追加実装を勝手に始めない
+- tasklistとdesignに無い判断のうち、後のtaskや他のresourceを縛るもの（名前、権限の範囲、公開する形）を決めて進める。小さく見えても決めずに止め、`implementation-feedback.md`に従って記録し、`blocked`（必要な判断が無い）で返す
+  - やってしまいがちな行動: 決まっていない名前を自分で決め、tasklistに「設計との違い」と注記して進める
+  - それをやると何が起きるか: 決めた名前が、同じphaseで作った権限（名前の形で絞ったpolicy）と後のphaseのresourceを縛る。利用者が別の名前を望んでも、作った物を直すことになる
+  - 正しい判断のための問い: 「この判断を変えると、後のtaskや作った物を直すことになるか」。なるなら決めずに止める
 - ユーザー許可なしにコミットすること（コミットルールは tasklist の「完了後のアクション」に従う）
 - childへtasklist、DoD最終判定、実装変更を委ねること
 - roadmapの作成・構造変更・進み具合の更新

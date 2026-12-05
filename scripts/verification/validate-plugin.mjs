@@ -95,7 +95,7 @@ const codexManifest = readJson(codexManifestPath);
 const claudeManifest = readJson(claudeManifestPath);
 const marketplace = readJson(".claude-plugin/marketplace.json");
 const codexMarketplace = readJson(".agents/plugins/marketplace.json");
-const expectedRelease = "10.2.1";
+const expectedRelease = "10.2.2";
 const claudePlugin = marketplace?.plugins?.find(
   (plugin) => plugin.name === "tumeda-dev",
 );
@@ -2151,6 +2151,20 @@ requireText(thinkStandardsPath("receiving_feedback.md"), "変わった点が利�
 
 // 既にあった規則が読まれていたのに働かなかった時は、気づくことに頼っていたかまで降りる。
 requireText(thinkStandardsPath("starting_to_think.md"), "読まれていたのに働かなかった時は、その規則が、自分の場合に当たると気づくことに頼っていないかを見る。");
+
+// executor は停止理由を名指して止まり、報告する checkbox は返す直前に file で確かめる。
+requireText(skillPath("tasklist-executor/SKILL.md"), "- 正しい判断のための問い: 「この停止は、共通契約の停止理由のどれに当たるか」。当たらないなら止まらない");
+requireText(skillPath("tasklist-executor/SKILL.md"), "返却に書くtaskの完了状態（`[x]` / `[ ]`）は、返す直前にtasklist.mdを読み直して確かめた値を書く。");
+
+// 後の task や他の resource を縛る判断は、executor が決めずに止めて返す。
+requireText(skillPath("tasklist-executor/SKILL.md"), "- tasklistとdesignに無い判断のうち、後のtaskや他のresourceを縛るもの（名前、権限の範囲、公開する形）を決めて進める。");
+
+// tasklist の自己レビューで、design の条件付きの記述が条件を確かめる task になっているかを見る。
+requireText(skillPath("task-design/tasklist-design.md"), "- [ ] **designの条件付きの記述が、条件を確かめるtaskになっているか**");
+
+// 読むだけで安く走らせられる確かめ（IaC の plan 等）は、合意の前に走らせる。
+requireText(skillPath("task-design/SKILL.md"), "- 読むだけで安く走らせられる確かめ（IaCのplan、APIの読み取り等）があるのに、その結果を机上で決める。");
+requireText(skillPath("task-design/SKILL.md"), "- 「この判断の結果を、読むだけで安く走らせられる確かめで、合意の前に見られないか?」");
 
 if (failures.length > 0) {
   console.error("plugin validation failed:");
