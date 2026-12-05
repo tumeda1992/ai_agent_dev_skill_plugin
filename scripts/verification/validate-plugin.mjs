@@ -2152,6 +2152,10 @@ requireText(thinkStandardsPath("receiving_feedback.md"), "変わった点が利�
 // 既にあった規則が読まれていたのに働かなかった時は、気づくことに頼っていたかまで降りる。
 requireText(thinkStandardsPath("starting_to_think.md"), "読まれていたのに働かなかった時は、その規則が、自分の場合に当たると気づくことに頼っていないかを見る。");
 
+// executor は停止理由を名指して止まり、報告する checkbox は返す直前に file で確かめる。
+requireText(skillPath("tasklist-executor/SKILL.md"), "- 正しい判断のための問い: 「この停止は、共通契約の停止理由のどれに当たるか」。当たらないなら止まらない");
+requireText(skillPath("tasklist-executor/SKILL.md"), "返却に書くtaskの完了状態（`[x]` / `[ ]`）は、返す直前にtasklist.mdを読み直して確かめた値を書く。");
+
 if (failures.length > 0) {
   console.error("plugin validation failed:");
   for (const failure of failures) {
