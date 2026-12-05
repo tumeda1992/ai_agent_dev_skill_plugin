@@ -2156,6 +2156,9 @@ requireText(thinkStandardsPath("starting_to_think.md"), "読まれていたの�
 requireText(skillPath("tasklist-executor/SKILL.md"), "- 正しい判断のための問い: 「この停止は、共通契約の停止理由のどれに当たるか」。当たらないなら止まらない");
 requireText(skillPath("tasklist-executor/SKILL.md"), "返却に書くtaskの完了状態（`[x]` / `[ ]`）は、返す直前にtasklist.mdを読み直して確かめた値を書く。");
 
+// 後の task や他の resource を縛る判断は、executor が決めずに止めて返す。
+requireText(skillPath("tasklist-executor/SKILL.md"), "- tasklistとdesignに無い判断のうち、後のtaskや他のresourceを縛るもの（名前、権限の範囲、公開する形）を決めて進める。");
+
 if (failures.length > 0) {
   console.error("plugin validation failed:");
   for (const failure of failures) {
