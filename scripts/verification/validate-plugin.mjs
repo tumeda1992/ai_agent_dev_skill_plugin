@@ -2159,6 +2159,9 @@ requireText(skillPath("tasklist-executor/SKILL.md"), "返却に書くtaskの完�
 // 後の task や他の resource を縛る判断は、executor が決めずに止めて返す。
 requireText(skillPath("tasklist-executor/SKILL.md"), "- tasklistとdesignに無い判断のうち、後のtaskや他のresourceを縛るもの（名前、権限の範囲、公開する形）を決めて進める。");
 
+// tasklist の自己レビューで、design の条件付きの記述が条件を確かめる task になっているかを見る。
+requireText(skillPath("task-design/tasklist-design.md"), "- [ ] **designの条件付きの記述が、条件を確かめるtaskになっているか**");
+
 if (failures.length > 0) {
   console.error("plugin validation failed:");
   for (const failure of failures) {
