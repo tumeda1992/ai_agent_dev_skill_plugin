@@ -2162,6 +2162,10 @@ requireText(skillPath("tasklist-executor/SKILL.md"), "- tasklistとdesignに無�
 // tasklist の自己レビューで、design の条件付きの記述が条件を確かめる task になっているかを見る。
 requireText(skillPath("task-design/tasklist-design.md"), "- [ ] **designの条件付きの記述が、条件を確かめるtaskになっているか**");
 
+// 読むだけで安く走らせられる確かめ（IaC の plan 等）は、合意の前に走らせる。
+requireText(skillPath("task-design/SKILL.md"), "- 読むだけで安く走らせられる確かめ（IaCのplan、APIの読み取り等）があるのに、その結果を机上で決める。");
+requireText(skillPath("task-design/SKILL.md"), "- 「この判断の結果を、読むだけで安く走らせられる確かめで、合意の前に見られないか?」");
+
 if (failures.length > 0) {
   console.error("plugin validation failed:");
   for (const failure of failures) {
