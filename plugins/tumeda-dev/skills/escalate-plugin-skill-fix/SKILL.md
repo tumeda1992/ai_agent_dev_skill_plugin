@@ -97,6 +97,8 @@ Git rootが取得できない、またはこの判定だけではplugin reposito
 
 working directoryをplugin repositoryへ移す。作業branchは、`task-design`が呼ぶ`prepare-design-record`が作る。
 
+実行環境が、作業directoryの外への移動を保たない時（Claude Codeでは、sessionの作業directoryに無いdirectoryへ`cd`しても、commandの後に元のdirectoryへ戻る）は、plugin repositoryをsessionの作業directoryに加えてから移る。加え方は実行環境が持つ（Claude Codeでは`/add-dir`。使えない時は、settingsの`permissions.additionalDirectories`。どのsettingsのfileに書くかは、利用先repositoryの実行の許可の決まりに従う）。settingsを書き換える前に、利用者の承認を取る。加えられない時は、各commandでplugin repositoryの絶対pathへ移ってから実行し、`prepare-design-record`が設計の記録をplugin repositoryの`.design-records/`に作ったことを確かめる。
+
 移ったら、作業branchを作る前に、既定branchをremoteの最新へ揃え、plugin repositoryの配布version（`plugins/tumeda-dev/.claude-plugin/plugin.json`の`version`）と、利用者の環境で実行中のpluginの版を比べる。plugin repositoryの方が新しければ、作業を始める前に利用者へpluginの更新と反映（[取り込みと反映](integrate-plugin-changes.md)の8）を案内し、反映の後に続ける。古い版のskillのまま始めると、plugin repositoryで変わった手順や記録の置き場と食い違う記録を作る。
 
 `prepare-design-record`は起動時のworking directoryを基準に`.design-records/`を解決する。working directoryの切り替えだけが、これから行う作業対象を`task-design`へ伝える唯一の手段である。切り替えを省略すると、`prepare-design-record`は利用先repository側の`.design-records/`を解決してしまい、提案は結局利用先repositoryに記録される。
