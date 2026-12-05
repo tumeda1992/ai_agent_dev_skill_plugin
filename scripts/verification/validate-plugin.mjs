@@ -301,6 +301,8 @@ requireText(skillPath("task-design/SKILL.md"), "洗い出しを、tasklistの実
 requireText(skillPath("facilitate-discussion/round-trip.md"), "設計の骨格と、骨格が立つ前提を問う論点（`task-design`のStep 2）は、波及を大にする。");
 requireText(skillPath("facilitate-discussion/round-trip.md"), "正しい判断のための問い: 「この論点の答えを置き換えたら、骨格の上に立つ論点の多くが変わるか」");
 requireText(skillPath("facilitate-discussion/round-trip.md"), "並べる順で前にある論点の案がまだ無い（調査中）時は、その論点の調査を進めて案を作り、その論点から示す。案のできた後ろの論点を先に示さない。");
+requireText(skillPath("facilitate-discussion/round-trip.md"), "論点を示す時は、まとめて示す時も一つの論点を示す時も、答え方を毎回一文で添える。");
+requireText(skillPath("facilitate-discussion/round-trip.md"), "一つの論点を示した時の「ok」は、推す案（仮決め）への合意として読む。");
 
 for (const expected of [
   "templates/proposal-sections/README.md",
