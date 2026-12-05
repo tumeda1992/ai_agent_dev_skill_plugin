@@ -296,6 +296,8 @@ requireText(discussionSkill, "提案に図・表・構成や変更の一覧を�
 requireText(discussionSkill, "一続きの例も同じである。例えば、問いの示し方、返事の読み方、記録の仕方を一つの例で通して見せると、例が一つなので問いも一つに見える。");
 requireText(discussionSkill, "利用者の発言から推して書いた行も同じである。");
 requireText(skillPath("task-design/SKILL.md"), "同じ主題を過去に決めた作業の決定と理由。同じrepositoryの`.design-records/`の議論記録の「決定」の節を、主題の語で探す");
+requireText(skillPath("task-design/SKILL.md"), "多くの対象に一つの書き方・手順を当てる作業（既にあるものの書き起こし、一括の移行、全件の置き換え等）では、書き方を論点にする前に、対象の全体を種類ごとに洗い出し、種類ごとの性質を確かめる。");
+requireText(skillPath("task-design/SKILL.md"), "洗い出しを、tasklistの実行へ回さない。");
 
 for (const expected of [
   "templates/proposal-sections/README.md",
