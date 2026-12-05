@@ -303,6 +303,8 @@ requireText(skillPath("facilitate-discussion/round-trip.md"), "正しい判断�
 requireText(skillPath("facilitate-discussion/round-trip.md"), "並べる順で前にある論点の案がまだ無い（調査中）時は、その論点の調査を進めて案を作り、その論点から示す。案のできた後ろの論点を先に示さない。");
 requireText(skillPath("facilitate-discussion/round-trip.md"), "論点を示す時は、まとめて示す時も一つの論点を示す時も、答え方を毎回一文で添える。");
 requireText(skillPath("facilitate-discussion/round-trip.md"), "一つの論点を示した時の「ok」は、推す案（仮決め）への合意として読む。");
+requireText(skillPath("escalate-plugin-skill-fix/SKILL.md"), "実行環境が、作業directoryの外への移動を保たない時");
+requireText(skillPath("escalate-plugin-skill-fix/SKILL.md"), "plugin repositoryをsessionの作業directoryに加えてから移る。");
 
 for (const expected of [
   "templates/proposal-sections/README.md",
