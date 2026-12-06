@@ -342,3 +342,7 @@ a のとおり作り、この作業で反映した。
 [design.md の成果物のfile](./design.md#成果物のfile) の表のとおりの文面で確定する。
 
 - `document-review`（新規の `SKILL.md`・`draw-and-check-mockups.md`・`misreadable_words.md` に作成時観点と更新時観点、既にある file に更新時観点）: 方針と失敗の形は、読者がその場で判断できる問いと例まで降ろしてある。例は、一周の会話を知らない読者にも分かる形（閲覧のアプリ、間に合わせの管理画面、予測と実際の chart）に書き直し、利用先の固有名を含まない。前の版から削った要素は、`catalog.md` の `screen.md` の行の「完成後に変わるもの」の書き換え（意味を広げる直し）だけ。指摘なし。
+
+## 締めくくりで保留した改善（2026-12-06）
+
+論点3 の訂正（独立した六つの判断を一つの論点で問うた）から、`facilitate-discussion/round-trip.md` への改善を既定どおり保留した（控え: [pending-escalations/002-split-topics-not-by-changed-files.md](./pending-escalations/002-split-topics-not-by-changed-files.md)）。扱いの一覧は [wrap-up-review.md](./wrap-up-review.md)。

@@ -115,8 +115,12 @@
 
 | 対象 | 反映内容 | validation結果 | 参照するdesign section |
 | --- | --- | --- | --- |
-| `plugins/tumeda-dev/docs/development_standards/naming/misreadable_words.md`（新規）、`naming/README.md`、`naming/what_to_try.md`、`development_standards/README.md` | 誤読されやすい語の文書と、最初の語 design（デザイン）。索引の行、予約語の節からの案内、file 数・量 | `plugin validation passed`。`document-review` は完成後の姿の合意の後にまとめて当てる | [前提と根拠](#前提と根拠)（名前） |
-| `scripts/verification/validate-plugin.mjs` | 上の文書の検査、file 数・量の検査の直し | `plugin validation passed` | 同上 |
+| `plugins/tumeda-dev/docs/development_standards/naming/misreadable_words.md`（新規）、`naming/README.md`、`naming/what_to_try.md`、`development_standards/README.md` | 誤読されやすい語の文書と、最初の語 design（デザイン）。索引の行、予約語の節からの案内、file 数・量 | `plugin validation passed`。`document-review`（作成時・更新時観点）で指摘なし | [前提と根拠](#前提と根拠)（名前） |
+| `plugins/tumeda-dev/skills/application-ui-design-screens/`（新規）、`.agents/skills/application-ui-design-screens`、`skills/README.md` | 画面の設計の skill（`SKILL.md`、`draw-and-check-mockups.md`）と一覧の行 | `plugin validation passed`。`document-review` で指摘なし。`skill-update-review`（構造案の採用前と編集後）で切り出しの候補なし | [完成後の姿](#完成後の姿) |
+| `plugins/tumeda-dev/skills/visual-inspector/SKILL.md` | 設計の見本を撮る依頼 | 同上 | [作業の流れ](#作業の流れ) |
+| `plugins/tumeda-dev/skills/task-design/templates/outcome-sections/catalog.md`、`screen.md` | 画面を選んだら呼ぶこと、画面の役目と見せるもの・構成・見本の欄 | `plugin validation passed`。`document-review` で指摘なし | [作業の流れ](#作業の流れ) |
+| `plugins/tumeda-dev/skills/escalate-plugin-skill-fix/SKILL.md`、`pending-escalations.md` | 一周の前なら保留を勧める一問、材料の一覧を書き溜めて引き渡す手順 | `plugin validation passed`。`document-review` で指摘なし。`skill-update-review`（編集後）で候補なし | [成果物のfile](#成果物のfile) |
+| `scripts/verification/validate-plugin.mjs`、四つの宣言値 | 足した文と新しい skill の検査、暫定指示の consumer、配布 version 10.3.0（MINOR） | `plugin validation passed` | [成果物のfile](#成果物のfile) |
 
 ### 設計中に反映する、他の判断を待っている変更
 
@@ -125,9 +129,3 @@
 ### tasklist・roadmapに載せて実行する変更
 
 なし
-
-### 分類保留（設計中のみ）
-
-| 変更候補 | 保留理由 | 分類を決める判断 |
-| --- | --- | --- |
-| 新しい skill の `SKILL.md`・`draw-and-check-mockups.md` と、既にある file の変更（[成果物のfile](#成果物のfile) の表） | 文面への利用者の合意待ち（論点9） | 論点9 |
