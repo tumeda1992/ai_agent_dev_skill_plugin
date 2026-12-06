@@ -95,7 +95,7 @@ const codexManifest = readJson(codexManifestPath);
 const claudeManifest = readJson(claudeManifestPath);
 const marketplace = readJson(".claude-plugin/marketplace.json");
 const codexMarketplace = readJson(".agents/plugins/marketplace.json");
-const expectedRelease = "10.3.1";
+const expectedRelease = "10.3.2";
 const claudePlugin = marketplace?.plugins?.find(
   (plugin) => plugin.name === "tumeda-dev",
 );
@@ -1394,8 +1394,9 @@ for (const heading of ["### version bump", "### 置き場所の一覧", "### Git
   if (lstatSync(agentsSkills).isSymbolicLink()) {
     failures.push(".agents/skills: 普通のdirectoryであるべきところがsymbolic linkである");
   } else {
+    // Claude Code等が作業directoryに作る`.claude/`のように、`.`で始まるentryはskillとして数えない。
     const skillNames = readdirSync(resolve(root, pluginRoot, "skills"), { withFileTypes: true })
-      .filter((entry) => entry.isDirectory())
+      .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
       .map((entry) => entry.name);
     for (const name of skillNames) {
       const linkPath = resolve(agentsSkills, name);
@@ -1406,6 +1407,7 @@ for (const heading of ["### version bump", "### 置き場所の一覧", "### Git
       }
     }
     for (const entry of readdirSync(agentsSkills, { withFileTypes: true })) {
+      if (entry.name.startsWith(".")) continue;
       if (entry.isSymbolicLink() && !skillNames.includes(entry.name)) {
         failures.push(`.agents/skills/${entry.name}: 対応するskillのdirectoryが無いsymbolic link`);
       } else if (!entry.isSymbolicLink() && entry.name !== "tumeda-dev-plugin-context.md") {
@@ -1794,6 +1796,30 @@ requireText("plugins/tumeda-dev/docs/documentation_standards/everyday_wording.md
 requireText("plugins/tumeda-dev/docs/documentation_standards/README.md", "[everyday_wording.md](./everyday_wording.md)");
 requireText(skillPath("document-review/SKILL.md"), "- 普段の言葉 → `everyday_wording.md`");
 requireText(skillPath("task-design/SKILL.md"), "../../docs/documentation_standards/everyday_wording.md");
+// 移植元で前回の追随以降に育ったdocumentation_standardsを取り込んだ。足した節が残り、外した旧い文が戻らないことを検査する。
+const docStandard = (name) => `plugins/tumeda-dev/docs/documentation_standards/${name}`;
+requireExists(docStandard("information_structuring/writing_module.md"));
+for (const expected of [
+  "## 貫く 1 原則: 構造は実質から導く",
+  "### 測る問いは 1 つ ——「同じ改修で一緒に触るか」",
+  "### 実装の入口 —— 叩かれる口を列挙して、ユースケースの糸口にする",
+]) requireText(docStandard("information_structuring/writing_module.md"), expected);
+for (const expected of ["## 小見出し — 内容が豊かな存在を書く", "#### 頭出しの箇条書きは昇格させなくてよい"]) requireText(docStandard("expression_notation.md"), expected);
+for (const expected of [
+  "**末端は状況で分け、状況を見る手段（API・画面・帳票）では分けない。**",
+  "**そのケースの結果を決めているのが、この塊の条件か**",
+]) requireText(docStandard("case_coverage/presentation.md"), expected);
+requireText(docStandard("modify_description_policy.md"), "## 古くなった記述が別の doc の詳細の写しなら、直さずに消す");
+requireText(docStandard("README.md"), "information_structuring/writing_module.md");
+requireText(docStandard("information_structuring/README.md"), "[writing_module.md](./writing_module.md)");
+requireText(docStandard("business_specification.md"), "(./information_structuring/writing_module.md)");
+requireText(docStandard("content_density.md"), "`writing_module.md` の旧「切る軸」の項は");
+forbidText(docStandard("business_specification.md"), "各トピック末尾の **「実装の入口」** に隔離する", "裏取りの根拠の隔離先としての旧い実装の入口");
+forbidText(docStandard("information_structuring/README.md"), "「実装の入口」にまとめて隔離する", "裏取りの根拠の隔離先としての旧い実装の入口");
+forbidText(docStandard("content_density.md"), "ある構造化標準の草案", "writing_module.mdを取り込む前の匿名の例");
+// 追随で払った手間から、置き換えた例の当て直しと、逆向きの同期で渡った内容の見分け方を移植の規約へ足した。
+requireText(migrationPolicy, "例を置き換えたら、置き換えた後の例を周りの規則へ当て直す。");
+requireText(migrationPolicy, "### 双方向に同期している時は、逆向きの同期で渡った内容を移植元の成長に数えない");
 // 以前の版の成果物を名前で読めなくなる変更は、テンプレートと同じdirectoryのbreaking_changes/に記録する。
 requireText(skillPath("maintenance-plugin-context/SKILL.md"), "その成果物のテンプレートと同じdirectoryの`breaking_changes/`に記録を残す。");
 requireText(skillPath("task-design/templates/breaking_changes/README.md"), "全ての変更履歴ではない。");
