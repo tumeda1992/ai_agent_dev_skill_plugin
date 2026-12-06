@@ -46,6 +46,7 @@ tasklist-executorが`completed`を返し、読み直しで全taskの`[x]`と、t
 
 保留したplugin改善のメモは、再開条件が成り立ちうる状態遷移の時だけ確かめ直す（[保留条件の再確認](../escalate-plugin-skill-fix/pending-escalations.md#元担当の状態遷移から再確認する)）。
 起動する側が依頼するのは、元作業全体を完了する時だけであり、元作業の場所と完了記録・実証拠を`escalate-plugin-skill-fix`へ渡す。
+依頼は元作業の記録の最後のcommit・pushの前に行い、閉じたメモをその記録に含める。plugin への引き渡しは、そのpushの後に行う（[閉じて引き渡す](../escalate-plugin-skill-fix/pending-escalations.md#閉じて引き渡す)）。
 executorの停止時、作業の再開時には依頼しない。返却resultだけで成立を通知しない。暫定指示の管理への通知や追加承認とは区別する。
 `advance-roadmap`が起動した時は、完了を`advance-roadmap`へ返し、phaseの完了として扱わせる。
 

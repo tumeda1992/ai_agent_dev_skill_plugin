@@ -95,7 +95,7 @@ const codexManifest = readJson(codexManifestPath);
 const claudeManifest = readJson(claudeManifestPath);
 const marketplace = readJson(".claude-plugin/marketplace.json");
 const codexMarketplace = readJson(".agents/plugins/marketplace.json");
-const expectedRelease = "10.3.0";
+const expectedRelease = "10.3.1";
 const claudePlugin = marketplace?.plugins?.find(
   (plugin) => plugin.name === "tumeda-dev",
 );
@@ -1682,7 +1682,7 @@ requireText(pendingTemplate, "または即時の指示が無かったこと");
 forbidText(escalateSkill, "保留指示がなければ即時引渡しを継続し", "即時を既定とする旧い保留判定");
 forbidText(escalateSkill, "明示保留がない場合は「提案が生じた時点で", "即時を既定とする旧い目的");
 forbidText(pendingEscalations, "明示保留がなければ既存の即時引渡しへ戻す。", "即時を既定とする旧い保留の保存");
-for (const expected of ["保留を保存する", "再開条件を確認する", "現在の提案を引き渡す", "受領先を記録する", "二重起動しない", "引渡し済みは改善済みではない"]) requireText(pendingEscalations, expected);
+for (const expected of ["保留を保存する", "再開条件を確認する", "現在の提案を引き渡す", "## 閉じて引き渡す", "閉じたメモ（引渡し済み・取り下げ）は再確認の対象にしない。", "引渡し済みは改善済みではない"]) requireText(pendingEscalations, expected);
 for (const expected of ["保留時の内容", "関連情報", "追跡"]) requireText(pendingTemplate, expected);
 for (const expected of ["元作業と依頼を確認する", "記録を登録・改訂する", "適用候補と実行版を照合する", "実効指示または停止理由を返す", "終了を記録する", "active", "none", "paused", "unavailable", "ended", "無関係な更新でも", "全面代替"]) requireText(temporaryOverrides, expected);
 for (const expected of ["## 指示", "## 適用状況", "## 変更と終了の履歴"]) requireText(overrideTemplate, expected);
@@ -2184,6 +2184,20 @@ requireText(skillPath("task-design/SKILL.md"), "段階を分けるのは段階�
 // 新しいskillを作る提案は、元の作業がその場面を一度通してから、満たせていればよかったことを材料にする。
 requireText(skillPath("escalate-plugin-skill-fix/SKILL.md"), "判断の問い: **「元の作業は、このskillが受け持つ場面を一度通し終えたか」**");
 requireText(skillPath("escalate-plugin-skill-fix/pending-escalations.md"), "新しいskillを作る提案では、元の作業の議論の記録の「満たせていればよかったこと」の一覧を、skillの材料として引き渡す内容に含める。");
+// 保留メモは引き渡す前に閉じて元作業の記録と一緒にpushし、受領は追わない。
+{
+  const closeLink = "[閉じて引き渡す](../escalate-plugin-skill-fix/pending-escalations.md#閉じて引き渡す)";
+  requireText(pendingEscalations, "1. メモの追跡を「引渡し済み」にし、日付、再開条件が成り立った証拠、「以降は plugin repository の記録が正。受領は追わない」を書く。受領先の path は書かない。");
+  requireText(pendingEscalations, "- 正しい判断のための問い: 「このメモを閉じる commit は、元作業の記録の最後の commit・push より前か」");
+  forbidText(pendingEscalations, "## 受領先を記録する", "受領を確かめてから引渡し済みにする旧い決まり");
+  forbidText(pendingEscalations, "「引渡し中」と未完範囲・理由を残す", "引渡し中の状態を持つ旧い決まり");
+  requireText(pendingTemplate, "{保留／引渡し済み／取り下げ。");
+  for (const name of ["task-design/wrap-up.md", "tasklist-executor/caller-contract.md", "tasklist-executor/SKILL.md", "advance-roadmap/SKILL.md"]) requireText(skillPath(name), closeLink);
+  requireText(skillPath("task-design/wrap-up.md"), "依頼は下の公開の前に行い、閉じたメモを公開するcommitに含める。");
+}
+// skillを読んでいない時に起きた誤りは、そのskillへ文を足す改善として挙げない。
+requireText(escalateSkill, "    - 判断の問い: 「誤りが起きた時、その決まりを書いたskillを、その場の文脈で読んでいたか」");
+requireText(skillPath("facilitate-discussion/SKILL.md"), "skillに書かれていたが、誤りが起きた時にそのskillを読んでいなかった時は、skillの不足にしない（`escalate-plugin-skill-fix`の起動gate）");
 // 誤読されやすい語を、語ごとに名前での決まりと一緒に集める。
 requireText(docPath("development_standards/naming/misreadable_words.md"), "- 名前での決まり:\n  - UI の見た目・画面を指すなら、`ui` を名前に入れる。");
 requireText(docPath("development_standards/naming/README.md"), "[misreadable_words.md](./misreadable_words.md)");
