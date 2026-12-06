@@ -130,6 +130,7 @@ feedbackを記録せず直接designへ戻したり、実装を自動再開した
 
 保留したplugin改善のメモは、再開条件が成り立ちうる状態遷移の時だけ確かめ直す（[保留条件の再確認](../escalate-plugin-skill-fix/pending-escalations.md#元担当の状態遷移から再確認する)）。
 このskillが依頼するのは、roadmap全体を完了する時だけであり、元作業の場所と完了記録・実証拠を`escalate-plugin-skill-fix`へ渡す。
+依頼は元作業の記録の最後のcommit・pushの前に行い、閉じたメモをその記録に含める。plugin への引き渡しは、そのpushの後に行う（[閉じて引き渡す](../escalate-plugin-skill-fix/pending-escalations.md#閉じて引き渡す)）。
 子phaseの結果の照合後、作業の再開時、executorの停止時には依頼しない。返却resultだけで成立を通知しない。暫定指示の管理への通知や追加承認とは区別する。
 
 ## このskillが絶対にやらないこと

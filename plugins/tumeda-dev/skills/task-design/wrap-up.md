@@ -67,11 +67,12 @@ reviewに必要な履歴はfull取得を全chunkで補う。
 
 `planless_complete`では実行するplanがない。実行開始確認、tasklist-executor、`advance-roadmap`の起動へ進まず、`design_path`、task-design内で適用した変更とvalidationの要約、planを作らなかった理由、締めくくりの確認の結果を示して完了する。
 
-完了報告の前に、task-design内で適用した変更を公開する。commit・push・PRを行う条件と方法は、tasklistのcommit section・push・PR sectionと同じく[`tasklist-design.md`の「実装後feedbackと公開action」](tasklist-design.md#実装後feedbackと公開action)に従い、ここへ写さない。この段はPRの作成で終わり、PRのmergeは行わない。escalate経由の作業では、続けて[取り込みと反映](../escalate-plugin-skill-fix/integrate-plugin-changes.md)に従う。完了報告には、公開した先（PRのURL）か、公開しなかった理由を含める。push・PRの前に、local commitが実際に一件以上存在することを確認する。
-
 保留したplugin改善のメモは、再開条件が成り立ちうる状態遷移の時だけ確かめ直す（[保留条件の再確認](../escalate-plugin-skill-fix/pending-escalations.md#元担当の状態遷移から再確認する)）。
 task-designが依頼するのは、plan無しで元作業全体を完了する時だけであり、元作業の場所と完了記録・実証拠を`escalate-plugin-skill-fix`へ渡す。
+依頼は下の公開の前に行い、閉じたメモを公開するcommitに含める。plugin への引き渡しは、公開のpushの後に行う（[閉じて引き渡す](../escalate-plugin-skill-fix/pending-escalations.md#閉じて引き渡す)）。公開の後に依頼すると、閉じたメモを公開済みのPRへ後から足すことになる。
 ready resultの照合後、作業の再開時には依頼しない。返却resultだけで成立を通知しない。暫定指示の管理への通知や追加承認とは区別する。
+
+完了報告の前に、task-design内で適用した変更を公開する。commit・push・PRを行う条件と方法は、tasklistのcommit section・push・PR sectionと同じく[`tasklist-design.md`の「実装後feedbackと公開action」](tasklist-design.md#実装後feedbackと公開action)に従い、ここへ写さない。この段はPRの作成で終わり、PRのmergeは行わない。escalate経由の作業では、続けて[取り込みと反映](../escalate-plugin-skill-fix/integrate-plugin-changes.md)に従う。完了報告には、公開した先（PRのURL）か、公開しなかった理由を含める。push・PRの前に、local commitが実際に一件以上存在することを確認する。
 
 ### 記録をcommitへ載せる順序
 
