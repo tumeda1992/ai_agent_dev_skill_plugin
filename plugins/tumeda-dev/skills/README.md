@@ -32,12 +32,13 @@ repository固有のfactは各利用先の `.agents/skills/tumeda-dev-plugin-cont
 - **task-design** — 作業の入口。task全体で一つの完成後の姿を設計・合意し、対象成果物変更を分類・適用する。tasklist・roadmapに載せて実行する変更がある場合だけ排他的な`tasklist.md | roadmap.md`を設計・review・合意し、対象zeroならplanなしで公開まで完了するowner。結果を返す前に`wrap-up.md`で締めくくりの確認と実行開始の確認を行う。
   - **prepare-design-record** — 新しい作業の設計の記録（`.design-records/YYYY/YYYYMM/YYYYMMDD-slug/`）を用意する。命名、directory、前月summary、任意のbranch。task-designを通さない調査の設計からも呼べる。
   - **initialize-repository-for-plugin** — 利用先repositoryがpluginを使うために置いておく物（rootの`AGENTS.md`）を確かめ、足りない物を見本から置き、pluginが管理する範囲を見本と照らす。task-designが新しい作業を始める時に呼ぶ。利用者が直接呼んでもよい。
+  - **application-ui-design-screens** — 人が見て操作するアプリの画面を設計する。見る人のWHYと見せるもの（WHAT）を利用者の言葉で揃え、画面の構成と配置をassistantが提案し、端末の幅で撮って確かめた見本で合意する。task-designが完成後の姿に画面を選んだ時に呼ぶ。
 - **advance-roadmap** — 合意済みのroadmapを依存順に一phaseずつ進める。phaseごとにtask-designで設計させ、返ったplanを実行させ、status・完了日を書く。
 - **recover-cloud-environment** — クラウド作業の接続中の準備、障害時の待機・通知・実確認を行い、元の担当へ結果を返す。
 - **unattended-execution** — 利用者が応答できない間、既承認scopeで独立作業を進め、新たな承認が必要な操作を保留する。
 - **tasklist-executor** — task-designが生成した`tasklist.md`を上から順に実装・テスト・更新するsingle execution writer。roadmapは更新せず、完了resultをcallerへ返す。
   - **test-runner** — テスト実行と失敗分析。executor が共通契約で child 委譲する。
-  - **visual-inspector** — Playwright で UI をスクリーンショット目視確認。executor が委譲する（task-design も現状のファクト確認に使う）。
+  - **visual-inspector** — Playwright で UI をスクリーンショット目視確認。executor が委譲する（task-design も現状のファクト確認に、application-ui-design-screens も設計の見本の確認に使う）。
 - **doc-enricher** — 作業で払った手間（探した・誤った・決めた）のうち、次の作業者が再び払うものを見つけ、払わずに済むようにする文書の変更（追加・導線・失敗例・訂正）と置き場所を提案する（デフォルトは提案のみ）。
 - **plan-commits** — 実差分を意味のある仕事へ分け、コミットメッセージ・依存・revert時の効果を計画する。
 - **share-work-in-progress** — 作業中branchの内容を、依頼者がGitHub上で読める状態にする。動作確認の完了を待たない点でtasklist-executorのcommit・push・PR契約とは前提が逆。

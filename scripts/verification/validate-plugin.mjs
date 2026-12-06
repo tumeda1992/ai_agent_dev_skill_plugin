@@ -95,7 +95,7 @@ const codexManifest = readJson(codexManifestPath);
 const claudeManifest = readJson(claudeManifestPath);
 const marketplace = readJson(".claude-plugin/marketplace.json");
 const codexMarketplace = readJson(".agents/plugins/marketplace.json");
-const expectedRelease = "10.2.3";
+const expectedRelease = "10.3.0";
 const claudePlugin = marketplace?.plugins?.find(
   (plugin) => plugin.name === "tumeda-dev",
 );
@@ -1686,7 +1686,7 @@ for (const expected of ["保留を保存する", "再開条件を確認する", 
 for (const expected of ["保留時の内容", "関連情報", "追跡"]) requireText(pendingTemplate, expected);
 for (const expected of ["元作業と依頼を確認する", "記録を登録・改訂する", "適用候補と実行版を照合する", "実効指示または停止理由を返す", "終了を記録する", "active", "none", "paused", "unavailable", "ended", "無関係な更新でも", "全面代替"]) requireText(temporaryOverrides, expected);
 for (const expected of ["## 指示", "## 適用状況", "## 変更と終了の履歴"]) requireText(overrideTemplate, expected);
-const overrideConsumers = ["doc-enricher", "document-review", "escalate-plugin-skill-fix", "facilitate-discussion", "maintenance-plugin-context", "name-work-directory", "share-work-in-progress", "prepare-design-record", "initialize-repository-for-plugin", "advance-roadmap", "task-design", "tasklist-executor", "test-runner", "think-through", "visual-inspector", "skill-update-review"];
+const overrideConsumers = ["doc-enricher", "document-review", "escalate-plugin-skill-fix", "facilitate-discussion", "maintenance-plugin-context", "name-work-directory", "share-work-in-progress", "prepare-design-record", "initialize-repository-for-plugin", "advance-roadmap", "task-design", "tasklist-executor", "test-runner", "think-through", "visual-inspector", "skill-update-review", "application-ui-design-screens"];
 for (const name of overrideConsumers) {
   const path = skillPath(`${name}/SKILL.md`);
   for (const expected of ["## 作業限定の暫定指示を取得する", "resume", "SKILL.md", "paused/unavailable"]) requireText(path, expected);
@@ -2125,7 +2125,7 @@ requireText(skillPath("task-design/templates/outcome-sections/caller-contracts.m
 requireText(docPath("development_standards/development_flow/work_scope.md"), "- 正しい判断のための問い: 「回す理由は、三つの条件のどれか。使う側の作りを待つ理由は、提供する側の中にあるか」。");
 requireText(dddCore, "で、呼び出し方を誰の都合で決めるかは、task-design の完成後の姿の [`caller-contracts.md`](../../../skills/task-design/templates/outcome-sections/caller-contracts.md) の判断基準が持つ。");
 forbidText(dddCore, "component_design/provider_and_consumer.md");
-requireText(docPath("development_standards/README.md"), "現在は 27 file・約 133KB である");
+requireText(docPath("development_standards/README.md"), "現在は 28 file・約 136KB である");
 
 // 新しい file と群を作る前に、既に読まれている文書へ置けないかを確かめ、群の新設は条件に当たる時だけにする。
 requireText(docPath("development_standards/README.md"), "### 新しい file と群を作る前に");
@@ -2167,6 +2167,26 @@ requireText(skillPath("task-design/SKILL.md"), "- 読むだけで安く走らせ
 requireText(skillPath("task-design/SKILL.md"), "別の例として、閲覧のqueryのindexを「既にあるindexで足りる見込み」と書き、EXPLAINを実装の段へ回した。");
 // 段階を分けるのは段階ごとに design を分けることで、同じ design の tasklist へ不確実性を持ち込まない。
 requireText(skillPath("task-design/SKILL.md"), "段階を分けるのは段階ごとにdesignを分けることで、同じdesignのtasklistへ不確実性を持ち込むことではない。");
+// 画面の設計は、見る人のWHY・WHATを利用者の言葉で揃えてから、確かめた見本で合意する。
+{
+  const uiSkill = skillPath("application-ui-design-screens/SKILL.md");
+  const uiMock = skillPath("application-ui-design-screens/draw-and-check-mockups.md");
+  requireText(uiSkill, "### WHYとWHATは利用者の言葉で揃え、既にある画面や文書から推さない");
+  requireText(uiSkill, "### WHYは一から書かせず、向きの違う候補から選んでもらう");
+  requireText(uiSkill, "- 正しい判断のための問い: 「この反応は、WHY・WHAT・HOWのどれの不足か」");
+  requireText(uiSkill, "[見本を描いて確かめる](draw-and-check-mockups.md)");
+  requireText(uiMock, "- 判断の問い: 「返った画像を、段2で決めた見せるものと並べて見たか」");
+  requireText(skillPath("visual-inspector/SKILL.md"), "# 設計の見本を撮る依頼");
+  requireText(skillPath("task-design/templates/outcome-sections/catalog.md"), "選んだら、変更の大小にかかわらず`application-ui-design-screens`で画面を設計し、返った結果を書く");
+  requireText(skillPath("task-design/templates/outcome-sections/screen.md"), "**画面の役目と見せるもの:**");
+  requireText(skillPath("README.md"), "**application-ui-design-screens**");
+}
+// 新しいskillを作る提案は、元の作業がその場面を一度通してから、満たせていればよかったことを材料にする。
+requireText(skillPath("escalate-plugin-skill-fix/SKILL.md"), "判断の問い: **「元の作業は、このskillが受け持つ場面を一度通し終えたか」**");
+requireText(skillPath("escalate-plugin-skill-fix/pending-escalations.md"), "新しいskillを作る提案では、元の作業の議論の記録の「満たせていればよかったこと」の一覧を、skillの材料として引き渡す内容に含める。");
+// 誤読されやすい語を、語ごとに名前での決まりと一緒に集める。
+requireText(docPath("development_standards/naming/misreadable_words.md"), "- 名前での決まり:\n  - UI の見た目・画面を指すなら、`ui` を名前に入れる。");
+requireText(docPath("development_standards/naming/README.md"), "[misreadable_words.md](./misreadable_words.md)");
 // 参考実装と違う形にする前に、参考実装の理由を確かめる。
 requireText(docPath("development_standards/infrastructure/reference_implementation.md"), "- 参考実装と違う形にする前に、参考実装のREADME・commentで、その形にしている理由を確かめる。");
 // 時期を述べる句を、即時の引き渡しの指示と読まない。

@@ -8,7 +8,7 @@
 
 **軸1: 判断基準か、手段か**
 
-- 判断基準（`core.md`、`file.md`、`method.md`）: どういう名前が良いか
+- 判断基準（`core.md`、`file.md`、`method.md`、`misreadable_words.md`）: どういう名前が良いか
 - 手段（`what_to_try.md`、`reverse_translation.md`、`review.md`）: 良い名前へどう辿り着くか、良いかどうかをどう確かめるか
 
 判断の問い: **「この内容は、名前の良し悪しを判定するものか。それとも良い名前へ辿り着くための行動か」**
@@ -36,5 +36,6 @@
 | [reverse_translation.md](./reverse_translation.md) | 初見の人にどう読まれるかを検算する手段 | 検算の結果をどう書くか（`review.md` を参照）、判断基準そのもの |
 | [review.md](./review.md) | レビューの書き方、評価水準の合わせ方、レビュー結果の扱い | 観点の中身（各fileが正本） |
 | [what_to_try.md](./what_to_try.md) | 行き詰まった状態から引く索引と、他fileに属さない四つの手段 | 他fileが本体を持つ手段の中身（索引から参照するだけ） |
+| [misreadable_words.md](./misreadable_words.md) | 読み手や言語で指すものが割れる語と予約語の、語ごとの名前での決まり | 名前の付け方の原則（`core.md` を参照）、予約語とぶつかった時の解き方（`what_to_try.md` を参照） |
 
 対象種別のfileを増やすときは、まずその規則が `core.md` へ入らないことを確認する。`core.md` へ入る規則を種別fileへ書くと、他の種別から見えなくなる。

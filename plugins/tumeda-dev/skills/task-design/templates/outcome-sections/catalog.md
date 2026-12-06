@@ -5,7 +5,7 @@
 | 完成後に変わるもの | 読むsection | 主な移行元 | 選ぶかを決める問い |
 | --- | --- | --- | --- |
 | 利用者または外部のsystemの操作と、systemの反応 | `interaction-flow.md` | 旧`templates/design.md` 3-1、`SKILL.md`観点1 | 誰が何をした時、何がどの順序で起きるかが変わるか |
-| 画面の情報の配置、強調、状態、画面幅に応じた挙動 | `screen.md` | `SKILL.md`観点5 | 完成後の画面を見なければ合意できない変化があるか |
+| 画面の役目と見せるもの、画面の構成、情報の配置、強調、状態、画面幅に応じた挙動 | `screen.md`。選んだら、変更の大小にかかわらず`application-ui-design-screens`で画面を設計し、返った結果を書く | `SKILL.md`観点5 | 完成後の画面を見なければ合意できない変化があるか |
 | 保存する値、関係、状態の遷移、dataの見え方 | `data.md` | 旧`templates/design.md` 3-2、`SKILL.md`観点2 | 具体的な値や複数のcaseで整合性を確かめる必要があるか |
 | 呼び出し元から見える名前、入力、結果、error、副作用の保証 | `caller-contracts.md` | 旧`templates/design.md` 3-3(A)、`SKILL.md`観点3前半 | 呼び出し元が実装を開かずに頼る名前または保証が変わるか |
 | codeの責務の配置、module／directory、公開入口、依存の向き、全体の呼び出し関係 | `code-structure.md` | 旧`templates/design.md` 3-3(B)、`SKILL.md`観点3後半 | 配置と入口から、責務の分担・依存の向き・全体の処理の組み立てを理解する構造が変わるか |
