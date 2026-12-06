@@ -1,6 +1,6 @@
 ---
 name: visual-inspector
-description: フロントエンドのUIをPlaywrightでスクリーンショット撮影して目視確認する。UI変更後の見た目チェックに使う。
+description: フロントエンドのUIをPlaywrightでスクリーンショット撮影して目視確認する。UI変更後の見た目チェックに使う。設計の途中で描いた画面の見本（素のHTML）も撮って確かめる。
 model: sonnet
 context: fork
 effort: medium
@@ -41,7 +41,7 @@ parentは次を渡す。
 - 必要なら対象データの準備方法
 - maintainerが返した許可済みrepository context
 
-request ID、attempt、checks、DoD、artifact directoryが不足する時は実行せず`blocked`を返す。
+request ID、attempt、checks、DoD、artifact directoryが不足する時は実行せず`blocked`を返す。設計の見本を撮る依頼の入力は、下の「設計の見本を撮る依頼」に従う。
 
 # repository固有入力
 
@@ -50,7 +50,7 @@ request ID、attempt、checks、DoD、artifact directoryが不足する時は実
 - `アプリ接続`: `appUrl`と`authentication`
 - `検査環境`: `artifactRoot`、必要時だけ`browserHelper`、`setupCommand`、`runCommand`、`resultTemplate`
 
-`appUrl`、`authentication`、`artifactRoot`が得られなければ実行しない。URL、port、認証方法、browser helper、package manager、実行commandを推測しない。
+`appUrl`、`authentication`、`artifactRoot`が得られなければ実行しない。設計の見本を撮る依頼では、`アプリ接続`を要らず、`artifactRoot`が得られなければ実行しない。URL、port、認証方法、browser helper、package manager、実行commandを推測しない。
 
 # 実行手順
 
@@ -68,6 +68,20 @@ request ID、attempt、checks、DoD、artifact directoryが不足する時は実
    - 期待値またはDoDを満たさない時は`failed`
    - 必須入力・環境・権限不足で実測できない時は`blocked`
 8. status、result artifact、`result.md`、screenshot pathをparentへ返す
+
+# 設計の見本を撮る依頼
+
+`application-ui-design-screens`から、設計の途中で描いた画面の見本（素のHTMLのfile）を撮る依頼を受ける。動いているアプリではないため、`アプリ接続`（`appUrl`、`authentication`）を要らない。`検査環境`は上と同じに使う。
+
+parentは次を渡す。
+
+- `request_id`、`attempt`、`artifact_directory`、`checks`。形は共通契約のrequestと同じにし、`kind`は`visual-inspector`とする
+- `tasklist`、`task`、`dod`の代わりに、見本のfileのpath（`mockups`）と、撮る幅（`widths`）
+- `checks`には見る点を書く。見るのは見た目の崩れ（文字の重なり・はみ出し、行頭のずれ、幅による折り返しの崩れ）である
+
+見本のfileはbrowserでfileとして開く。appを起動しない。確認単位directoryは`{設計の記録のbasename}/screen-mock-{attempt}`とし、撮る幅ごとにscreenshotを撮る。実行手順の2〜8は上と同じである。
+
+見せるものに照らした誤り（chartの物差しの選び方、例の値の食い違い、見せるものに当たらない強調）は判定しない。それは見せるものを知るparentが、返った画像を読んで判定する。`passed`は、全ての幅で依頼された崩れが無いことだけを表す。
 
 # Codex parent→child契約
 
