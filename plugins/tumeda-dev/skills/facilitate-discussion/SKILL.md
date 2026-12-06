@@ -301,7 +301,7 @@ parent自身にも分解内容の実質的なdecisionを残す。
 | --- | --- | --- |
 | 成果物固有 | 共有知識とprocessは足りており、今回の成果物だけが合意内容から外れている | 具体ケースの修正 |
 | repository知識 | codeだけでは分からない永続的な設計意図、制約、探索導線がREADMEまたは既存docsに不足している | `doc-enricher`を提案modeで起動し、具体ケースが当てはまる範囲を確かめたdocs修正 |
-| skill | repositoryを問わず再発する思考、設計、discussion、実行processの問いまたは順序がskillに不足している | 具体ケースを必要性の実例とし、別domainでも機能するか検証した対応skillの修正 |
+| skill | repositoryを問わず再発する思考、設計、discussion、実行processの問いまたは順序がskillに不足している。skillに書かれていたが、誤りが起きた時にそのskillを読んでいなかった時は、skillの不足にしない（`escalate-plugin-skill-fix`の起動gate） | 具体ケースを必要性の実例とし、別domainでも機能するか検証した対応skillの修正 |
 
 原因ownerがskillで、そのskillがこのplugin（`tumeda-dev`）のskill・docsであり、今のrepositoryがplugin repositoryでない時は、`escalate-plugin-skill-fix`へ渡す（既定は、元作業の保留メモ）。訂正が提案の形をしていなくても、この分類から渡す。
 
