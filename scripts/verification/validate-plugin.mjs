@@ -1394,8 +1394,9 @@ for (const heading of ["### version bump", "### 置き場所の一覧", "### Git
   if (lstatSync(agentsSkills).isSymbolicLink()) {
     failures.push(".agents/skills: 普通のdirectoryであるべきところがsymbolic linkである");
   } else {
+    // Claude Code等が作業directoryに作る`.claude/`のように、`.`で始まるentryはskillとして数えない。
     const skillNames = readdirSync(resolve(root, pluginRoot, "skills"), { withFileTypes: true })
-      .filter((entry) => entry.isDirectory())
+      .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
       .map((entry) => entry.name);
     for (const name of skillNames) {
       const linkPath = resolve(agentsSkills, name);
@@ -1406,6 +1407,7 @@ for (const heading of ["### version bump", "### 置き場所の一覧", "### Git
       }
     }
     for (const entry of readdirSync(agentsSkills, { withFileTypes: true })) {
+      if (entry.name.startsWith(".")) continue;
       if (entry.isSymbolicLink() && !skillNames.includes(entry.name)) {
         failures.push(`.agents/skills/${entry.name}: 対応するskillのdirectoryが無いsymbolic link`);
       } else if (!entry.isSymbolicLink() && entry.name !== "tumeda-dev-plugin-context.md") {
