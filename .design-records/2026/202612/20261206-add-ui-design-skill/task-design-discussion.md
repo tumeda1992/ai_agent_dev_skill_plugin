@@ -346,3 +346,5 @@ a のとおり作り、この作業で反映した。
 ## 締めくくりで保留した改善（2026-12-06）
 
 論点3 の訂正（独立した六つの判断を一つの論点で問うた）から、`facilitate-discussion/round-trip.md` への改善を既定どおり保留した（控え: [pending-escalations/002-split-topics-not-by-changed-files.md](./pending-escalations/002-split-topics-not-by-changed-files.md)）。扱いの一覧は [wrap-up-review.md](./wrap-up-review.md)。
+
+保留メモ 002 は、利用者の判断（「002はスキルが忘れられた時のやつだからスキルに書いてもどうにもならないから不要」、2026-12-06、chat）で取り下げた。理由と経緯はメモの追跡にある。
