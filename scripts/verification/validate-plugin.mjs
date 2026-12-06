@@ -95,7 +95,7 @@ const codexManifest = readJson(codexManifestPath);
 const claudeManifest = readJson(claudeManifestPath);
 const marketplace = readJson(".claude-plugin/marketplace.json");
 const codexMarketplace = readJson(".agents/plugins/marketplace.json");
-const expectedRelease = "10.2.2";
+const expectedRelease = "10.2.3";
 const claudePlugin = marketplace?.plugins?.find(
   (plugin) => plugin.name === "tumeda-dev",
 );
@@ -2163,7 +2163,15 @@ requireText(skillPath("tasklist-executor/SKILL.md"), "- tasklistとdesignに無�
 requireText(skillPath("task-design/tasklist-design.md"), "- [ ] **designの条件付きの記述が、条件を確かめるtaskになっているか**");
 
 // 読むだけで安く走らせられる確かめ（IaC の plan 等）は、合意の前に走らせる。
-requireText(skillPath("task-design/SKILL.md"), "- 読むだけで安く走らせられる確かめ（IaCのplan、APIの読み取り等）があるのに、その結果を机上で決める。");
+requireText(skillPath("task-design/SKILL.md"), "- 読むだけで安く走らせられる確かめ（IaCのplan、APIの読み取り、DBのqueryの実行計画（EXPLAIN）等）があるのに、その結果を机上で決める。");
+requireText(skillPath("task-design/SKILL.md"), "別の例として、閲覧のqueryのindexを「既にあるindexで足りる見込み」と書き、EXPLAINを実装の段へ回した。");
+// 段階を分けるのは段階ごとに design を分けることで、同じ design の tasklist へ不確実性を持ち込まない。
+requireText(skillPath("task-design/SKILL.md"), "段階を分けるのは段階ごとにdesignを分けることで、同じdesignのtasklistへ不確実性を持ち込むことではない。");
+// 参考実装と違う形にする前に、参考実装の理由を確かめる。
+requireText(docPath("development_standards/infrastructure/reference_implementation.md"), "- 参考実装と違う形にする前に、参考実装のREADME・commentで、その形にしている理由を確かめる。");
+// 時期を述べる句を、即時の引き渡しの指示と読まない。
+requireText(skillPath("escalate-plugin-skill-fix/SKILL.md"), "- やってしまいがちな行動: 時期を述べる句（「〜の前に」「〜する時に」）を、即時の指示と読む。");
+requireText(skillPath("escalate-plugin-skill-fix/SKILL.md"), "- 正しい判断のための問い: 「この句は、引き渡す時点を指示しているか。作るものの性質や、作業の順を述べているだけではないか」。");
 requireText(skillPath("task-design/SKILL.md"), "- 「この判断の結果を、読むだけで安く走らせられる確かめで、合意の前に見られないか?」");
 
 if (failures.length > 0) {
