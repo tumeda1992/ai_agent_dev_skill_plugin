@@ -95,7 +95,7 @@ const codexManifest = readJson(codexManifestPath);
 const claudeManifest = readJson(claudeManifestPath);
 const marketplace = readJson(".claude-plugin/marketplace.json");
 const codexMarketplace = readJson(".agents/plugins/marketplace.json");
-const expectedRelease = "10.3.3";
+const expectedRelease = "10.4.0";
 const claudePlugin = marketplace?.plugins?.find(
   (plugin) => plugin.name === "tumeda-dev",
 );
@@ -661,7 +661,7 @@ for (const retired of [
 }
 requireText(skillPath("task-design/work-handoff-contracts.md"), "ownerは`task-design`であり");
 requireText(
-  skillPath("maintenance-plugin-context/SKILL.md"),
+  skillPath("import-into-plugin/SKILL.md"),
   "escalate-plugin-skill-fix",
 );
 requireAbsent(skillPath("design-consult/SKILL.md"));
@@ -1340,9 +1340,14 @@ requireText(
   "host・tool・外部環境が動かない",
 );
 
-const migrationPolicy = skillPath(
-  "maintenance-plugin-context/maintenance_policies/migration.md",
-);
+// 移植・追随の規約は、maintenance-plugin-context から独立した import-into-plugin が持つ。
+const migrationPolicy = skillPath("import-into-plugin/SKILL.md");
+requireAbsent(skillPath("maintenance-plugin-context/maintenance_policies/migration.md"));
+requireAbsent("docs/maintenance_policies");
+requireText("AGENTS.md", "`import-into-plugin` skill");
+forbidText(skillPath("maintenance-plugin-context/SKILL.md"), "## Maintenance policies", "移植・追随の規約を親skillから指す旧い節");
+requireText(skillPath("escalate-plugin-skill-fix/SKILL.md"), "正本は`import-into-plugin`");
+forbidText(skillPath("escalate-plugin-skill-fix/SKILL.md"), "migration.md", "移植・追随の規約の旧い置き場");
 const functionMigrationPolicy = `${pluginRoot}/docs/common_standard/function_migration_policy.md`;
 requireExists(functionMigrationPolicy);
 for (const expected of [
@@ -1725,13 +1730,19 @@ for (const expected of ["保留を保存する", "再開条件を確認する", 
 for (const expected of ["保留時の内容", "関連情報", "追跡"]) requireText(pendingTemplate, expected);
 for (const expected of ["元作業と依頼を確認する", "記録を登録・改訂する", "適用候補と実行版を照合する", "実効指示または停止理由を返す", "終了を記録する", "active", "none", "paused", "unavailable", "ended", "無関係な更新でも", "全面代替"]) requireText(temporaryOverrides, expected);
 for (const expected of ["## 指示", "## 適用状況", "## 変更と終了の履歴"]) requireText(overrideTemplate, expected);
-const overrideConsumers = ["doc-enricher", "document-review", "escalate-plugin-skill-fix", "facilitate-discussion", "maintenance-plugin-context", "name-work-directory", "share-work-in-progress", "prepare-design-record", "initialize-repository-for-plugin", "advance-roadmap", "task-design", "tasklist-executor", "test-runner", "think-through", "visual-inspector", "skill-update-review", "application-ui-design-screens"];
+const overrideConsumers = ["doc-enricher", "document-review", "escalate-plugin-skill-fix", "import-into-plugin", "facilitate-discussion", "maintenance-plugin-context", "name-work-directory", "share-work-in-progress", "prepare-design-record", "initialize-repository-for-plugin", "advance-roadmap", "task-design", "tasklist-executor", "test-runner", "think-through", "visual-inspector", "skill-update-review", "application-ui-design-screens"];
 for (const name of overrideConsumers) {
   const path = skillPath(`${name}/SKILL.md`);
   for (const expected of ["## 作業限定の暫定指示を取得する", "resume", "SKILL.md", "paused/unavailable"]) requireText(path, expected);
 }
 for (const name of ["advance-roadmap", "task-design", "tasklist-executor"]) requireText(skillPath(`${name}/SKILL.md`), "## 元作業の完了を暫定指示の管理へ通知する");
 requireText(contextMaintainer, "temporary-overrides.md");
+// 配布versionの規約は、versionを変える時だけ読む内部指示に分ける。task-designが読むcontextの写しは指し示しだけにする。
+const pluginVersion = skillPath("maintenance-plugin-context/plugin-version.md");
+requireText(contextMaintainer, "[配布versionの規約](plugin-version.md)");
+forbidText(contextMaintainer, "## Plugin version", "親skillに残した配布versionの規約");
+requireText(pluginVersion, "成果物の破壊的変更を記録するかを決める時だけ、この内部指示を読む。");
+requireText(repositoryContext, "`plugins/tumeda-dev/skills/plugin-maintenance/maintenance-plugin-context/plugin-version.md` が持つ。version bumpの前に読む。");
 requireText(escalateSkill, "pending-escalations.md");
 
 // 独立実操作で検出した到達不能・出典切れの修復条件。
@@ -1869,13 +1880,13 @@ requireText(skillPlacement, "呼ぶ関係で決まる群と、契約を変える
 requireText("README.md", "群（`SKILL.md`を持たないdirectory）");
 requireText(docPath("README.md"), "skill_placement.md");
 // 以前の版の成果物を名前で読めなくなる変更は、テンプレートと同じdirectoryのbreaking_changes/に記録する。
-requireText(skillPath("maintenance-plugin-context/SKILL.md"), "その成果物のテンプレートと同じdirectoryの`breaking_changes/`に記録を残す。");
+requireText(skillPath("maintenance-plugin-context/plugin-version.md"), "その成果物のテンプレートと同じdirectoryの`breaking_changes/`に記録を残す。");
 requireText(skillPath("task-design/templates/breaking_changes/README.md"), "全ての変更履歴ではない。");
 requireText(skillPath("task-design/templates/breaking_changes/README.md"), "20261115-rename-template-labels.md");
 requireText(skillPath("task-design/templates/breaking_changes/20261115-rename-template-labels.md"), "| design.mdの付録 | ### execution plan対象 | ### tasklist・roadmapに載せて実行する変更 |");
 for (const relativePath of [prepareDesignRecordSkill, summarizePreviousMonth, advanceRoadmapSkill]) requireText(relativePath, relativeLink(relativePath, skillPath("task-design/templates/breaking_changes/README.md")));
 // 置き場所のpathの変更も、以前の版の成果物を読むための記録の対象に入れる。
-requireText(skillPath("maintenance-plugin-context/SKILL.md"), "見出し・labelの名前や、置き場所のpathで読めなくなることなら");
+requireText(skillPath("maintenance-plugin-context/plugin-version.md"), "見出し・labelの名前や、置き場所のpathで読めなくなることなら");
 requireText(skillPath("prepare-design-record/breaking_changes/README.md"), "全ての変更履歴ではない。");
 requireText(skillPath("prepare-design-record/breaking_changes/README.md"), "20261123-move-steering-to-design-records.md");
 for (const expected of ["## 古い成果物の読み方", "## 移し方", "`git mv .steering .design-records`", "### 追跡外のfileだけが残った時", "`git ls-files .steering`が何も返さないことを確かめる。", "混ぜずに止まり、どちらを正にするかを利用者が確かめる。", "同じ名前のfileを上書きしない指定（`mv -n`等）で移す。", "移し終えるまで、`.steering/`の下をcommitに含めない。", "fileは一つも消さない。"]) requireText(skillPath("prepare-design-record/breaking_changes/20261123-move-steering-to-design-records.md"), expected);
@@ -1885,7 +1896,7 @@ forbidText(prepareDesignRecordSkill, "`git ls-files .steering`", "読み替え�
 requireText(prepareDesignRecordSkill, "breaking_changes/20261123-move-steering-to-design-records.md");
 requireText(skillPath("task-design/templates/breaking_changes/README.md"), "20261123-rename-roadmap-progress-labels.md");
 requireText(skillPath("task-design/templates/breaking_changes/20261123-rename-roadmap-progress-labels.md"), "| roadmap.md | ### 進み具合（steeringだけが更新する） | ### 進み具合（advance-roadmapだけが更新する） |");
-forbidText(skillPath("maintenance-plugin-context/SKILL.md"), "task-design/templates/breaking_changes", "共通の版の規則に個別のskillを名指さない");
+forbidText(skillPath("maintenance-plugin-context/plugin-version.md"), "task-design/templates/breaking_changes", "共通の版の規則に個別のskillを名指さない");
 requireText(thinkStandardsPath("writing_abstraction.md"), "今回の対象を、ここが効く別の対象に置き換えても、そのまま成り立つか");
 
 // 作業の範囲（目的の内外、目的の外の不備を拾うか切り出すか）の判定の契約

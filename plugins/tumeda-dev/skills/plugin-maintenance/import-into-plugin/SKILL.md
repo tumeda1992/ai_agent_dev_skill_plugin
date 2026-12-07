@@ -1,9 +1,36 @@
-# Migration / 追随ポリシー
+---
+name: import-into-plugin
+description: 他のrepository（移植元・利用先）の内容をこのpluginへ取り込む時に使う。新規移植、移植元の成長への追随、利用先での改善の逆輸入、引き渡された修正提案からの固有情報の除去が対象。取り込み元固有の情報を抜いて汎用知識だけを書く規約と、差分がどちら側で生まれたか・両側で別々に育った差分・逆向きの同期の見分け方を持つ。pluginの中だけで閉じる移行、提案の引き渡しの経路（escalate-plugin-skill-fix）、repository factの解決（maintenance-plugin-context）には使わない。
+---
+
+# Import into plugin
+
+## 作業限定の暫定指示を取得する
+
+起動・別sessionからの再開・resume・把握した指示変更時に、元作業のexactな場所、consumer `import-into-plugin`、
+対象処理、実際に使うこのSKILL.mdの取得元を`maintenance-plugin-context`へ渡し、暫定指示を取得する。
+選択・競合・実行版の判断は管理担当へ委ねる。
+activeの実効指示に従い、paused/unavailableでは影響する暫定動作を止めて理由を返す。
+none/endedでは既存処理へ進む。
+元作業不明を別作業の探索で補わない。
+通常の返信・内部file再読・think-throughの毎turn適用を定期取得へ変えない。
+同一sessionの登録・改訂結果は返却された更新を使い、通知されていない編集を常時検知できるとは扱わない。
+
+元作業directoryが未確定なら、取得不能をnoneにせず管理担当へ不足を返す。
+既存ownerによる命名・directory確定に必要な処理は続け、影響する暫定動作だけを待ちにする。
+元作業が確定した直後に取得し、先に対象の暫定動作を実行しない。
+
+## 役割と適用範囲
 
 このpluginのskillを、参考元（移植元 upstream）や参照先（このpluginを利用する具体リポジトリ）と行き来させる時の規約。
 skillの新規移植・upstreamからの追随・consumerリポジトリでの改善の逆輸入など、「特定リポジトリ ⇄ このpluginのskill」の更新すべてに適用する。
 
-挙動と意味を全量維持するfunction migrationの共通手順・ledger・white-box完了gateは、[`../../../../docs/common_standard/function_migration_policy.md`](../../../../docs/common_standard/function_migration_policy.md)を正本とし、このfileより先に適用する。このfileは、公開pluginへ移植する際の機密性、汎用性、移植方向、移植元固有依存への追加規約だけを定める。
+挙動と意味を全量維持するfunction migrationの共通手順・ledger・white-box完了gateは、[`../../../docs/common_standard/function_migration_policy.md`](../../../docs/common_standard/function_migration_policy.md)を正本とし、このskillより先に適用する。このskillは、公開pluginへ移植する際の機密性、汎用性、移植方向、移植元固有依存への追加規約だけを定める。
+
+## 受け持たないこと
+
+- 利用先repositoryでこのpluginの成果物への修正提案が生じた場合の引き渡しは`escalate-plugin-skill-fix`が所有する。修正の議論と変更は正本repositoryで行う。引き渡しについてこのskillが持つのは、引き渡された提案から固有情報を除く規約だけである。
+- リポジトリ固有factの解決は`maintenance-plugin-context`が所有する。
 
 ## リポジトリ固有情報の除去（移植・追随時 MUST）
 
@@ -34,7 +61,7 @@ skillの新規移植・upstreamからの追随・consumerリポジトリでの�
 - 固有例は汎用の仮名・抽象説明に置換する（例: 固有モデル名 → `UserProfile` / `PaymentMethod` のような一般的仮名、固有セキュリティ文脈語 → 「変更の起点」等の一般表現）。
 - 例を置き換えたら、置き換えた後の例を周りの規則へ当て直す。移植元の題材では暗黙に成り立っていた前提（ある日付が必ず別の日付より前に来る、ある番号を発行する担当が一つに決まっている等）が、置き換えた題材では成り立たず、例が規則の反例になることがある。置き換えは語ごとに行うため、置き換えた語どうしの食い違い（可否の対象と経路の説明、同じものの発行元）は、一つずつ見ても気づけない。同じ出来事を複数の file が例に使っているなら、全 file で同じ語にする。
 - 絶対パスは相対パス・構造記述に、commit ハッシュは「成長 commit（N 回）」等の記述に置き換える。
-- リポジトリ固有factが取り込みの前提として必要な場合は、pluginへ直接書かず `maintenance-plugin-context` 経由で利用先リポジトリのcontext instanceから解決する（このskill本体の役割）。
+- リポジトリ固有factが取り込みの前提として必要な場合は、pluginへ直接書かず `maintenance-plugin-context` 経由で利用先リポジトリのcontext instanceから解決する。
 
 ### 適用範囲
 

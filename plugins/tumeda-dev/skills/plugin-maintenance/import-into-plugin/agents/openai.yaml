@@ -1,0 +1,4 @@
+interface:
+  display_name: "Import Into Plugin"
+  short_description: "Bring content from other repositories into the plugin"
+  default_prompt: "Use $import-into-plugin to port or sync content from another repository into this plugin."
