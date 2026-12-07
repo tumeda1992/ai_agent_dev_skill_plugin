@@ -82,7 +82,7 @@ plugin は公開して配り、取り込み元は非公開のことがある。�
 **失敗・取消・再開:**
 
 - remote から取得できない（remote に繋がらない、実行環境に止められた等）: `prepare-design-record` は branch も directory も作らずに止まり、取得できなかったことを呼出し元へ返す。呼出し元は利用者に取得を頼む。実行環境に止められた時の扱いは [`blocked_commands.md`](../../../../plugins/tumeda-dev/docs/agent_execution_standards/blocked_commands.md) に従う。取得できた後、呼出し元が呼び直す
-- remote に同じ名前の branch が無い、または `origin` が設定されていない: 比べる先が無い。確かめを飛ばして branch を作り、確かめられなかったことを返す結果に添える。呼出し元は、添え書きを利用者へ伝える
+- remote に同じ名前の branch が無い、または `origin` が設定されていない: 比べる先が無い。確かめを飛ばして branch を作り、確かめられなかったことを返す結果に添える。呼出し元は、添え書きを利用者へ伝える。「取得できない」と見分けるため、fetch の前に `git remote get-url origin` と `git ls-remote --exit-code --heads origin <現在の branch>`（終了 code 2 は同じ名前の branch が無い）で確かめる（締めくくりの文書レビューで、fetch の失敗だけでは二つを見分けられないと分かり、足した）
 - 呼び直しても同じ basename になる。止まった時は directory を作っていないため、同名 path による停止は起きない
 
 この確かめは、remote にだけある commit があるかだけを見る。local にだけある commit（remote より進んでいる）は止める理由にしない。基点の branch に、まだ push していない commit を積んで作業を始めることは、呼出し元の判断である。
@@ -224,7 +224,12 @@ prepare-design-record/SKILL.md
 
 ### 設計中に反映を終えた変更
 
-なし
+| 対象 | 反映内容 | validation結果 | 参照するdesign section |
+| --- | --- | --- | --- |
+| `prepare-design-record/SKILL.md`、`task-design/SKILL.md` | 手順3の前の基点の確かめ（新しい節）と、止まる理由の一覧 | 検査 script が新しい文を確かめ、通った | [作業の流れと担当](#作業の流れと担当) |
+| `import-into-plugin/`（新規）、`maintenance-plugin-context/SKILL.md`、`maintenance_policies/`（利用者が `git rm`）、root `docs/maintenance_policies`、`.agents/skills/import-into-plugin`、root `AGENTS.md`、`escalate-plugin-skill-fix/SKILL.md`、`skills/README.md`、context | 移植・追随の規約を新しい skill へ移し、参照を直した | 対応表の照合で、移行元の行が全て移行先にある（ADAPT の 2 行を除く）。Claude Code で Skills (22)、Codex の install の写しに `SKILL.md` 22 個、`codex debug prompt-input` の Available skills に `tumeda-dev:` が 21 個（`import-into-plugin` を含む。無いのは facilitate-discussion だけ）。repository で実行した `codex debug prompt-input` も同じ | [skillの役割と方針](#skillの役割と方針)、[文書以外に作るfileの中身](#文書以外に作るfileの中身) |
+| `maintenance-plugin-context/plugin-version.md`（新規）、同 `SKILL.md`、`breaking_changes/` の README 二つ、`round-trip.md`、context の `### version bump` | 配布 version の規約を内部指示へ移し、参照と写しを直した | 対応表の照合で、移行元の行が全て移行先にある（見出しを除く） | [文書以外に作るfileの中身](#文書以外に作るfileの中身) |
+| 検査 script、manifest 4 箇所 | 移した文の path、新しい skill、基点の確かめ、旧い置き場が無いこと。version 10.4.0 | root `README.md` の 4 つの検証 command が通った。相対 link の壊れ 0 件（検査が拾う `contract-preservation.md` の 1 件は HTML comment の中の記入例） | [要件（Requirements）](#要件requirements) |
 
 ### 設計中に反映する、他の判断を待っている変更
 
