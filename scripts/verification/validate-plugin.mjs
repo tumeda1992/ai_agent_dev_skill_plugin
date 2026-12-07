@@ -1,5 +1,5 @@
 import { existsSync, lstatSync, readFileSync, readdirSync, readlinkSync } from "node:fs";
-import { resolve } from "node:path";
+import { dirname, relative, resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "../..");
 const pluginRoot = "plugins/tumeda-dev";
@@ -95,7 +95,7 @@ const codexManifest = readJson(codexManifestPath);
 const claudeManifest = readJson(claudeManifestPath);
 const marketplace = readJson(".claude-plugin/marketplace.json");
 const codexMarketplace = readJson(".agents/plugins/marketplace.json");
-const expectedRelease = "10.3.2";
+const expectedRelease = "10.3.3";
 const claudePlugin = marketplace?.plugins?.find(
   (plugin) => plugin.name === "tumeda-dev",
 );
@@ -150,8 +150,42 @@ for (const legacyPath of [
   }
 }
 
-const skillPath = (relativePath) => `${pluginRoot}/skills/${relativePath}`;
+// skill の directory は、skills/ の直下か、群（SKILL.md を持たない directory）の下にある。名前から directory を引く。
+const skillsRootPath = resolve(root, pluginRoot, "skills");
+const skillDirs = new Map();
+const skillGroupNames = [];
+for (const entry of readdirSync(skillsRootPath, { withFileTypes: true })) {
+  if (!entry.isDirectory() || entry.name.startsWith(".")) continue;
+  if (existsSync(resolve(skillsRootPath, entry.name, "SKILL.md"))) {
+    skillDirs.set(entry.name, entry.name);
+    continue;
+  }
+  skillGroupNames.push(entry.name);
+  for (const child of readdirSync(resolve(skillsRootPath, entry.name), { withFileTypes: true })) {
+    if (child.isDirectory() && !child.name.startsWith(".") && existsSync(resolve(skillsRootPath, entry.name, child.name, "SKILL.md"))) {
+      skillDirs.set(child.name, `${entry.name}/${child.name}`);
+    }
+  }
+}
+const skillPath = (relativePath) => {
+  const [name, ...rest] = relativePath.split("/");
+  return [`${pluginRoot}/skills/${skillDirs.get(name) ?? name}`, ...rest].join("/");
+};
+// Claude Code は既定の skills/ を 1 階層しか見ないため、群は manifest の skills に並べる。群を足したら manifest にも足す。
+{
+  const claudeManifest = JSON.parse(readFileSync(resolve(root, pluginRoot, ".claude-plugin/plugin.json"), "utf8"));
+  const listed = (Array.isArray(claudeManifest.skills) ? claudeManifest.skills : claudeManifest.skills ? [claudeManifest.skills] : [])
+    .map((path) => path.replace(/^\.\/skills\//, "").replace(/\/$/, ""));
+  for (const group of skillGroupNames) {
+    if (!listed.includes(group)) failures.push(`${pluginRoot}/.claude-plugin/plugin.json: skillsに群 ./skills/${group}/ が無い`);
+  }
+  for (const group of listed) {
+    if (!skillGroupNames.includes(group)) failures.push(`${pluginRoot}/.claude-plugin/plugin.json: skillsの ./skills/${group}/ に対応する群が無い`);
+  }
+}
 const docPath = (relativePath) => `${pluginRoot}/docs/${relativePath}`;
+// file から file への相対 link。skill の群を組み直しても、検査の文字列を直さずに済む。
+const relativeLink = (from, to) => relative(dirname(from), to);
 const thinkStandardsPath = (relativePath) =>
   docPath(`think_standards/${relativePath}`);
 
@@ -612,7 +646,7 @@ requireText(skillPath("README.md"), "facilitate-discussion");
 requireText(skillPath("README.md"), "escalate-plugin-skill-fix");
 // skills の直下には skill の directory と README だけを置く。context の雛形も、それを写す skill の directory に置く（issue #29）。
 requireText(skillPath("README.md"), "## skills の直下に置くもの");
-requireText(skillPath("README.md"), "`skills/` の直下には、skill の directory とこの README だけを置く。");
+requireText(skillPath("README.md"), "`skills/` の直下には、群の directory、群に入らない skill の directory、この README だけを置く。");
 requireText(skillPath("README.md"), "例えば、利用先 repository に置く context ファイルの雛形は、それを写す `maintenance-plugin-context` の `templates/` に置く。");
 forbidText(skillPath("README.md"), "例外は **tumeda-dev-plugin-context.md**", "skills 直下に雛形を置く例外");
 forbidText(skillPath("README.md"), "## 共有リファレンス（skill ではない）", "skills 直下の共有リファレンスの節");
@@ -651,12 +685,12 @@ const stagingDiscussion = skillPath("advance-roadmap/staging-discussion.md");
 requireExists(stagingDiscussion);
 for (const expected of ["往復回数の予測、assistantが既に結論を持っているか、論点が選択肢へ畳めるかは、開始しない理由にならない。", "`investigation.md`は、事実を集めなければ設計方針が決まらない時のfact収集logである。"]) requireText(stagingDiscussion, expected);
 requireText(skillPath("advance-roadmap/SKILL.md"), "[`staging-discussion.md`](staging-discussion.md)を読んで従う。子phaseのtask-design起動前には開始しない。");
-requireText(callerContract, "[`advance-roadmap/staging-discussion.md`](../advance-roadmap/staging-discussion.md)と同じである。");
+requireText(callerContract, `[\`advance-roadmap/staging-discussion.md\`](${relativeLink(callerContract, skillPath("advance-roadmap/staging-discussion.md"))})と同じである。`);
 requireText(taskDesignWrapUp, "完了報告の前に、task-design内で適用した変更を公開する。commit・push・PRを行う条件と方法は、tasklistのcommit section・push・PR sectionと同じく[`tasklist-design.md`の「実装後feedbackと公開action」](tasklist-design.md#実装後feedbackと公開action)に従い、ここへ写さない。この段はPRの作成で終わり、PRのmergeは行わない。");
 requireText(taskDesignSkill, "結果を返す前に[`wrap-up.md`](wrap-up.md)を先頭から末尾まで読み");
 requireText(skillPath("facilitate-discussion/round-trip.md"), "論点の段はchatに示さない。段は一往復の組を選ぶためのものであり、利用者が気になれば議論記録の`**重さ:**`を読む。");
 forbidText(skillPath("facilitate-discussion/round-trip.md"), "各論点の番号と段");
-requireText(taskDesignWrapUp, "1から3は、三つとも見直してから、出た提案を一度に示す。重なる提案は一つにまとめる。一往復に示す数と並べ方は、[round-trip.md](../facilitate-discussion/round-trip.md)に従う。");
+requireText(taskDesignWrapUp, `1から3は、三つとも見直してから、出た提案を一度に示す。重なる提案は一つにまとめる。一往復に示す数と並べ方は、[round-trip.md](${relativeLink(taskDesignWrapUp, skillPath("facilitate-discussion/round-trip.md"))})に従う。`);
 const thinkThroughSkill = skillPath("think-through/SKILL.md");
 for (const expected of [
   "既存designを引き継ぐ子phaseのdesign phase",
@@ -955,7 +989,7 @@ for (const expected of ["同じ作業中はbasenameを変更せず", "一か月�
   requireText(prepareDesignRecordSkill, expected);
 }
 requireText(callerContract, "[共通の実装feedback処理](implementation-feedback.md)");
-requireText(advanceRoadmapSkill, "[共通の実装feedback処理](../tasklist-executor/implementation-feedback.md)");
+requireText(advanceRoadmapSkill, `[共通の実装feedback処理](${relativeLink(advanceRoadmapSkill, skillPath("tasklist-executor/implementation-feedback.md"))})`);
 const runtimeFeedbackReview = skillPath("tasklist-executor/implementation-feedback.md");
 for (const expected of [
   "feedback原文",
@@ -1006,9 +1040,9 @@ for (const expected of [
   requireText(blockedCommandsStandard, expected);
 }
 forbidText(runtimeContract, "## 実行環境gate", "child 委譲の契約に残る実行環境 gate");
-requireText(runtimeContract, "- `blocked`: 必須入力・外部状態・権限が不足している。実行環境にcommandを止められた場合も、権限が不足している状態の一種としてこれに当たる（[`blocked_commands.md`](../../docs/agent_execution_standards/blocked_commands.md)）。");
-requireText(runtimeContract, "commandを実行しうる任意のskillが従う、実行環境に止められた時の規範は[`blocked_commands.md`](../../docs/agent_execution_standards/blocked_commands.md)が持つ。");
-requireText(callerContract, "それでも実行環境に止められた時の扱いは[`blocked_commands.md`](../../docs/agent_execution_standards/blocked_commands.md)に従う。");
+requireText(runtimeContract, `- \`blocked\`: 必須入力・外部状態・権限が不足している。実行環境にcommandを止められた場合も、権限が不足している状態の一種としてこれに当たる（[\`blocked_commands.md\`](${relativeLink(runtimeContract, docPath("agent_execution_standards/blocked_commands.md"))})）。`);
+requireText(runtimeContract, `commandを実行しうる任意のskillが従う、実行環境に止められた時の規範は[\`blocked_commands.md\`](${relativeLink(runtimeContract, docPath("agent_execution_standards/blocked_commands.md"))})が持つ。`);
+requireText(callerContract, `それでも実行環境に止められた時の扱いは[\`blocked_commands.md\`](${relativeLink(callerContract, docPath("agent_execution_standards/blocked_commands.md"))})に従う。`);
 requireText(docPath("README.md"), "## 6群への入口");
 requireText(docPath("README.md"), "[agent_execution_standards/](./agent_execution_standards/)** — AI agent に作業を実行させる時に、AI agent と、それを動かす実行環境（host の実行許可の仕組み、sandbox、分類器等）の性質から起きる、AI agent に特有の詰まり方への対処の群。");
 requireText(docPath("README.md"), "  - 判断の問い: 「この規範は、既存の群のどれか一つに収まるか。収まらないなら、開発・文書・思考のどの作業にも同じ形で効くか」");
@@ -1095,7 +1129,7 @@ for (const expected of [
   requireText(incrementalConsistency, expected);
 }
 requireText(docPath("development_standards/README.md"), "[incremental_consistency.md](./development_flow/incremental_consistency.md)");
-requireText(skillPath("task-design/tasklist-design.md"), "[段階的に作る時の整合性](../../docs/development_standards/development_flow/incremental_consistency.md)");
+requireText(skillPath("task-design/tasklist-design.md"), `[段階的に作る時の整合性](${relativeLink(skillPath("task-design/tasklist-design.md"), docPath("development_standards/development_flow/incremental_consistency.md"))})`);
 
 const runtimeProfiles = `${pluginRoot}/model-profiles.md`;
 requireText(runtimeProfiles, "## 推論強度の基準");
@@ -1110,12 +1144,12 @@ const agentDerivedSkills = [
 for (const relativePath of agentDerivedSkills) {
   requireFrontmatter(relativePath, "context: fork");
   requireText(relativePath, "execution-contracts.md");
-  requireText(relativePath, "../../model-profiles.md");
+  requireText(relativePath, `\`${relativeLink(relativePath, `${pluginRoot}/model-profiles.md`)}\``);
   requireText(relativePath, "delegated-execution");
   requireText(relativePath, "Codex");
 }
 requireText(skillPath("tasklist-executor/SKILL.md"), "tasklist、DoD判定、checkbox、child結果の転記を更新するのはこのskillだけ");
-requireText(skillPath("tasklist-executor/SKILL.md"), "`escalate-plugin-skill-fix`へ[保留条件の再確認](../escalate-plugin-skill-fix/pending-escalations.md#元担当の状態遷移から再確認する)を依頼");
+requireText(skillPath("tasklist-executor/SKILL.md"), `\`escalate-plugin-skill-fix\`へ[保留条件の再確認](${relativeLink(skillPath("tasklist-executor/SKILL.md"), skillPath("escalate-plugin-skill-fix/pending-escalations.md"))}#元担当の状態遷移から再確認する)を依頼`);
 requireText(skillPath("facilitate-discussion/templates/proposal-sections/README.md"), "埋め込みを囲むfenceを `` ```` `` のように内側より長くする。diffの文脈行のように先頭に空白がある `` ``` `` の行も、同じ長さのfenceを閉じる。");
 requireText(skillPath("tasklist-executor/SKILL.md"), "確認の途中で確認の対象（code、依存の宣言、設定）を変えたら、変更を対象へ載せてから（起動・build・deploy をし直してから）、その確認を最初の手順からやり直し");
 requireText(skillPath("tasklist-executor/SKILL.md"), "変える前に通った手順の結果は、変えた後の対象について通過したことにならない");
@@ -1394,16 +1428,14 @@ for (const heading of ["### version bump", "### 置き場所の一覧", "### Git
   if (lstatSync(agentsSkills).isSymbolicLink()) {
     failures.push(".agents/skills: 普通のdirectoryであるべきところがsymbolic linkである");
   } else {
-    // Claude Code等が作業directoryに作る`.claude/`のように、`.`で始まるentryはskillとして数えない。
-    const skillNames = readdirSync(resolve(root, pluginRoot, "skills"), { withFileTypes: true })
-      .filter((entry) => entry.isDirectory() && !entry.name.startsWith("."))
-      .map((entry) => entry.name);
+    // Claude Code等が作業directoryに作る`.claude/`のように、`.`で始まるentryはskillとして数えない（skillDirsの作り方）。
+    const skillNames = [...skillDirs.keys()];
     for (const name of skillNames) {
       const linkPath = resolve(agentsSkills, name);
       if (!existsSync(linkPath) || !lstatSync(linkPath).isSymbolicLink()) {
         failures.push(`.agents/skills/${name}: skillのdirectoryへのsymbolic linkが無い`);
-      } else if (readlinkSync(linkPath) !== `../../${pluginRoot}/skills/${name}`) {
-        failures.push(`.agents/skills/${name}: symbolic linkの先が ../../${pluginRoot}/skills/${name} でない`);
+      } else if (readlinkSync(linkPath) !== `../../${pluginRoot}/skills/${skillDirs.get(name)}`) {
+        failures.push(`.agents/skills/${name}: symbolic linkの先が ../../${pluginRoot}/skills/${skillDirs.get(name)} でない`);
       }
     }
     for (const entry of readdirSync(agentsSkills, { withFileTypes: true })) {
@@ -1484,7 +1516,7 @@ requireText(
   callerContract,
   "唯一の例外は[Blocker resolution](blocker-resolution.md)であり、その成立条件と手順は同fileが持つ。"
 );
-requireText(advanceRoadmapSkill, "唯一の例外は[`tasklist-executor/blocker-resolution.md`](../tasklist-executor/blocker-resolution.md)のBlocker resolutionであり、その成立条件と手順は同fileが持つ。");
+requireText(advanceRoadmapSkill, `唯一の例外は[\`tasklist-executor/blocker-resolution.md\`](${relativeLink(advanceRoadmapSkill, skillPath("tasklist-executor/blocker-resolution.md"))})のBlocker resolutionであり、その成立条件と手順は同fileが持つ。`);
 for (const expected of [
   "## 例外が成立する2条件",
   "## 設計で潰せた不確実性を持ち込まない",
@@ -1795,7 +1827,7 @@ requireText("plugins/tumeda-dev/docs/documentation_standards/everyday_wording.md
 requireText("plugins/tumeda-dev/docs/documentation_standards/everyday_wording.md", "一語ずつ訳語を決めて置き換えない");
 requireText("plugins/tumeda-dev/docs/documentation_standards/README.md", "[everyday_wording.md](./everyday_wording.md)");
 requireText(skillPath("document-review/SKILL.md"), "- 普段の言葉 → `everyday_wording.md`");
-requireText(skillPath("task-design/SKILL.md"), "../../docs/documentation_standards/everyday_wording.md");
+requireText(skillPath("task-design/SKILL.md"), `(${relativeLink(skillPath("task-design/SKILL.md"), docPath("documentation_standards/everyday_wording.md"))})`);
 // 移植元で前回の追随以降に育ったdocumentation_standardsを取り込んだ。足した節が残り、外した旧い文が戻らないことを検査する。
 const docStandard = (name) => `plugins/tumeda-dev/docs/documentation_standards/${name}`;
 requireExists(docStandard("information_structuring/writing_module.md"));
@@ -1829,13 +1861,14 @@ for (const heading of [
   "## 置き直した後に、agent から見えるかを確かめる",
 ]) requireText(skillPlacement, heading);
 requireText(skillPlacement, "呼ぶ関係で決まる群と、契約を変える時に一緒に直す組が食い違う時は、後者を優先する。");
+requireText("README.md", "群（`SKILL.md`を持たないdirectory）");
 requireText(docPath("README.md"), "skill_placement.md");
 // 以前の版の成果物を名前で読めなくなる変更は、テンプレートと同じdirectoryのbreaking_changes/に記録する。
 requireText(skillPath("maintenance-plugin-context/SKILL.md"), "その成果物のテンプレートと同じdirectoryの`breaking_changes/`に記録を残す。");
 requireText(skillPath("task-design/templates/breaking_changes/README.md"), "全ての変更履歴ではない。");
 requireText(skillPath("task-design/templates/breaking_changes/README.md"), "20261115-rename-template-labels.md");
 requireText(skillPath("task-design/templates/breaking_changes/20261115-rename-template-labels.md"), "| design.mdの付録 | ### execution plan対象 | ### tasklist・roadmapに載せて実行する変更 |");
-for (const relativePath of [prepareDesignRecordSkill, summarizePreviousMonth, advanceRoadmapSkill]) requireText(relativePath, "../task-design/templates/breaking_changes/README.md");
+for (const relativePath of [prepareDesignRecordSkill, summarizePreviousMonth, advanceRoadmapSkill]) requireText(relativePath, relativeLink(relativePath, skillPath("task-design/templates/breaking_changes/README.md")));
 // 置き場所のpathの変更も、以前の版の成果物を読むための記録の対象に入れる。
 requireText(skillPath("maintenance-plugin-context/SKILL.md"), "見出し・labelの名前や、置き場所のpathで読めなくなることなら");
 requireText(skillPath("prepare-design-record/breaking_changes/README.md"), "全ての変更履歴ではない。");
@@ -2095,7 +2128,7 @@ requireText(docPath("development_standards/development_flow/work_scope.md"), "- 
 requireText(skillPath("task-design/templates/outcome-sections/code-structure.md"), "- 新しいcodeの置き場を、そのcode自身が決めること・書き換えるdataで決めたか。呼ぶ先の働きで決めていないか。");
 
 // 利用者へ向けて書く文に、指示対象の明示の標準も当てる。
-requireText(skillPath("task-design/SKILL.md"), "../../docs/documentation_standards/referent_explicitness.md");
+requireText(skillPath("task-design/SKILL.md"), `(${relativeLink(skillPath("task-design/SKILL.md"), docPath("documentation_standards/referent_explicitness.md"))}`);
 // 類義語へ置き換えて違いを示したつもりになる失敗の形。
 requireText(docPath("development_standards/naming/core.md"), "正しい判断のための問い: 「二つの名前の違いを、名前の語だけで説明できるか」。");
 requireText(docPath("development_standards/naming/core.md"), "差別化要素を名前に足すのは、隣に同じ語の名前があり、二つを読み分ける必要がある時である。");
@@ -2159,7 +2192,7 @@ requireText(docPath("development_standards/infrastructure/cost_judgment.md"), "�
 requireText(skillPath("task-design/templates/outcome-sections/caller-contracts.md"), "- 呼び出し方（名前、入力、結果）を、提供する側の責務と業務の決まりから決めたか。");
 requireText(skillPath("task-design/templates/outcome-sections/caller-contracts.md"), "- 提供する側だけで決めて作れる呼び出し方を、呼び出し元の作りが決まるまで待たせていないか。");
 requireText(docPath("development_standards/development_flow/work_scope.md"), "- 正しい判断のための問い: 「回す理由は、三つの条件のどれか。使う側の作りを待つ理由は、提供する側の中にあるか」。");
-requireText(dddCore, "で、呼び出し方を誰の都合で決めるかは、task-design の完成後の姿の [`caller-contracts.md`](../../../skills/task-design/templates/outcome-sections/caller-contracts.md) の判断基準が持つ。");
+requireText(dddCore, `で、呼び出し方を誰の都合で決めるかは、task-design の完成後の姿の [\`caller-contracts.md\`](${relativeLink(dddCore, skillPath("task-design/templates/outcome-sections/caller-contracts.md"))}) の判断基準が持つ。`);
 forbidText(dddCore, "component_design/provider_and_consumer.md");
 requireText(docPath("development_standards/README.md"), "現在は 28 file・約 136KB である");
 
@@ -2222,13 +2255,12 @@ requireText(skillPath("escalate-plugin-skill-fix/SKILL.md"), "判断の問い: *
 requireText(skillPath("escalate-plugin-skill-fix/pending-escalations.md"), "新しいskillを作る提案では、元の作業の議論の記録の「満たせていればよかったこと」の一覧を、skillの材料として引き渡す内容に含める。");
 // 保留メモは引き渡す前に閉じて元作業の記録と一緒にpushし、受領は追わない。
 {
-  const closeLink = "[閉じて引き渡す](../escalate-plugin-skill-fix/pending-escalations.md#閉じて引き渡す)";
   requireText(pendingEscalations, "1. メモの追跡を「引渡し済み」にし、日付、再開条件が成り立った証拠、「以降は plugin repository の記録が正。受領は追わない」を書く。受領先の path は書かない。");
   requireText(pendingEscalations, "- 正しい判断のための問い: 「このメモを閉じる commit は、元作業の記録の最後の commit・push より前か」");
   forbidText(pendingEscalations, "## 受領先を記録する", "受領を確かめてから引渡し済みにする旧い決まり");
   forbidText(pendingEscalations, "「引渡し中」と未完範囲・理由を残す", "引渡し中の状態を持つ旧い決まり");
   requireText(pendingTemplate, "{保留／引渡し済み／取り下げ。");
-  for (const name of ["task-design/wrap-up.md", "tasklist-executor/caller-contract.md", "tasklist-executor/SKILL.md", "advance-roadmap/SKILL.md"]) requireText(skillPath(name), closeLink);
+  for (const name of ["task-design/wrap-up.md", "tasklist-executor/caller-contract.md", "tasklist-executor/SKILL.md", "advance-roadmap/SKILL.md"]) requireText(skillPath(name), `[閉じて引き渡す](${relativeLink(skillPath(name), pendingEscalations)}#閉じて引き渡す)`);
   requireText(skillPath("task-design/wrap-up.md"), "依頼は下の公開の前に行い、閉じたメモを公開するcommitに含める。");
 }
 // skillを読んでいない時に起きた誤りは、そのskillへ文を足す改善として挙げない。

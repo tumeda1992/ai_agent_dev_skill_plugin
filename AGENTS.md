@@ -2,7 +2,7 @@
 
 このrepositoryは、複数repositoryで共有するskill plugin `tumeda-dev` を保守する。実体は `plugins/tumeda-dev/`。
 
-他のリポジトリから移植してpluginを成長させる際には `plugins/tumeda-dev/skills/maintenance-plugin-context/maintenance_policies/migration.md` を参照する。
+他のリポジトリから移植してpluginを成長させる際には `plugins/tumeda-dev/skills/plugin-maintenance/maintenance-plugin-context/maintenance_policies/migration.md` を参照する。
 
 ## 思考の作法の常時注入
 

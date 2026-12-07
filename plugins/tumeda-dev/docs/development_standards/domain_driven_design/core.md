@@ -20,7 +20,7 @@ code が業務の領域（注文、請求、在庫等）ごとの module に分�
 
 domain 層を中心に置き、その外側に application 層、interface 層、infrastructure を置く。依存は外から内へだけ向く。domain 層は、自分がどこから（HTTP、CLI、job）呼ばれるか、data がどこに（DB、外部 API）あるかを知らない。ヘキサゴナルアーキテクチャも、同じ依存の向きを指す。
 
-別の app の間（画面の app と、それが呼ぶ API の app 等）で、呼び出し方を誰の都合で決めるかは、task-design の完成後の姿の [`caller-contracts.md`](../../../skills/task-design/templates/outcome-sections/caller-contracts.md) の判断基準が持つ。
+別の app の間（画面の app と、それが呼ぶ API の app 等）で、呼び出し方を誰の都合で決めるかは、task-design の完成後の姿の [`caller-contracts.md`](../../../skills/task-design/task-design/templates/outcome-sections/caller-contracts.md) の判断基準が持つ。
 
 ### 業務の決まりが object の振る舞いになっている
 

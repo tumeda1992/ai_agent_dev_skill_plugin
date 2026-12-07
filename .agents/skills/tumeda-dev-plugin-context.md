@@ -26,7 +26,7 @@
 | `plugins/tumeda-dev/docs/development_standards/` | 開発にまつわる標準（命名、エンティティ設計、開発の進め方、基盤） | 名前を付ける・設計する・開発の進め方を決める時に、群のREADMEから辿る |
 | `plugins/tumeda-dev/docs/common_standard/function_migration_policy.md` | 機能・仕様の移行で意味を全量保存する、複数の群に効く規範 | file分割、owner変更、skill間・plugin間移植の時 |
 | `plugins/tumeda-dev/docs/agent_execution_standards/` | AI agentに特有の詰まり方への対処 | 実行許可でcommandを止められた時、クラウド環境への接続が失われた時 |
-| `plugins/tumeda-dev/skills/maintenance-plugin-context/maintenance_policies/migration.md` | 他repositoryとの移植・追随・逆輸入の規約 | 他repositoryから移植してpluginを育てる時に、`AGENTS.md` の指示で読む |
+| `plugins/tumeda-dev/skills/plugin-maintenance/maintenance-plugin-context/maintenance_policies/migration.md` | 他repositoryとの移植・追随・逆輸入の規約 | 他repositoryから移植してpluginを育てる時に、`AGENTS.md` の指示で読む |
 | 各skill directoryの `SKILL.md` | そのskillの実行手順とownership | そのskillを起動した時 |
 | 各skill directoryの内部指示（`SKILL.md` から辿る `*.md`） | `SKILL.md` がそのfileへ割り当てた工程 | `SKILL.md` の実行経路がそのfileを読むよう指示した時 |
 | 各skill directoryの `templates/` | そのskillが成果物を書く時の形。索引のREADMEがあれば、そこに選び方がある | そのskillの手順が雛形として読ませる時 |
@@ -139,13 +139,13 @@
 - `plugins/tumeda-dev/docs/documentation_standards/`: documentの書き方の標準。`core_readers.md`、`information_structuring/`、`how_to_write_workflow.md`、`modify_description_policy.md`等。skill本体やdocsを書く時の規範。
 - `plugins/tumeda-dev/docs/think_standards/`: 思考・議論の作法。`think-through` skillが参照する正本。
 - `plugins/tumeda-dev/docs/development_standards/`: 命名、entity modeling等のrepository非依存な設計標準。
-- skill本体（`plugins/tumeda-dev/skills/<name>/SKILL.md`）とdocsの責務境界: skillは実行手順とownership、docsは種別横断の規範を持つ。
+- skill本体（`plugins/tumeda-dev/skills/<群>/<name>/SKILL.md`。群に入らないskillは`plugins/tumeda-dev/skills/<name>/SKILL.md`）とdocsの責務境界: skillは実行手順とownership、docsは種別横断の規範を持つ。
 
 ### 開発規約
 
-- `plugins/tumeda-dev/skills/maintenance-plugin-context/maintenance_policies/migration.md`: 他repositoryとの移植・追随・逆輸入の規約。参照元repository固有情報を抜き、汎用知識だけをpluginへ記載する。
+- `plugins/tumeda-dev/skills/plugin-maintenance/maintenance-plugin-context/maintenance_policies/migration.md`: 他repositoryとの移植・追随・逆輸入の規約。参照元repository固有情報を抜き、汎用知識だけをpluginへ記載する。
 - `plugins/tumeda-dev/docs/common_standard/function_migration_policy.md`: 配置やownerを変えても挙動と意味を全量維持するfunction migrationの共通規範。
-- root `docs/maintenance_policies` は `plugins/tumeda-dev/skills/maintenance-plugin-context/maintenance_policies` へのsymlink。
+- root `docs/maintenance_policies` は `plugins/tumeda-dev/skills/plugin-maintenance/maintenance-plugin-context/maintenance_policies` へのsymlink。
 
 ### テスト方針
 
@@ -160,7 +160,7 @@
   - assertionでskillとdocsに契約の文が残っていること、撤去した文が戻っていないことを検査する。
 - `node scripts/verification/test-task-design-handoff.mjs`
   - repository rootで実行する。成功時は `task-design handoff tests passed` を出力する。
-- `node --test plugins/tumeda-dev/skills/facilitate-discussion/scripts/inspect-discussion.test.mjs`
+- `node --test plugins/tumeda-dev/skills/task-design/facilitate-discussion/scripts/inspect-discussion.test.mjs`
   - repository rootで実行する。Node標準のtest runnerで、`facilitate-discussion` の読取helperを自己testする。
 - `node --test scripts/verification/test-cloud-environment-recovery.mjs`
   - 環境外の監視・待機通知・復帰probeを、状態APIのmockと一時Git repositoryで検証する。実環境の停止は行わない。

@@ -28,7 +28,7 @@
 
 金額で比べられない損害（データを失う等）を含む時は、この手順とは別に判断する。
 
-選んだ構成の料金と、今の請求との差額は、task-designの`design.md`の`### インフラの構成`の料金の欄に書く。比べた案の料金は、その設計の議論の記録に残す（書く形は[`infrastructure.md`](../../../skills/task-design/templates/outcome-sections/infrastructure.md)）。
+選んだ構成の料金と、今の請求との差額は、task-designの`design.md`の`### インフラの構成`の料金の欄に書く。比べた案の料金は、その設計の議論の記録に残す（書く形は[`infrastructure.md`](../../../skills/task-design/task-design/templates/outcome-sections/infrastructure.md)）。
 
 ## 要件の上限は、resource の種類ではなく金額で書く
 

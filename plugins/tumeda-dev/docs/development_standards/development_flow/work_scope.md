@@ -19,7 +19,7 @@
           崩れる      → 別の作業へ切り出す
 ```
 
-判定をどの手順の中で行い、結果を誰と合意するかは、気付いた段階の workflow が持つ。設計中は `task-design`、実装・動作確認中は `skills/tasklist-executor/implementation-feedback.md` である。
+判定をどの手順の中で行い、結果を誰と合意するかは、気付いた段階の workflow が持つ。設計中は `task-design`、実装・動作確認中は `skills/task-design/tasklist-executor/implementation-feedback.md` である。
 
 ## 一段目: 目的の内か外か
 
@@ -61,7 +61,7 @@
 
 - やってしまいがちな行動: 提供する側の部品（API の入口等）を、「形は使う側（画面等）の作りで決まる」として、使う側の作業へ回す
 - それをやると何が起きるか: 提供する側だけで終えられる作業が、使う側の作業まで待たされ、提供する側の形が使う側の都合で曲がる。例えば、一人ずつ登録する API の入口を、画面と一緒に後の作業で作る案を推した。入口は既存の登録の処理を呼ぶだけで、今の作業で作れた
-- 正しい判断のための問い: 「回す理由は、三つの条件のどれか。使う側の作りを待つ理由は、提供する側の中にあるか」。提供する側の形を誰の都合で決めるかは、task-design の完成後の姿の [`caller-contracts.md`](../../../skills/task-design/templates/outcome-sections/caller-contracts.md) の判断基準が持つ
+- 正しい判断のための問い: 「回す理由は、三つの条件のどれか。使う側の作りを待つ理由は、提供する側の中にあるか」。提供する側の形を誰の都合で決めるかは、task-design の完成後の姿の [`caller-contracts.md`](../../../skills/task-design/task-design/templates/outcome-sections/caller-contracts.md) の判断基準が持つ
 
 拾うか切り出すかを決めた後は、次のとおり扱う。
 

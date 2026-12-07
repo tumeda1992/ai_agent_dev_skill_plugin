@@ -9,14 +9,17 @@ tumedaが、リポジトリ横断でよく使うskill集としてのplugin。
 - shared skillはrepository固有の固定path・固定commandを暗黙に読まない。必要な文脈はcontext maintainerから返された範囲だけを使う。
 - hostごとのmodel差は`plugins/tumeda-dev/model-profiles.md`の能力profileで吸収する。provider固有model名をskill手順が直接参照する基準にしない。
 - このrepository自身も`<repository-root>/.agents/skills/tumeda-dev-plugin-context.md`のcontextを持つ。pluginを開発する時もshared skillは同じcontract上で動くため、このrepositoryだけを例外にしない。
-  - `.agents/skills`は普通のdirectoryであり、`plugins/tumeda-dev/skills`の各skillのdirectoryへのsymlinkと、このrepository自身のcontext（普通のfile）を置く。
-  - 利用先へ配るcontextの雛形は`plugins/tumeda-dev/skills/maintenance-plugin-context/templates/tumeda-dev-plugin-context.md`にあり、このrepositoryのcontextとは別のfileである。雛形には、このrepositoryの事実を書かない。
+  - `.agents/skills`は普通のdirectoryであり、`plugins/tumeda-dev/skills`の各skillのdirectory（群に入るskillは群の下の実体）へのsymlinkと、このrepository自身のcontext（普通のfile）を置く。
+  - `plugins/tumeda-dev/skills`では、依存し合うskillを群（`SKILL.md`を持たないdirectory）にまとめ、`skills/<群>/<skill>/`に置く。どの群の流れにも入らないskill（単独で使うskillと、think-throughのような多くのskillが使う土台）は`skills/`の直下に置く。土台でも、契約を変える時に一緒に直すskillを持つなら、その組の群に入れる（maintenance-plugin-context）。群の決め方は`plugins/tumeda-dev/docs/agent_execution_standards/skill_placement.md`の「群は依存の組にする」が持つ。
+  - Claude Codeは既定の`skills/`を1階層しか見ないため、群を`plugins/tumeda-dev/.claude-plugin/plugin.json`の`skills`に並べる。Codexは`skills/`の下を再帰的に探すため、`plugins/tumeda-dev/.codex-plugin/plugin.json`の`skills`は`./skills/`のままにする。群を足す・消す時は、Claude Codeのmanifestも直す。
+  - pluginの中にはsymlinkを作らない。Codexはinstallの時にsymlinkを写さない。
+  - 利用先へ配るcontextの雛形は`plugins/tumeda-dev/skills/plugin-maintenance/maintenance-plugin-context/templates/tumeda-dev-plugin-context.md`にあり、このrepositoryのcontextとは別のfileである。雛形には、このrepositoryの事実を書かない。
   - skillを足す・消す・名前を変える時は、`.agents/skills`のsymlinkも直す。直し忘れは`scripts/verification/validate-plugin.mjs`が検出する。
 
 ## 変更時の検証と前提
 
 - このrepositoryは `node scripts/verification/validate-plugin.mjs`、`node scripts/verification/test-task-design-handoff.mjs`、
-  `node --test plugins/tumeda-dev/skills/facilitate-discussion/scripts/inspect-discussion.test.mjs`、
+  `node --test plugins/tumeda-dev/skills/task-design/facilitate-discussion/scripts/inspect-discussion.test.mjs`、
   `node --test scripts/verification/test-cloud-environment-recovery.mjs` で検証する。
   新scriptは `node --check` も実行する。
   Codexからこのrepositoryのskillが見えるかは、repository rootで `codex debug prompt-input` を実行し、出力の「Skill roots」に `.agents/skills` が出て、確かめたいskillが一覧に出ることで確かめる。
