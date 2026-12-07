@@ -1678,6 +1678,8 @@ for (const relativePath of ["facilitate-discussion/templates/proposal-sections/c
   forbidText(relativePath, "{選択肢を一文で書く}**（推奨）", "案の行の末尾に置く印");
   forbidText(relativePath, "{選択肢を一文で書く}（推奨）", "案の行の末尾に置く印");
 }
+// 置き方が違う案は、一文で書けても compact のままにせず、今の形と各案の形を並べる。
+requireText(skillPath("facilitate-discussion/templates/proposal-sections/compact-options.md"), "案の違いがfileやdirectoryの置き方にある時は、各案を一文（「`src/<領域>/<機能>/` へ移す」等）で書けても、nested listに収まるとは考えない。");
 for (const expected of ["論点は、わかった時点で立てる", "依存先待ち", "利用者が明示委託した範囲の選択も含む", "意味を変えない機械的適用・誤字・format・link修正"]) requireText(discussionSkill, expected);
 forbidText(discussionSkill, "同じturnで次decisionを確定しない", "一論点ずつ選ぶ前提の旧い確定");
 for (const expected of ["### 修正と反映を追跡する", "利用者が修正を一意に指定し、既存権限内であれば再承認を求めず反映できる", "部分反映や検証失敗を全件反映済みにしない"]) requireText(discussionIteration, expected);
