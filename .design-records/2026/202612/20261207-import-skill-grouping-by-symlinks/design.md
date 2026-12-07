@@ -20,7 +20,7 @@
 | --- | --- |
 | 対象の知識は、移植元の skill の置き場の説明である。agent は skill の置き場の直下しか読まないため、隠し directory で群を作り、直下へ symlink を張る。あわせて、SKILL.md の中の path の書き方、directory を同じ名前の symlink へ置き換える時の commit の分け方、skill の名前の付け方、サービス配下の skill の入口、改名した時の参照の追随、個人用・保管用の群を持つ | 原文「シンボリックリンクでの階層化も学びたいことかも」。前の作業の design の非目標 |
 | 移植元の知識を plugin の標準として取り込み、あわせて、この repository の skill（`plugins/tumeda-dev/skills/` の 21 個）を群に分けて置き直す | 原文「つまりは階層化もするから」。論点1で利用者が b を選んだ |
-| 移植元固有の情報を抜き、汎用の知識だけを取り込む | `plugins/tumeda-dev/skills/maintenance-plugin-context/maintenance_policies/migration.md` の「リポジトリ固有情報の除去（移植・追随時 MUST）」 |
+| 移植元固有の情報を抜き、汎用の知識だけを取り込む | `plugins/tumeda-dev/skills/plugin-maintenance/maintenance-plugin-context/maintenance_policies/migration.md` の「リポジトリ固有情報の除去（移植・追随時 MUST）」 |
 | 記録・commit・PR では、移植元を総称の「移植元」と書き、移植元を特定できる語を書かない | 前の作業の論点1の決定（`.design-records/2026/202611/20261125-sync-documentation-standards-upstream-growth/task-design-discussion.md`） |
 | plugin 側は最新の main（`db202cd`）を土台にする | 前の作業の保留メモ 001 の反省。作業 branch を作る前に origin/main を取得して揃えた |
 
@@ -58,7 +58,7 @@ plugins/tumeda-dev/skills/
 - Codex の manifest（`plugins/tumeda-dev/.codex-plugin/plugin.json`）は `"skills": "./skills/"` のまま。Codex は `skills/` の下を再帰的に探す。
 - repository の `.agents/skills/<skill>` は平らな symlink のまま、群の下の実体を指す（例: `.agents/skills/task-design -> ../../plugins/tumeda-dev/skills/task-design/task-design`）。root の `docs/maintenance_policies` の symlink も、`plugins/tumeda-dev/skills/plugin-maintenance/maintenance-plugin-context/maintenance_policies` を指す。
 - skill の中と docs の相対 link・path は、移した後の置き場から解ける形に書き換える。`.design-records/` の過去の記録は書き換えない。
-- `scripts/verification/validate-plugin.mjs`: skill の名前から群の下の directory を引き（`skillPath`）、skill の一覧を群の下まで数え、Claude Code の manifest に並ぶ群と実際の群（`SKILL.md` を持たない directory）が一致すること、`.agents/skills` の symlink の先が群の下の実体であることを検査する。
+- `scripts/verification/validate-plugin.mjs`: skill の名前から群の下の directory を引き（`skillPath`）、skill の一覧を群の下まで数え、Claude Code の manifest に並ぶ群と実際の群（`SKILL.md` を持たない directory）が一致すること、`.agents/skills` の symlink の先が群の下の実体であることを検査する。検査が本文に求める相対 link の文字列は、書き手と読み手の file の置き場から計算する（`relativeLink`）。群を組み直しても検査を直さずに済む。
 - root `README.md` の運用契約に、群の置き方、manifest に群を並べること、群を足す時は manifest にも足すことを書く。
 
 ### 文書にまとめる知識と、その保ち方
@@ -179,13 +179,25 @@ plugins/tumeda-dev/skills/
 
 ### 設計中に反映を終えた変更
 
-なし（適用後に書く）
+| 対象 | 反映の仕方 | 確かめた結果 | 参照するdesign section |
+| --- | --- | --- | --- |
+| skill の移動、path の書き換え、`.agents/skills` と `docs/maintenance_policies` の symlink | [`regroup_skills.py`](regroup_skills.py) を、repository の複製で assistant が 2 回走らせて検証し、本物では利用者がターミナルで走らせた（18 個を 3 つの群へ移し、40 file を書き換えた）。本物の結果は、検証した複製と file の中身が一致した | 下の受け入れ基準をすべて満たした | [skill の置き場](#skill-の置き場) |
+| Claude Code の manifest、検査 script、root `README.md`、`skills/README.md`、`docs/README.md`、`skill_placement.md`、version 10.3.3 | assistant が直した | 同上 | [skill の置き場](#skill-の置き場)、[文書にまとめる知識と、その保ち方](#文書にまとめる知識とその保ち方) |
+
+受け入れ基準の確かめの結果（2026-12-07、本物の repository）:
+
+- `claude --plugin-dir plugins/tumeda-dev plugin details tumeda-dev`: Skills (21)
+- 作業用の `CODEX_HOME` へ install した写し: `SKILL.md` が 21 個、symlink は 0 個。`codex debug prompt-input` の Available skills に `tumeda-dev:` の skill が 20 個（無いのは facilitate-discussion だけ）
+- repository で実行した `codex debug prompt-input`: Skill roots に `.agents/skills` が出て、Available skills に同じ 20 個
+- root `README.md` の 4 つの検証 command: すべて通った
+- 相対 link の壊れ: 移す前からあった `entity_modeling/core.md` の `./naming/core.md`（2 件。正しくは `../naming/core.md`）を見つけ、別の commit で直して 0 件にした。検査の script が拾う `contract-preservation.md` の `./function-migration-ledger.md` は、HTML comment の中の記入例で、壊れた link ではない
+- 移植元を特定する語: 差分に 0 件
+
+移動の途中で、検査 script が本文に求める相対 link を文字列で持っていたため、群をまたぐ link 7 箇所の検査が外れた。置き場から計算する形（`relativeLink`）に直した。
 
 ### 設計中に反映する、他の判断を待っている変更
 
-| 対象 | 待つ理由 | 依存する判断 | 参照するdesign section |
-| --- | --- | --- | --- |
-| skill の移動と path の書き換え、symlink、manifest、検査 script、README、`skill_placement.md`、version | 内容は決まった。移動は利用者のターミナルで script を走らせる必要がある | なし（適用の手順の都合） | [skill の置き場](#skill-の置き場) |
+なし
 
 ### tasklist・roadmapに載せて実行する変更
 
