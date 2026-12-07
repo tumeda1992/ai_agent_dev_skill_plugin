@@ -1820,6 +1820,16 @@ forbidText(docStandard("content_density.md"), "ある構造化標準の草案", 
 // 追随で払った手間から、置き換えた例の当て直しと、逆向きの同期で渡った内容の見分け方を移植の規約へ足した。
 requireText(migrationPolicy, "例を置き換えたら、置き換えた後の例を周りの規則へ当て直す。");
 requireText(migrationPolicy, "### 双方向に同期している時は、逆向きの同期で渡った内容を移植元の成長に数えない");
+// skill を依存の組ごとの群へ置き、agent が見つけられる形で見せる標準。
+const skillPlacement = docPath("agent_execution_standards/skill_placement.md");
+for (const heading of [
+  "## host は skill をどう見つけるか",
+  "## 群は依存の組にする",
+  "## 群に分けた skill を agent に見せる",
+  "## 置き直した後に、agent から見えるかを確かめる",
+]) requireText(skillPlacement, heading);
+requireText(skillPlacement, "呼ぶ関係で決まる群と、契約を変える時に一緒に直す組が食い違う時は、後者を優先する。");
+requireText(docPath("README.md"), "skill_placement.md");
 // 以前の版の成果物を名前で読めなくなる変更は、テンプレートと同じdirectoryのbreaking_changes/に記録する。
 requireText(skillPath("maintenance-plugin-context/SKILL.md"), "その成果物のテンプレートと同じdirectoryの`breaking_changes/`に記録を残す。");
 requireText(skillPath("task-design/templates/breaking_changes/README.md"), "全ての変更履歴ではない。");
