@@ -41,7 +41,7 @@
 
 ### 型2: system 内部語を実体と結ばずに使う
 
-- だめな例: `plugins/tumeda-dev/skills/task-design/tasklist-design.md:122` の「local Git運用条件がrepository contextから返された場合」
+- だめな例: `plugins/tumeda-dev/skills/task-design/task-design/tasklist-design.md:122` の「local Git運用条件がrepository contextから返された場合」
   - なぜ切り離すと意味が取れないか: 「repository context」がどの file を指すか、「返された」が何と比較して真になるかがこの文に無い。読み手は「返された」を「context 全体が存在すること」と読むこともできれば、「該当項目が明示されていること」と読むこともでき、どちらかに定まらない。
 - 直した形: 「`.agents/skills/tumeda-dev-plugin-context.md` に local Git 運用条件の記載がある場合」
 

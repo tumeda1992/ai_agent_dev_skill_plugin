@@ -4,11 +4,11 @@ import { resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 
 const root = resolve(import.meta.dirname, "../..");
-const extractor = resolve(root, "plugins/tumeda-dev/skills/task-design/scripts/extract-handoff-input.mjs");
-const taskDesign = readFileSync(resolve(root, "plugins/tumeda-dev/skills/task-design/SKILL.md"), "utf8");
-const advanceRoadmap = readFileSync(resolve(root, "plugins/tumeda-dev/skills/advance-roadmap/SKILL.md"), "utf8");
-const handoffContract = readFileSync(resolve(root, "plugins/tumeda-dev/skills/task-design/work-handoff-contracts.md"), "utf8");
-const discussionInspector = resolve(root, "plugins/tumeda-dev/skills/facilitate-discussion/scripts/inspect-discussion.mjs");
+const extractor = resolve(root, "plugins/tumeda-dev/skills/task-design/task-design/scripts/extract-handoff-input.mjs");
+const taskDesign = readFileSync(resolve(root, "plugins/tumeda-dev/skills/task-design/task-design/SKILL.md"), "utf8");
+const advanceRoadmap = readFileSync(resolve(root, "plugins/tumeda-dev/skills/task-design/advance-roadmap/SKILL.md"), "utf8");
+const handoffContract = readFileSync(resolve(root, "plugins/tumeda-dev/skills/task-design/task-design/work-handoff-contracts.md"), "utf8");
+const discussionInspector = resolve(root, "plugins/tumeda-dev/skills/task-design/facilitate-discussion/scripts/inspect-discussion.mjs");
 const fixture = mkdtempSync(resolve(tmpdir(), "task-design-handoff-"));
 let failures = [];
 
