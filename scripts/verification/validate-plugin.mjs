@@ -667,6 +667,9 @@ requireText(
 requireAbsent(skillPath("design-consult/SKILL.md"));
 
 const prepareDesignRecordSkill = skillPath("prepare-design-record/SKILL.md");
+// branchを作る前に、基点がremoteより古くないかをprepare-design-recordが確かめる。どのbranchを基点にするかはcallerが決める。
+for (const expected of ["## 基点がremoteと揃っているかを確かめる", "`git ls-remote --exit-code --heads origin <branch>`", "`git rev-list --count HEAD..origin/<branch>`", "localのbranchをremoteへ揃える操作（pull、reset等）はこのskillで行わない。", "基点となるbranchが意図どおりか（どのbranchを基点にするか）はcallerが保証する。"]) requireText(prepareDesignRecordSkill, expected);
+requireText(skillPath("task-design/SKILL.md"), "基点がremoteより古い、remoteから取得できない");
 const summarizePreviousMonth = skillPath("prepare-design-record/summarize-previous-month.md");
 const advanceRoadmapSkill = skillPath("advance-roadmap/SKILL.md");
 const taskDesignWrapUp = skillPath("task-design/wrap-up.md");
