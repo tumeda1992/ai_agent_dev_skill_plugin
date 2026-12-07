@@ -2,7 +2,7 @@
 
 以前の版の`prepare-design-record`（またはその前身の`steering`）が作った設計の記録を、今の版で読むための対応だけを置く。全ての変更履歴ではない。
 
-記録の対象と1件の書き方は、`maintenance-plugin-context`の版の規則（[`../../../plugin-maintenance/maintenance-plugin-context/SKILL.md`](../../../plugin-maintenance/maintenance-plugin-context/SKILL.md)の「Plugin version」節）に従う。
+記録の対象と1件の書き方は、`maintenance-plugin-context`の版の規則（[`../../../plugin-maintenance/maintenance-plugin-context/plugin-version.md`](../../../plugin-maintenance/maintenance-plugin-context/plugin-version.md)）に従う。
 
 ## prepare-design-recordの成果物で記録する例・しない例
 

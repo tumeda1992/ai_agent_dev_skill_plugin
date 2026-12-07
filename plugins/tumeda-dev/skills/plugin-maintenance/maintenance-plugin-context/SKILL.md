@@ -20,48 +20,15 @@ repository contextのlifecycleとpluginの配布version規約はこのskillだ�
 既存ownerによる命名・directory確定に必要な処理は続け、影響する暫定動作だけを待ちにする。
 元作業が確定した直後に取得し、先に対象の暫定動作を実行しない。
 
-## 安定factと暫定指示の依頼を分ける
+## 依頼の種類で進む先を分ける
 
 安定したrepository factは既存のinstance解決へ進む。
 作業限定の動作指示の登録・改訂・取得・終了は、[暫定指示の管理](temporary-overrides.md)へ進む。
-元作業のexactな場所、目的、対象skill・処理、実際に使うSKILL.mdの取得元を受け取り、選択・競合・実行版・終了を同じ内部処理で扱う。
-両方の依頼があれば返却も別節にする。fact依頼がなければ空のinstanceを作らない。
+pluginの配布versionを変更する時、配布前に宣言値を検証する時、成果物の破壊的変更を記録するかを決める時は、[配布versionの規約](plugin-version.md)へ進む。
+
+暫定指示の依頼では、元作業のexactな場所、目的、対象skill・処理、実際に使うSKILL.mdの取得元を受け取り、選択・競合・実行版・終了を同じ内部処理で扱う。
+factと暫定指示の両方の依頼があれば返却も別節にする。fact依頼がなければ空のinstanceを作らない。
 このskill自身が暫定指示を取得する場合も内部処理へ進み、自分自身を再帰呼出ししない。
-
-## Maintenance policies
-
-このpluginのskill保守で従う規約は `maintenance_policies/` に置く。
-
-- [`../../../docs/common_standard/function_migration_policy.md`](../../../docs/common_standard/function_migration_policy.md) — 配置やownerを変えても挙動と意味を全量維持するfunction migrationの共通規範。baseline、二層ledger、個別合意、white-box検証、完了gateの正本。function migrationを始める前に必ず読む。
-- `maintenance_policies/migration.md` — skillを参考元（移植元 upstream）や参照先リポジトリと行き来させる（新規移植・追随・逆輸入）時の追加規約。**取り込む内容から参照元リポジトリ固有の情報を抜き、汎用知識だけをpluginへ記載する**。skill本体・`.design-records/` 成果物・docs・slugすべてに適用する。共通規範とこのfileを移植・追随作業の前に必ず読む。
-- 利用先repositoryでこのpluginの成果物への修正提案が生じた場合の引き渡しは`escalate-plugin-skill-fix`が所有する。修正の議論と変更は正本repositoryで行う。
-
-## Plugin version
-
-`tumeda-dev`の配布versionはSemVerに従い、**release versionとして`MAJOR.MINOR.PATCH`だけ**を使う。`1.0.0`のように3つの非負整数を`.`で結ぶ。SemVerで許されるpre-release/build metadataも、このpluginでは使わない。
-
-- 禁止: `1.0.0+codex.20260720074613`、`1.0.0-dev`、日時・host名・cachebusterを足した形式
-- 破壊的変更はMAJOR、後方互換な機能追加はMINOR、後方互換な修正・文書変更はPATCHを上げる
-  - MAJORを上げる理由が、以前の版のskillが作った成果物を、今の版のskillやscriptが見出し・labelの名前や、置き場所のpathで読めなくなることなら、その成果物のテンプレートと同じdirectoryの`breaking_changes/`に記録を残す。無ければ作る。
-    - 記録しない変更: 成果物を読む側に影響しない変更（読まれない見出しの言い換え、テンプレートへのsectionの追加、記入guideの書き直し等）。git logと各作業の記録で辿る。
-    - 1件のfile: 名前は`YYYYMMDD-slug.md`。変わった版、旧名と新名の対応、変えた理由、古い成果物の読み方を書く。
-    - `breaking_changes/`のREADMEには、記録の対象がこの変更だけであることと、そのskillの成果物での具体例を書き、線と1件の書き方はこの規則を参照する。
-- MINORとPATCHの境界は「consumerが新たに呼べるものが増えたか」で判定する。新しいskill、新しいparameter等、利用側の呼び出し方が増えるならMINOR。既存skillの内容修正、docsの追加・変更はPATCH。新規fileの追加それ自体はMINORの根拠にならない。区別しているのは機能追加か文書変更かであり、file数の増減ではない
-- 配布する変更には、変更内容に見合うversion bumpを一度だけ行う。cacheを更新したいだけのsuffix追加や同一releaseの再versioningはしない
-- Codexのcache更新に`update_plugin_cachebuster.py`を使わない。必要なら正式にPATCH以上を上げてから、通常の再install / reload手順を使う
-
-versionを変更または配布前に検証する時は、`tumeda-dev`の次の宣言値が同じ`MAJOR.MINOR.PATCH`であることを確認する。
-
-- `plugins/tumeda-dev/.codex-plugin/plugin.json` の `version`
-- `plugins/tumeda-dev/.claude-plugin/plugin.json` の `version`
-- rootの`.claude-plugin/marketplace.json` の `version`
-- rootの`.claude-plugin/marketplace.json` の `plugins[]` 内、`name: tumeda-dev` の `version`
-
-いずれかにsuffixがある、または値がずれる時は、そのままinstall / releaseしない。変更の互換性を判定して正しいrelease versionへ揃える。
-
-宣言値に加えて、`scripts/verification/validate-plugin.mjs` の `expectedRelease` を同じ値へ更新する。これは配布manifestの宣言値ではなく検査側の期待値であり、四つの宣言値が揃っていることに加えて、意図したrelease versionであることを確かめる。更新しないと`plugin validation failed`になる。version bumpは宣言値四箇所と期待値一箇所の計五箇所を一度に変える作業である。
-
-`expectedRelease`を宣言値から動的に読ませない。四つが揃ってさえいれば通る状態になり、意図しないversion変更を検知できなくなる。
 
 ## 入力
 

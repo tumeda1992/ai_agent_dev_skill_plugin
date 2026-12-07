@@ -109,7 +109,7 @@ Git rootが取得できない、またはこの判定だけではplugin reposito
 
 受け取った側は、利用者の原文で確かめられない中身を未合意として扱い、設計で改めて合意を取る。
 
-除去すべき固有情報（利用先repository名、所有者名、絶対path、固有ドメイン名、固有の設計の記録のslugなど）の規約はこのskillが持たない。正本は`plugins/tumeda-dev/skills/plugin-maintenance/maintenance-plugin-context/maintenance_policies/migration.md`である。除去すると提案の意味が保てなくなる場合は、無理に一般化せず、`migration.md`が定める規約に従って停止する。
+除去すべき固有情報（利用先repository名、所有者名、絶対path、固有ドメイン名、固有の設計の記録のslugなど）の規約はこのskillが持たない。正本は`import-into-plugin`（[`../import-into-plugin/SKILL.md`](../import-into-plugin/SKILL.md)の「リポジトリ固有情報の除去」）である。除去すると提案の意味が保てなくなる場合は、無理に一般化せず、`import-into-plugin`が定める規約に従って停止する。
 
 ### 作業対象の切り替え
 
@@ -152,7 +152,7 @@ plugin repositoryでの作業がcommitまで終わったら（plan無しなら`t
 
 このskillは引き渡しの経路だけを持つ。次の判断・規約はそれぞれの正本に委ね、複製しない。
 
-- 利用先固有情報の除去規約・意味保存の判断 → `migration.md`
+- 利用先固有情報の除去規約・意味保存の判断 → `import-into-plugin`
 - 議論の進行、提案・feedback・決定の記録 → `facilitate-discussion`
 - repository固有文脈、配布version規約 → `maintenance-plugin-context`
 - plugin repositoryでの設計・実装 → `task-design`（実行は`tasklist-executor`、`advance-roadmap`）
@@ -160,7 +160,7 @@ plugin repositoryでの作業がcommitまで終わったら（plan無しなら`t
 ## このskillが絶対にやらないこと
 
 - 提案についての議論を自分で進行・継続しない。議論は`facilitate-discussion`に委ねる。
-- 固有情報の除去ルールを自分で定義・判断しない。`migration.md`を参照するだけで、規約そのものは持たない。
+- 固有情報の除去ルールを自分で定義・判断しない。`import-into-plugin`を参照するだけで、規約そのものは持たない。
 - 専用の設計・実装processを持たない。plugin repositoryへ移った後は`task-design`の通常flowに従う。
 - version bumpの要否や区分を自分で決めない。
 - plugin repositoryかどうかの判定を保留したまま、あるいは推測だけで、利用先repositoryのまま議論や記録を進めない。

@@ -44,9 +44,10 @@ skill は、依存し合う組を群（`SKILL.md` を持たない directory）�
 
 ### `plugin-maintenance/` — plugin 自身の保守と、利用先 repository との関係
 
-保守の規約を変える時に一緒に直す組である。escalate-plugin-skill-fix と initialize-repository-for-plugin は task-design の流れからも呼ばれるが、maintenance-plugin-context の規約に依るため、ここに置く。
+保守の規約を変える時に一緒に直す組である。escalate-plugin-skill-fix と initialize-repository-for-plugin は task-design の流れからも呼ばれるが、maintenance-plugin-context の規約に依るため、ここに置く。import-into-plugin は、escalate-plugin-skill-fix が引き渡す提案から固有情報を除く規約を持つため、ここに置く。
 
 - **maintenance-plugin-context** — repository fact、作業限定の暫定指示、配布version規約を管理するメタskill。全 skill が依存する土台。
+- **import-into-plugin** — 他のrepository（移植元・利用先）の内容をpluginへ取り込む時の規約。固有情報を抜いて汎用知識だけを書くことと、差分がどちら側で生まれたか・両側で別々に育った差分・逆向きの同期の見分け方を持つ。
 - **escalate-plugin-skill-fix** — 利用先repositoryで生じたこのpluginの成果物への修正提案を、
   既定では元の作業の保留メモに控えて作業の後に、利用者が即時を指示した時はその場で、plugin repositoryの`task-design`へ引き渡すrouting skill。
 - **initialize-repository-for-plugin** — 利用先repositoryがpluginを使うために置いておく物（rootの`AGENTS.md`）を確かめ、足りない物を見本から置き、pluginが管理する範囲を見本と照らす。task-designが新しい作業を始める時に呼ぶ。利用者が直接呼んでもよい。
