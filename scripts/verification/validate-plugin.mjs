@@ -2186,6 +2186,12 @@ requireText(dddLayers, "entity でなくても、その object の method にで
 requireText(dddAdoption, "「その状態を持つ object」は、判断が読む状態を持つ object である。決まりが属する業務の概念（どの業務の決まりと呼ばれるか）で選ばない。");
 requireText(dddAdoption, "置こうとしている object の状態を、一つでも読むか");
 
+// code の module の境界は、code が表す業務の概念で決める。言語と設計の手法を問わず当てる。
+const moduleStandard = docPath("development_standards/module.md");
+requireText(moduleStandard, "## module は code を業務の概念でまとめる");
+requireText(moduleStandard, "## code を置く module は、概念が含まれるかで決める");
+requireText(moduleStandard, "#中身を足す前に名前が約束する範囲に入るかを確かめる");
+
 // 重い container image の build は CI へ任せる。仕組みは各 repository が持ち、標準は規約だけを持つ。
 const imageBuild = docPath("development_standards/infrastructure/image_build.md");
 requireExists(imageBuild);
