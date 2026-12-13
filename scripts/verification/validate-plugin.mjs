@@ -2200,6 +2200,11 @@ requireText(objectFields, "当たらない例: framework が、instance 変数�
 requireText(objectFields, "当たらない例: object が自分の持つ値だけから求めた値を、求め直さないために取っておく形（memo 化。");
 requireOrderedText(docPath("development_standards/README.md"), ["[external_services.md](./domain_driven_design/external_services.md)", "**[module.md](./module.md)**", "**[object_fields.md](./object_fields.md)**", "**[code_structure_patterns/](./code_structure_patterns/README.md)**"], "development_standards の索引で、domain_driven_design の後に module・object_fields を置く");
 
+// 引数には、受け取る側がその時点で使う物を渡す。使う物を全て持つ大きな物を渡さない。
+const callerContractsSection = skillPath("task-design/templates/outcome-sections/caller-contracts.md");
+requireText(callerContractsSection, "  - 引数には、受け取る側がその時点で使う物を渡しているか。");
+requireText(callerContractsSection, "受け取る側は、この引数の何を使うか。使う物だけを渡しても、呼び出しは成り立つか");
+
 // 重い container image の build は CI へ任せる。仕組みは各 repository が持ち、標準は規約だけを持つ。
 const imageBuild = docPath("development_standards/infrastructure/image_build.md");
 requireExists(imageBuild);
