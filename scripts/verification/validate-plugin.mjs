@@ -1713,6 +1713,11 @@ const workScope = docPath("development_standards/development_flow/work_scope.md"
 requireText(workScope, "## 目的は、本番で運用できる形までを含む");
 requireText(workScope, "範囲の一部を別の作業へ回す案を作る前に、依頼の本懐（その作業が果たすべき核）を一文で言い、回すものが本懐に入らないことを確かめる。");
 requireText(skillPath("task-design/SKILL.md"), `作業の範囲は [\`work_scope.md\`](${relativeLink(skillPath("task-design/SKILL.md"), workScope)}) の「目的は、本番で運用できる形までを含む」が決める`);
+// 合意した決定を書き留める後続は、別の往復で問わずに適用して報告する。origin review と doc-enricher の承認もこれに合わせる。
+requireText(skillPath("facilitate-discussion/SKILL.md"), "- 合意した決定を書き留める後続: ");
+requireText(skillPath("facilitate-discussion/SKILL.md"), "決定に無い判断を含む候補だけを、`doc-enricher`の承認gateに従って");
+requireText(skillPath("facilitate-discussion/round-trip.md"), "ここで問うのは、決定に無い判断である。");
+requireText(skillPath("doc-enricher/SKILL.md"), "- 例外は、`facilitate-discussion`の決定の後のreview（origin review）で、");
 // 案を比べるための確かめは、比べる全ての案に同じ条件で当てる。
 const makingOptions = docPath("think_standards/making_and_choosing_options.md");
 requireText(makingOptions, "## 補助: 案を比べるための確かめは、比べる全ての案に同じ条件で当てる");
