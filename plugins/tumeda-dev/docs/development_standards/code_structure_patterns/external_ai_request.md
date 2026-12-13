@@ -9,7 +9,7 @@ app が外の AI へ依頼文を送り、返った文から業務の値（保存
 
 ## 部品と置く層
 
-層の名前は [`domain_driven_design/core.md` の「層ごとに置くもの・置かないもの」](../domain_driven_design/core.md#層ごとに置くもの置かないもの) に従う。
+層の名前は [`domain_driven_design/layers.md` の「層ごとに置くもの・置かないもの」](../domain_driven_design/layers.md#層ごとに置くもの置かないもの) に従う。
 
 - **入口**（application）
     - 受け持つこと: 一つの利用の場面の順序。記録を読み、調べ手を段の順に呼び、業務の値を作り、結果か失敗を書く。予期しない例外を失敗として残す。
@@ -93,11 +93,15 @@ sequenceDiagram
 
 ## 理由と、採らなかった形
 
-層ごとに置くもの（入口は順序だけ、業務の判断は domain、外の呼び出しは infrastructure）は、[`domain_driven_design/core.md` の「層ごとに置くもの・置かないもの」](../domain_driven_design/core.md#層ごとに置くもの置かないもの) で決まる。以下は、規範では決まらず、この場面で選んだ理由である。
+次の部分は、規範で決まる。
+
+- 層ごとに置くもの（入口は順序だけ、業務の判断は domain、外の呼び出しは infrastructure）: [`domain_driven_design/layers.md` の「層ごとに置くもの・置かないもの」](../domain_driven_design/layers.md#層ごとに置くもの置かないもの)
+- 依頼文と出力の読み取りを、domain や入口に置かないこと: [`domain_driven_design/external_services.md`](../domain_driven_design/external_services.md)
+- 呼び出しの記録を調べ手のインスタンスの変数に持たせず、各 method がその時点で使う物を引数で受け取ること: [`object_fields.md`](../object_fields.md) と、task-design の [`caller-contracts.md`](../../../skills/task-design/task-design/templates/outcome-sections/caller-contracts.md) の判断基準（引数には、受け取る側がその時点で使う物を渡す）
+
+以下は、規範では決まらず、この場面で選んだ理由である。
 
 - 依頼文の組み立てと出力の読み取りを、同じ段に置く。依頼文で出力の形を指定し、その形を読むため、片方を変えると他方も変わる。
-  - 採らなかった形: 出力の読み取りを入口に置く。入口が AI の言葉と業務の判断を持ち、順序だけを持つ入口にならない。
-  - 採らなかった形: 依頼文を domain に置く。domain が外の言葉を知る。
 - 実行手段は AI と通信して出力を返すだけで、記録を書かない。記録は調べ手が書く。
   - 実行手段を環境ごとに差し替えても、記録の書き方が一つに保たれる。
   - 採らなかった形: 実装ごとに記録を書く。実装を足すたびに記録の書き方が分かれる。
@@ -106,12 +110,10 @@ sequenceDiagram
   - 途中で止まった場面を、済んだ段から続けられる。
 - 基底は、環境ごとに実装を差し替える部品（実行手段、処理を始める手段）だけに置く。実装が一つの外の呼び出し（文書の取得等）には置かない。差し替えの無い部品に基底を置くと、使われない形だけが増える。
 - 実装を選ぶ所を一か所にする。環境ごとの分岐が部品の中へ散らばると、環境を足す時に直す所を探し回る。
-- 呼び出しの記録は、調べ手のインスタンスの変数に持たせず、method の引数で渡す。各 method は、その時点で使う物を引数で受け取り、インスタンスの変数はその object に属する値だけにする。調べ手に一回の場面の記録を持たせると、調べ手が一回の場面に縛られ、method の間の受け渡しが読み手から隠れる。
-  - この理由は、plugin にまだ規範として無い。規範が plugin に入ったら、この段落をその規範への link に置き換える（[README の「型と規範の境目」](./README.md#型と規範の境目)）。
 
 ## 使う時に repository ごとに決めること
 
-- 層の directory。どの directory がどの層に当たるかは、[`domain_driven_design/core.md`](../domain_driven_design/core.md) が言う repository の宣言が指す文書が持つ。infrastructure 層の directory が無ければ、足すかを決める。
+- 層の directory。どの directory がどの層に当たるかは、[`domain_driven_design/README.md`](../domain_driven_design/README.md) が言う repository の宣言が指す文書が持つ。infrastructure 層の directory が無ければ、足すかを決める。
 - 基底の書き方（言語の interface、抽象の class、子に書かせる method の示し方）。
 - 呼び出しの記録と、結果・失敗の保存先（table、列）と、出力の全文を置く所。
 - AI の呼び方（API か CLI か）と、実行手段の実装の数。環境ごとに違う呼び方をするか。

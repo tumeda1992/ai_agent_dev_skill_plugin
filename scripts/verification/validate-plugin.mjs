@@ -95,7 +95,7 @@ const codexManifest = readJson(codexManifestPath);
 const claudeManifest = readJson(claudeManifestPath);
 const marketplace = readJson(".claude-plugin/marketplace.json");
 const codexMarketplace = readJson(".agents/plugins/marketplace.json");
-const expectedRelease = "10.4.2";
+const expectedRelease = "10.4.3";
 const claudePlugin = marketplace?.plugins?.find(
   (plugin) => plugin.name === "tumeda-dev",
 );
@@ -2156,14 +2156,54 @@ requireText(skillPath("task-design/SKILL.md"), "議論だけを別child agentへ
 for (const expected of ["作業指示、設計合意、工程移行の確認、command実行権限、公開許可", "設計合意や公開許可ではない", "合意に依存する実装を保留", "保存prefixがあっても公開しない"]) requireText(unattended, expected);
 
 // ドメイン駆動設計を採用する repository の基本。context の宣言がある repository だけに当てる。
-const dddCore = docPath("development_standards/domain_driven_design/core.md");
-requireExists(dddCore);
-requireText(dddCore, "`### ドメイン駆動設計の採用` が、採用を宣言している repository だけである。宣言が無い repository には当てない。");
-requireText(dddCore, "### 正統に則っているかを論点にしない");
-requireText(dddCore, "新しい code の置き場は、その code 自身が何をするか（自分で決めること、自分で書き換える data）で決める。呼ぶ先が何をするかでは決めない。");
-requireText(dddCore, "失敗は層で書く。class の種類の名前（service、command）で書くと");
+// 群は、読み手が file を開く場面で分ける。一つの file に話題を集めると、何でも入る入れ物になる。
+const dddReadme = docPath("development_standards/domain_driven_design/README.md");
+const dddAdoption = docPath("development_standards/domain_driven_design/adoption.md");
+const dddLayers = docPath("development_standards/domain_driven_design/layers.md");
+const dddModuleAgreement = docPath("development_standards/domain_driven_design/module_agreement.md");
+const dddExternalServices = docPath("development_standards/domain_driven_design/external_services.md");
+requireAbsent(docPath("development_standards/domain_driven_design/core.md"));
+requireText(dddReadme, "`### ドメイン駆動設計の採用` が、採用を宣言している repository だけである。宣言が無い repository には当てない。");
+requireText(dddReadme, "file は、読み手がその file を開く場面で分けている。");
+for (const file of ["adoption.md", "layers.md", "module_agreement.md", "external_services.md"]) requireText(dddReadme, `[${file}](./${file})`);
+requireText(dddAdoption, "## 正統に則っているかを論点にしない");
+requireText(dddLayers, "新しい code の置き場は、その code 自身が何をするか（自分で決めること、自分で書き換える data）で決める。呼ぶ先が何をするかでは決めない。");
+requireText(dddLayers, "失敗は層で書く。class の種類の名前（service、command）で書くと");
+requireText(dddModuleAgreement, "module の追加・分割・名前・境界は、table と column と同じく、設計で合意してから作る。");
 requireText(contextTemplate, "### ドメイン駆動設計の採用");
-requireText(docPath("development_standards/README.md"), "[core.md](./domain_driven_design/core.md)");
+requireText(docPath("development_standards/README.md"), "[domain_driven_design/](./domain_driven_design/README.md)");
+
+// 外の service への依頼を組む code と応答を読む code は infrastructure に置く。表の語（外部 API の呼び方）を、呼ぶことだけと読ませない。
+requireText(dddLayers, "外部 API の呼び方（依頼を組むこと、応答を読んで値に直すことを含む）");
+requireText(dddLayers, "外部 API の呼び出し（依頼を組み、応答を読んで domain の値に直すまで）");
+requireText(dddLayers, "[external_services.md](./external_services.md)");
+requireText(dddExternalServices, "## 外の service への依頼と応答の読み取りが、domain 層・application 層に入る");
+requireText(dddExternalServices, "呼ぶ外の service が決めたなら、その code は infrastructure に置く");
+
+// 判断は、判断が読む属性・状態を持つ object の method にする。entity でない値や、決まりの名前が合う object を理由に外さない。
+requireText(dddLayers, "domain の object（entity、value object、外の応答から直した値）の属性を読んで判断し");
+requireText(dddLayers, "entity でなくても、その object の method にできないか");
+requireText(dddAdoption, "「その状態を持つ object」は、判断が読む状態を持つ object である。決まりが属する業務の概念（どの業務の決まりと呼ばれるか）で選ばない。");
+requireText(dddAdoption, "置こうとしている object の状態を、一つでも読むか");
+
+// code の module の境界は、code が表す業務の概念で決める。言語と設計の手法を問わず当てる。
+const moduleStandard = docPath("development_standards/module.md");
+requireText(moduleStandard, "## module は code を業務の概念でまとめる");
+requireText(moduleStandard, "## code を置く module は、概念が含まれるかで決める");
+requireText(moduleStandard, "#中身を足す前に名前が約束する範囲に入るかを確かめる");
+
+// object には、その object に必然性を持って属する値だけを持たせ、method の間の受け渡しに使わない。
+const objectFields = docPath("development_standards/object_fields.md");
+requireText(objectFields, "## その object に必然性を持って属する値だけを持たせる");
+requireText(objectFields, "method の間で値を受け渡すために、値を object に持たせない。");
+requireText(objectFields, "当たらない例: framework が、instance 変数を値の受け渡しの口として定めている所");
+requireText(objectFields, "当たらない例: object が自分の持つ値だけから求めた値を、求め直さないために取っておく形（memo 化。");
+requireOrderedText(docPath("development_standards/README.md"), ["[external_services.md](./domain_driven_design/external_services.md)", "**[module.md](./module.md)**", "**[object_fields.md](./object_fields.md)**", "**[code_structure_patterns/](./code_structure_patterns/README.md)**"], "development_standards の索引で、domain_driven_design の後に module・object_fields を置く");
+
+// 引数には、受け取る側がその時点で使う物を渡す。使う物を全て持つ大きな物を渡さない。
+const callerContractsSection = skillPath("task-design/templates/outcome-sections/caller-contracts.md");
+requireText(callerContractsSection, "  - 引数には、受け取る側がその時点で使う物を渡しているか。");
+requireText(callerContractsSection, "受け取る側は、この引数の何を使うか。使う物だけを渡しても、呼び出しは成り立つか");
 
 // 重い container image の build は CI へ任せる。仕組みは各 repository が持ち、標準は規約だけを持つ。
 const imageBuild = docPath("development_standards/infrastructure/image_build.md");
@@ -2245,8 +2285,27 @@ requireText(docPath("development_standards/infrastructure/cost_judgment.md"), "�
 requireText(skillPath("task-design/templates/outcome-sections/caller-contracts.md"), "- 呼び出し方（名前、入力、結果）を、提供する側の責務と業務の決まりから決めたか。");
 requireText(skillPath("task-design/templates/outcome-sections/caller-contracts.md"), "- 提供する側だけで決めて作れる呼び出し方を、呼び出し元の作りが決まるまで待たせていないか。");
 requireText(docPath("development_standards/development_flow/work_scope.md"), "- 正しい判断のための問い: 「回す理由は、三つの条件のどれか。使う側の作りを待つ理由は、提供する側の中にあるか」。");
-requireText(dddCore, `で、呼び出し方を誰の都合で決めるかは、task-design の完成後の姿の [\`caller-contracts.md\`](${relativeLink(dddCore, skillPath("task-design/templates/outcome-sections/caller-contracts.md"))}) の判断基準が持つ。`);
-forbidText(dddCore, "component_design/provider_and_consumer.md");
+requireText(dddAdoption, `で、呼び出し方を誰の都合で決めるかは、task-design の完成後の姿の [\`caller-contracts.md\`](${relativeLink(dddAdoption, skillPath("task-design/templates/outcome-sections/caller-contracts.md"))}) の判断基準が持つ。`);
+forbidText(dddAdoption, "component_design/provider_and_consumer.md");
+// エンティティを table にどう持つかの判断は、entity_modeling/ の table_mapping.md が持つ。core.md は名付け方を持つ。
+const entityModelingReadme = docPath("development_standards/entity_modeling/README.md");
+const entityModelingCore = docPath("development_standards/entity_modeling/core.md");
+const entityTableMapping = docPath("development_standards/entity_modeling/table_mapping.md");
+requireText(entityTableMapping, "# エンティティを table にどう持つか");
+requireText(entityTableMapping, "## 状態が変わるとき、同じエンティティに置くか別エンティティにするか");
+requireText(entityTableMapping, "(./core.md#エンティティの命名)");
+requireText(entityModelingCore, "## エンティティの命名");
+requireText(entityModelingCore, "は [table_mapping.md](./table_mapping.md) が持つ。");
+forbidText(entityModelingCore, "## §1 エンティティの切り方");
+forbidText(entityTableMapping, "§1");
+requireText(entityModelingReadme, "1. **「この判断は、エンティティが同じでも、table の持ち方で変わるか」**");
+requireText(entityModelingReadme, "| [table_mapping.md](./table_mapping.md) |");
+const dataSection = skillPath("task-design/templates/outcome-sections/data.md");
+requireText(dataSection, `table を一つにするか分けるかを、[\`entity_modeling/table_mapping.md\`](${relativeLink(dataSection, entityTableMapping)}) を読んで決めたか。`);
+// 読み違えの形の置き場は、doc-enricher の手順 6 の範囲の照合で決める。引き渡された中身が合意済みでも、置き場は未合意として扱う。
+requireText(skillPath("doc-enricher/SKILL.md"), "「記述へ足す」は変更の種類（読み違えた記述へ、読み違えの形を足す）を決め、足す file を決めない。");
+requireText(skillPath("doc-enricher/SKILL.md"), "作業の型（task-design の完成後の姿の section 等）を、作業の前に必ず読まれる文書と考えて、決まりの本体を置く");
+requireText(skillPath("escalate-plugin-skill-fix/SKILL.md"), "中身が元の作業で合意済みでも、plugin のどこに置くか（file、節、索引の並び）と、置き場に合わせた文面は、利用者の原文で置き場まで確かめられない限り未合意として扱う。");
 // 「維持規律」の file の数と一覧を、development_standards/ の実際の file と照らす。file を足した時に、数か一覧を直し漏らすと落ちる。
 // 分量（KB）は文書を直すたびに変わるため照らさない。
 {
