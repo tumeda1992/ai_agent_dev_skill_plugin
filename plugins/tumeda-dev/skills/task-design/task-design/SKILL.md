@@ -414,6 +414,8 @@ assistantが結論を持っている論点ほどdiscussionを外しやすい。�
 
 `facilitate-discussion`は一つの論点でdecisionを確定するたびにtask-designへ返す。task-designはそのdecisionと具体的なhandoffが返った直後に`design.md`へ反映し、次の論点を扱う前に設計全体の不確実性と完了条件を再評価する。複数論点のdecisionを溜めて最後に一括反映しない。まとめて示した論点の返事で複数の論点が合意された時も、`facilitate-discussion`は一論点ずつ返し、task-designは一つずつ反映して再評価する。
 
+前のcommitの後に記録を変えた論点が30に達したら、決定の反映と再評価を終えた切れ目で、`plan-commits`でcommitの計画を立てて示し、commitを促す。commitは、利用者のokを受けてから行う。commitする条件と記録の分け方は、設計を終えた時のcommit（[`wrap-up.md`の「planを実行する前に、設計をcommitする」](wrap-up.md#planを実行する前に設計をcommitする)）と同じである。commitされない記録が溜まると、commitを意味の単位に分けにくくなり、記録が手元にしか無い時間も長くなる。例えば、論点が120まで増え、前のcommitの後に60を超える論点の記録が溜まった作業では、利用者がcommitの計画を頼み、六つのcommitに分けた。
+
 ---
 
 ## 5. 進め方（フロー）

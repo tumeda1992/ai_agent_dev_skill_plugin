@@ -1724,6 +1724,11 @@ requireText(makingOptions, "## 補助: 案を比べるための確かめは、�
 // 確かめられていない事態への備えは、起きてから作る費用と比べてから作る。確かめられた障害は作業の範囲の標準へ案内する。
 requireText(makingOptions, "## 補助: 確かめられていない事態への備えは、起きてから作る費用と比べてから作る");
 requireText(makingOptions, `[作業の範囲](${relativeLink(makingOptions, workScope)})の「目的は、本番で運用できる形までを含む」`);
+// plan を実行する前に設計を commit し、設計の途中では記録を変えた論点が 30 に達したら commit を促す。
+requireText(skillPath("task-design/wrap-up.md"), "## planを実行する前に、設計をcommitする");
+requireText(skillPath("task-design/wrap-up.md"), "この規則は、plan無しの公開でも、planを実行する前のcommitでも、");
+requireText(skillPath("task-design/SKILL.md"), "前のcommitの後に記録を変えた論点が30に達したら、決定の反映と再評価を終えた切れ目で、");
+requireText(skillPath("task-design/SKILL.md"), "[`wrap-up.md`の「planを実行する前に、設計をcommitする」](wrap-up.md#planを実行する前に設計をcommitする)");
 // 作り込みの深さの既定と、骨子で止めてよい時・微修正を重ねてよい時を、開発の進め方の群に置き、群の一覧から辿れる。
 requireExists(docPath("development_standards/development_flow/build_depth.md"));
 requireText(docPath("development_standards/README.md"), "[build_depth.md](./development_flow/build_depth.md)");
