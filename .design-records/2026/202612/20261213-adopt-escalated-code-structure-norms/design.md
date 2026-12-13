@@ -85,6 +85,7 @@
 | task-design の `data.md` の判断基準「null、空、placeholder、既存値との互換を実装者が決めずに済むか。」の下に、`entity_modeling/table_mapping.md` への案内の子の項目を置いた（議論記録の論点15） | 完成後の姿の 1 | `validate-plugin.mjs` が通る。足した項目と link を検査に足した。`skill-update-review`（編集後）は、task-design の他の編集とまとめて当てる |
 | `object_fields.md` の framework の口の当たらない例の後に、memo 化を当たらない例として置いた（議論記録の論点16） | 完成後の姿の 7 | `validate-plugin.mjs` が通る。足した当たらない例を検査に足した |
 | 変えた docs と skill（`module.md`、`object_fields.md`、`domain_driven_design/` の五つ、`entity_modeling/` の三つ、`development_standards/README.md`、`code_structure_patterns/` の二つ、task-design の三つの outcome section、`maintenance-plugin-context` の template）に `document-review`（作成時観点と更新時観点）を当てた。`external_services.md` で、当たらない例の箇条と「やってしまいがちな行動」の箇条が空行だけで続き一つの箇条に読めたため、当たらない例を節の末尾へ移した。他に指摘は無かった。task-design の三つの outcome section と `maintenance-plugin-context` の template に `skill-update-review`（編集後）を当て、候補なし（[結果](./skill-update-review.md)） | MUST の確認 | `validate-plugin.mjs` が通る |
+| 締めくくりの確認（[`wrap-up-review.md`](./wrap-up-review.md)）から、`doc-enricher` の手順 5・6 に読み違えの形の置き場の決め方と作業の型を本体の置き場にしない形を足し（議論記録の論点17）、`escalate-plugin-skill-fix` の「引き渡す内容」に、中身が合意済みでも置き場は未合意として扱う段落を足した（論点18） | 締めくくりの確認 | `validate-plugin.mjs` が通る。足した文を検査に足した |
 
 ### 設計中に反映する、他の判断を待っている変更
 
