@@ -2287,6 +2287,19 @@ requireText(skillPath("task-design/templates/outcome-sections/caller-contracts.m
 requireText(docPath("development_standards/development_flow/work_scope.md"), "- 正しい判断のための問い: 「回す理由は、三つの条件のどれか。使う側の作りを待つ理由は、提供する側の中にあるか」。");
 requireText(dddAdoption, `で、呼び出し方を誰の都合で決めるかは、task-design の完成後の姿の [\`caller-contracts.md\`](${relativeLink(dddAdoption, skillPath("task-design/templates/outcome-sections/caller-contracts.md"))}) の判断基準が持つ。`);
 forbidText(dddAdoption, "component_design/provider_and_consumer.md");
+// エンティティを table にどう持つかの判断は、entity_modeling/ の table_mapping.md が持つ。core.md は名付け方を持つ。
+const entityModelingReadme = docPath("development_standards/entity_modeling/README.md");
+const entityModelingCore = docPath("development_standards/entity_modeling/core.md");
+const entityTableMapping = docPath("development_standards/entity_modeling/table_mapping.md");
+requireText(entityTableMapping, "# エンティティを table にどう持つか");
+requireText(entityTableMapping, "## 状態が変わるとき、同じエンティティに置くか別エンティティにするか");
+requireText(entityTableMapping, "(./core.md#エンティティの命名)");
+requireText(entityModelingCore, "## エンティティの命名");
+requireText(entityModelingCore, "は [table_mapping.md](./table_mapping.md) が持つ。");
+forbidText(entityModelingCore, "## §1 エンティティの切り方");
+forbidText(entityTableMapping, "§1");
+requireText(entityModelingReadme, "1. **「この判断は、エンティティが同じでも、table の持ち方で変わるか」**");
+requireText(entityModelingReadme, "| [table_mapping.md](./table_mapping.md) |");
 // 「維持規律」の file の数と一覧を、development_standards/ の実際の file と照らす。file を足した時に、数か一覧を直し漏らすと落ちる。
 // 分量（KB）は文書を直すたびに変わるため照らさない。
 {
