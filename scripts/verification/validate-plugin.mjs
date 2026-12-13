@@ -1713,6 +1713,9 @@ const workScope = docPath("development_standards/development_flow/work_scope.md"
 requireText(workScope, "## 目的は、本番で運用できる形までを含む");
 requireText(workScope, "範囲の一部を別の作業へ回す案を作る前に、依頼の本懐（その作業が果たすべき核）を一文で言い、回すものが本懐に入らないことを確かめる。");
 requireText(skillPath("task-design/SKILL.md"), `作業の範囲は [\`work_scope.md\`](${relativeLink(skillPath("task-design/SKILL.md"), workScope)}) の「目的は、本番で運用できる形までを含む」が決める`);
+// 作り込みの深さの既定と、骨子で止めてよい時・微修正を重ねてよい時を、開発の進め方の群に置き、群の一覧から辿れる。
+requireExists(docPath("development_standards/development_flow/build_depth.md"));
+requireText(docPath("development_standards/README.md"), "[build_depth.md](./development_flow/build_depth.md)");
 // 提案には、相手が答えるのに要る情報を全て載せる。案を作る場面の標準に置く。
 requireText(docPath("think_standards/making_and_choosing_options.md"), "## 補助: 提案には、相手が答えるのに要る情報を全て載せる");
 // 説明の欠けへの指摘には、説明で応える。指摘を受ける場面の標準に置く。
@@ -2226,7 +2229,7 @@ requireText(skillPath("task-design/templates/outcome-sections/caller-contracts.m
 requireText(docPath("development_standards/development_flow/work_scope.md"), "- 正しい判断のための問い: 「回す理由は、三つの条件のどれか。使う側の作りを待つ理由は、提供する側の中にあるか」。");
 requireText(dddCore, `で、呼び出し方を誰の都合で決めるかは、task-design の完成後の姿の [\`caller-contracts.md\`](${relativeLink(dddCore, skillPath("task-design/templates/outcome-sections/caller-contracts.md"))}) の判断基準が持つ。`);
 forbidText(dddCore, "component_design/provider_and_consumer.md");
-requireText(docPath("development_standards/README.md"), "現在は 28 file・約 136KB である");
+requireText(docPath("development_standards/README.md"), "現在は 31 file・約 157KB である");
 
 // 新しい file と群を作る前に、既に読まれている文書へ置けないかを確かめ、群の新設は条件に当たる時だけにする。
 requireText(docPath("development_standards/README.md"), "### 新しい file と群を作る前に");
