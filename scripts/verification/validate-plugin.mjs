@@ -2247,7 +2247,30 @@ requireText(skillPath("task-design/templates/outcome-sections/caller-contracts.m
 requireText(docPath("development_standards/development_flow/work_scope.md"), "- 正しい判断のための問い: 「回す理由は、三つの条件のどれか。使う側の作りを待つ理由は、提供する側の中にあるか」。");
 requireText(dddCore, `で、呼び出し方を誰の都合で決めるかは、task-design の完成後の姿の [\`caller-contracts.md\`](${relativeLink(dddCore, skillPath("task-design/templates/outcome-sections/caller-contracts.md"))}) の判断基準が持つ。`);
 forbidText(dddCore, "component_design/provider_and_consumer.md");
-requireText(docPath("development_standards/README.md"), "現在は 31 file・約 157KB である");
+// 「維持規律」の file の数と一覧を、development_standards/ の実際の file と照らす。file を足した時に、数か一覧を直し漏らすと落ちる。
+// 分量（KB）は文書を直すたびに変わるため照らさない。
+{
+  const standardsReadme = docPath("development_standards/README.md");
+  const standardsFiles = [];
+  const collectStandards = (directory) => {
+    for (const entry of readdirSync(resolve(root, directory), { withFileTypes: true })) {
+      const path = `${directory}/${entry.name}`;
+      if (entry.isDirectory()) collectStandards(path);
+      else if (entry.name.endsWith(".md")) standardsFiles.push(path);
+    }
+  };
+  collectStandards(docPath("development_standards"));
+  const currentLine = read(standardsReadme).split("\n").find((line) => line.startsWith("現在は ")) ?? "";
+  if (!currentLine.startsWith(`現在は ${standardsFiles.length} file・`)) {
+    failures.push(`${standardsReadme}: 「維持規律」の file の数が、実際の ${standardsFiles.length} file と合わない`);
+  }
+  for (const path of standardsFiles) {
+    const name = path.slice(docPath("development_standards/").length).replace(/\.md$/, "");
+    if (!currentLine.includes(name.split("/").at(-1))) {
+      failures.push(`${standardsReadme}: 「維持規律」の一覧に ${name} が無い`);
+    }
+  }
+}
 
 // 新しい file と群を作る前に、既に読まれている文書へ置けないかを確かめ、群の新設は条件に当たる時だけにする。
 requireText(docPath("development_standards/README.md"), "### 新しい file と群を作る前に");
