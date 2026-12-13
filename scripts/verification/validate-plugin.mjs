@@ -1706,6 +1706,8 @@ const codeStructurePatterns = docPath("development_standards/code_structure_patt
 requireExists(codeStructurePatterns);
 requireExists(docPath("development_standards/code_structure_patterns/external_ai_request.md"));
 requireText(docPath("development_standards/README.md"), "**[code_structure_patterns/](./code_structure_patterns/README.md)**");
+// 型を足す候補に設計の締めくくりで気づくよう、再発防止reviewの問い2に行き先として置く。
+requireText(taskDesignWrapUp, `   - repositoryを問わず使えるcodeの構成: 前例の無い構成を論点を重ねて決めた議論なら、pluginの[codeの構成の型](${relativeLink(taskDesignWrapUp, codeStructurePatterns)})の候補として利用者へ示し、合意を得て\`escalate-plugin-skill-fix\`で渡す。`);
 requireText(advanceRoadmapSkill, "このskillが依頼するのは、roadmap全体を完了する時だけ");
 requireText(callerContract, "起動する側が依頼するのは、元作業全体を完了する時だけ");
 for (const relativePath of [taskDesignWrapUp, advanceRoadmapSkill, callerContract]) {
