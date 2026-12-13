@@ -2192,6 +2192,14 @@ requireText(moduleStandard, "## module は code を業務の概念でまとめ�
 requireText(moduleStandard, "## code を置く module は、概念が含まれるかで決める");
 requireText(moduleStandard, "#中身を足す前に名前が約束する範囲に入るかを確かめる");
 
+// object には、その object に必然性を持って属する値だけを持たせ、method の間の受け渡しに使わない。
+const objectFields = docPath("development_standards/object_fields.md");
+requireText(objectFields, "## その object に必然性を持って属する値だけを持たせる");
+requireText(objectFields, "method の間で値を受け渡すために、値を object に持たせない。");
+requireText(objectFields, "当たらない例: framework が、instance 変数を値の受け渡しの口として定めている所");
+requireText(objectFields, "当たらない例: object が自分の持つ値だけから求めた値を、求め直さないために取っておく形（memo 化。");
+requireOrderedText(docPath("development_standards/README.md"), ["[external_services.md](./domain_driven_design/external_services.md)", "**[module.md](./module.md)**", "**[object_fields.md](./object_fields.md)**", "**[code_structure_patterns/](./code_structure_patterns/README.md)**"], "development_standards の索引で、domain_driven_design の後に module・object_fields を置く");
+
 // 重い container image の build は CI へ任せる。仕組みは各 repository が持ち、標準は規約だけを持つ。
 const imageBuild = docPath("development_standards/infrastructure/image_build.md");
 requireExists(imageBuild);
