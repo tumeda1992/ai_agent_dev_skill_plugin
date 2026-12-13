@@ -1708,6 +1708,11 @@ requireExists(docPath("development_standards/code_structure_patterns/external_ai
 requireText(docPath("development_standards/README.md"), "**[code_structure_patterns/](./code_structure_patterns/README.md)**");
 // 型を足す候補に設計の締めくくりで気づくよう、再発防止reviewの問い2に行き先として置く。
 requireText(taskDesignWrapUp, `   - repositoryを問わず使えるcodeの構成: 前例の無い構成を論点を重ねて決めた議論なら、pluginの[codeの構成の型](${relativeLink(taskDesignWrapUp, codeStructurePatterns)})の候補として利用者へ示し、合意を得て\`escalate-plugin-skill-fix\`で渡す。`);
+// 依頼が制限しない限り、作業の目的は本番で運用できる形までを含み、作業の核を別の作業へ回さない。3-5 の読み違えから作業の範囲の標準へ案内する。
+const workScope = docPath("development_standards/development_flow/work_scope.md");
+requireText(workScope, "## 目的は、本番で運用できる形までを含む");
+requireText(workScope, "範囲の一部を別の作業へ回す案を作る前に、依頼の本懐（その作業が果たすべき核）を一文で言い、回すものが本懐に入らないことを確かめる。");
+requireText(skillPath("task-design/SKILL.md"), `作業の範囲は [\`work_scope.md\`](${relativeLink(skillPath("task-design/SKILL.md"), workScope)}) の「目的は、本番で運用できる形までを含む」が決める`);
 // 提案には、相手が答えるのに要る情報を全て載せる。案を作る場面の標準に置く。
 requireText(docPath("think_standards/making_and_choosing_options.md"), "## 補助: 提案には、相手が答えるのに要る情報を全て載せる");
 // 説明の欠けへの指摘には、説明で応える。指摘を受ける場面の標準に置く。

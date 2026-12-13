@@ -11,7 +11,7 @@
 - **[code_structure_patterns/](./code_structure_patterns/README.md)** — 作業ごとに決めた code の構成のうち、repository を問わず使える部分の型。当てはまる型を構成の最初の案にし、型との差分だけを論点にする。型を足す・直す経路と、型の一覧を持つ。
 - **development_flow/** — 開発の進め方の判断基準。
   - [branch_pr_issue.md](./development_flow/branch_pr_issue.md) — branch・PR・issue の対応と、merge が何を終わらせるか。
-  - [work_scope.md](./development_flow/work_scope.md) — 作業中に出た判断や気付いた不備を、今の作業で扱うか。作業の目的の内外の判定と、目的の外の不備を拾うか切り出すか。
+  - [work_scope.md](./development_flow/work_scope.md) — 作業中に出た判断や気付いた不備を、今の作業で扱うか。依頼が制限しない限り目的は本番で運用できる形までを含むこと、作業の目的の内外の判定と、目的の外の不備を拾うか切り出すか。
   - [incremental_consistency.md](./development_flow/incremental_consistency.md) — 段階的に作る時、将来の不足と作成済み部分の不整合を分け、現在の役割・受渡し・変更の影響を確かめる。
   - [version_upgrade.md](./development_flow/version_upgrade.md) — runtime・framework・library の version を、複数の版をまたいで上げる進め方。上げる前に基準を作り、一つの段には一種類の変更だけを入れ、大きく上げて動かない時だけ SemVer の上の桁から刻む。
 - **infrastructure/** — 基盤（cloud の resource とその構成、環境の分け方）の作り方の判断基準。
