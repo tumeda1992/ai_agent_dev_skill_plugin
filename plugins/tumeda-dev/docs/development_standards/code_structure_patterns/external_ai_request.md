@@ -9,7 +9,7 @@ app が外の AI へ依頼文を送り、返った文から業務の値（保存
 
 ## 部品と置く層
 
-層の名前は [`domain_driven_design/core.md` の「層ごとに置くもの・置かないもの」](../domain_driven_design/core.md#層ごとに置くもの置かないもの) に従う。
+層の名前は [`domain_driven_design/layers.md` の「層ごとに置くもの・置かないもの」](../domain_driven_design/layers.md#層ごとに置くもの置かないもの) に従う。
 
 - **入口**（application）
     - 受け持つこと: 一つの利用の場面の順序。記録を読み、調べ手を段の順に呼び、業務の値を作り、結果か失敗を書く。予期しない例外を失敗として残す。
@@ -93,7 +93,7 @@ sequenceDiagram
 
 ## 理由と、採らなかった形
 
-層ごとに置くもの（入口は順序だけ、業務の判断は domain、外の呼び出しは infrastructure）は、[`domain_driven_design/core.md` の「層ごとに置くもの・置かないもの」](../domain_driven_design/core.md#層ごとに置くもの置かないもの) で決まる。以下は、規範では決まらず、この場面で選んだ理由である。
+層ごとに置くもの（入口は順序だけ、業務の判断は domain、外の呼び出しは infrastructure）は、[`domain_driven_design/layers.md` の「層ごとに置くもの・置かないもの」](../domain_driven_design/layers.md#層ごとに置くもの置かないもの) で決まる。以下は、規範では決まらず、この場面で選んだ理由である。
 
 - 依頼文の組み立てと出力の読み取りを、同じ段に置く。依頼文で出力の形を指定し、その形を読むため、片方を変えると他方も変わる。
   - 採らなかった形: 出力の読み取りを入口に置く。入口が AI の言葉と業務の判断を持ち、順序だけを持つ入口にならない。
@@ -111,7 +111,7 @@ sequenceDiagram
 
 ## 使う時に repository ごとに決めること
 
-- 層の directory。どの directory がどの層に当たるかは、[`domain_driven_design/core.md`](../domain_driven_design/core.md) が言う repository の宣言が指す文書が持つ。infrastructure 層の directory が無ければ、足すかを決める。
+- 層の directory。どの directory がどの層に当たるかは、[`domain_driven_design/README.md`](../domain_driven_design/README.md) が言う repository の宣言が指す文書が持つ。infrastructure 層の directory が無ければ、足すかを決める。
 - 基底の書き方（言語の interface、抽象の class、子に書かせる method の示し方）。
 - 呼び出しの記録と、結果・失敗の保存先（table、列）と、出力の全文を置く所。
 - AI の呼び方（API か CLI か）と、実行手段の実装の数。環境ごとに違う呼び方をするか。

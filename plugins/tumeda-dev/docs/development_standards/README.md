@@ -6,8 +6,10 @@
 
 - **[naming/](./naming/README.md)** — 名前を付けるあらゆる場面と、名前の付いたものへ中身を足す場面で守る標準。判断基準（対象を問わない原則の core、対象種別ごとの file・method、語ごとの misreadable_words）と、手段（索引の what_to_try、検算の reverse_translation、レビューの review）を持つ。
 - **[entity_modeling/](./entity_modeling/README.md)** — エンティティ設計の判断基準。
-- **domain_driven_design/** — ドメイン駆動設計を採用する repository の基本。repository の context の宣言がある時だけ当てる。
-  - [core.md](./domain_driven_design/core.md) — 採用していると言える三つの状態、層ごとに置くもの・置かないもの、新しい code の置き場の決め方、module の構成を設計で合意すること。正統に則っているかは論点にしない。
+- **[domain_driven_design/](./domain_driven_design/README.md)** — ドメイン駆動設計を採用する repository の基本。repository の context の宣言がある時だけ当てる。当てる条件と、各 file を開く場面は、群の README が持つ。
+  - [adoption.md](./domain_driven_design/adoption.md) — 採用していると言える三つの状態と、その恩恵。正統に則っているかは論点にしない。
+  - [layers.md](./domain_driven_design/layers.md) — 層ごとに置くもの・置かないもの、新しい code の置き場の決め方、層で書いた失敗。
+  - [module_agreement.md](./domain_driven_design/module_agreement.md) — module の追加・分割・名前・境界を、設計で合意してから作ること。
 - **[code_structure_patterns/](./code_structure_patterns/README.md)** — 作業ごとに決めた code の構成のうち、repository を問わず使える部分の型。当てはまる型を構成の最初の案にし、型との差分だけを論点にする。型を足す・直す経路と、型の一覧を持つ。
 - **development_flow/** — 開発の進め方の判断基準。
   - [branch_pr_issue.md](./development_flow/branch_pr_issue.md) — branch・PR・issue の対応と、merge が何を終わらせるか。
@@ -68,6 +70,6 @@ docs を書くことも開発の一部だが、**書き方**の標準は `docume
 
 読み切れないなら、file を増やす前に参照契約自体を見直す。数値上限は置かない。分量が file 数に比例しないためである。
 
-現在は 31 file・約 157KB である（`naming/` に README・core・file・method・what_to_try・reverse_translation・review・misreadable_words、`entity_modeling/` に README・core・evacuation、`domain_driven_design/` に core、`code_structure_patterns/` に README・external_ai_request、`development_flow/` に branch_pr_issue・work_scope・build_depth・incremental_consistency・version_upgrade、`infrastructure/` に log_retention・log_role・change_verification・database_separation・reference_implementation・review_environment・cost_judgment・decommissioning・image_build・terraform/modules・terraform/syntax_by_version、この README）。
+現在は 34 file・約 159KB である（`naming/` に README・core・file・method・what_to_try・reverse_translation・review・misreadable_words、`entity_modeling/` に README・core・evacuation、`domain_driven_design/` に README・adoption・layers・module_agreement、`code_structure_patterns/` に README・external_ai_request、`development_flow/` に branch_pr_issue・work_scope・build_depth・incremental_consistency・version_upgrade、`infrastructure/` に log_retention・log_role・change_verification・database_separation・reference_implementation・review_environment・cost_judgment・decommissioning・image_build・terraform/modules・terraform/syntax_by_version、この README）。
 
 このうち `naming/` の手段（`what_to_try.md`、`reverse_translation.md`、`review.md`）は、名前を作る場面・評価する場面でのみ引く。判断基準（`core.md`、`file.md`、`method.md`）とは使う場面が違うが、**「詰まったときだけ読む」という例外を設けない**。例外を設けると「詰まっているか」の判定が入り、詰まっていることに気づいていない状態で標準に触れないまま進む経路ができる。判定を挟まないことがこの契約の目的である。

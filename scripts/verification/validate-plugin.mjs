@@ -2156,14 +2156,21 @@ requireText(skillPath("task-design/SKILL.md"), "議論だけを別child agentへ
 for (const expected of ["作業指示、設計合意、工程移行の確認、command実行権限、公開許可", "設計合意や公開許可ではない", "合意に依存する実装を保留", "保存prefixがあっても公開しない"]) requireText(unattended, expected);
 
 // ドメイン駆動設計を採用する repository の基本。context の宣言がある repository だけに当てる。
-const dddCore = docPath("development_standards/domain_driven_design/core.md");
-requireExists(dddCore);
-requireText(dddCore, "`### ドメイン駆動設計の採用` が、採用を宣言している repository だけである。宣言が無い repository には当てない。");
-requireText(dddCore, "### 正統に則っているかを論点にしない");
-requireText(dddCore, "新しい code の置き場は、その code 自身が何をするか（自分で決めること、自分で書き換える data）で決める。呼ぶ先が何をするかでは決めない。");
-requireText(dddCore, "失敗は層で書く。class の種類の名前（service、command）で書くと");
+// 群は、読み手が file を開く場面で分ける。一つの file に話題を集めると、何でも入る入れ物になる。
+const dddReadme = docPath("development_standards/domain_driven_design/README.md");
+const dddAdoption = docPath("development_standards/domain_driven_design/adoption.md");
+const dddLayers = docPath("development_standards/domain_driven_design/layers.md");
+const dddModuleAgreement = docPath("development_standards/domain_driven_design/module_agreement.md");
+requireAbsent(docPath("development_standards/domain_driven_design/core.md"));
+requireText(dddReadme, "`### ドメイン駆動設計の採用` が、採用を宣言している repository だけである。宣言が無い repository には当てない。");
+requireText(dddReadme, "file は、読み手がその file を開く場面で分けている。");
+for (const file of ["adoption.md", "layers.md", "module_agreement.md"]) requireText(dddReadme, `[${file}](./${file})`);
+requireText(dddAdoption, "## 正統に則っているかを論点にしない");
+requireText(dddLayers, "新しい code の置き場は、その code 自身が何をするか（自分で決めること、自分で書き換える data）で決める。呼ぶ先が何をするかでは決めない。");
+requireText(dddLayers, "失敗は層で書く。class の種類の名前（service、command）で書くと");
+requireText(dddModuleAgreement, "module の追加・分割・名前・境界は、table と column と同じく、設計で合意してから作る。");
 requireText(contextTemplate, "### ドメイン駆動設計の採用");
-requireText(docPath("development_standards/README.md"), "[core.md](./domain_driven_design/core.md)");
+requireText(docPath("development_standards/README.md"), "[domain_driven_design/](./domain_driven_design/README.md)");
 
 // 重い container image の build は CI へ任せる。仕組みは各 repository が持ち、標準は規約だけを持つ。
 const imageBuild = docPath("development_standards/infrastructure/image_build.md");
@@ -2245,8 +2252,8 @@ requireText(docPath("development_standards/infrastructure/cost_judgment.md"), "�
 requireText(skillPath("task-design/templates/outcome-sections/caller-contracts.md"), "- 呼び出し方（名前、入力、結果）を、提供する側の責務と業務の決まりから決めたか。");
 requireText(skillPath("task-design/templates/outcome-sections/caller-contracts.md"), "- 提供する側だけで決めて作れる呼び出し方を、呼び出し元の作りが決まるまで待たせていないか。");
 requireText(docPath("development_standards/development_flow/work_scope.md"), "- 正しい判断のための問い: 「回す理由は、三つの条件のどれか。使う側の作りを待つ理由は、提供する側の中にあるか」。");
-requireText(dddCore, `で、呼び出し方を誰の都合で決めるかは、task-design の完成後の姿の [\`caller-contracts.md\`](${relativeLink(dddCore, skillPath("task-design/templates/outcome-sections/caller-contracts.md"))}) の判断基準が持つ。`);
-forbidText(dddCore, "component_design/provider_and_consumer.md");
+requireText(dddAdoption, `で、呼び出し方を誰の都合で決めるかは、task-design の完成後の姿の [\`caller-contracts.md\`](${relativeLink(dddAdoption, skillPath("task-design/templates/outcome-sections/caller-contracts.md"))}) の判断基準が持つ。`);
+forbidText(dddAdoption, "component_design/provider_and_consumer.md");
 // 「維持規律」の file の数と一覧を、development_standards/ の実際の file と照らす。file を足した時に、数か一覧を直し漏らすと落ちる。
 // 分量（KB）は文書を直すたびに変わるため照らさない。
 {

@@ -88,7 +88,7 @@
 
 ### ドメイン駆動設計の採用
 
-<!-- この repository が `docs/development_standards/domain_driven_design/core.md` の基本に従うかを書く。
+<!-- この repository が `docs/development_standards/domain_driven_design/` の基本に従うかを書く。
      従うなら、この repository の module・directory と、標準の四つの層（domain、application、interface、infrastructure）の対応を書いた文書の path を書く。
      書かれていなければ、task-design はこの基本を当てない -->
 
