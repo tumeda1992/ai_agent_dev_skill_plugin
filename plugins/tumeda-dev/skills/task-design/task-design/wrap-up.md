@@ -41,10 +41,11 @@ reviewに必要な履歴はfull取得を全chunkで補う。
 1. この議論が起きた根本原因、すなわち共有されていなかった知識の前提は何か。
    - 失敗例: 議論の結論であるruleを根本原因として扱い、対症療法にする。
    - 正しい問い: 議論が始まる前に、どちらかが知らなかった、または共有されていなかった設計前提は何か。
-2. その知識はcodeを読めば分かるか、読んでも分からない設計意図か、設計processの不足か。
+2. その知識はcodeを読めば分かるか、読んでも分からない設計意図か、設計processの不足か、repositoryを問わず使えるcodeの構成か。
    - codeを読めば分かる: 既存README等へessenceを提案し、次回のcode readingを省く。
    - codeを読んでも分からない: repositoryの上位architecture document等へ原則を提案する。
    - 設計processの不足: 対応するskillへ、設計時に問うべき問いを提案する。
+   - repositoryを問わず使えるcodeの構成: 前例の無い構成を論点を重ねて決めた議論なら、pluginの[codeの構成の型](../../../docs/development_standards/code_structure_patterns/README.md)の候補として利用者へ示し、合意を得て`escalate-plugin-skill-fix`で渡す。
 3. どこに書けば次回この議論が不要になるか。変更はユーザー合意後だけ行う。
    - 既存の file へ書くなら、その file の範囲に入るかを [`naming/core.md` の「中身を足す前に、名前が約束する範囲に入るかを確かめる」](../../../docs/development_standards/naming/core.md#中身を足す前に名前が約束する範囲に入るかを確かめる) で確かめてから提案する。
 

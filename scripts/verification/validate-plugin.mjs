@@ -95,7 +95,7 @@ const codexManifest = readJson(codexManifestPath);
 const claudeManifest = readJson(claudeManifestPath);
 const marketplace = readJson(".claude-plugin/marketplace.json");
 const codexMarketplace = readJson(".agents/plugins/marketplace.json");
-const expectedRelease = "10.4.0";
+const expectedRelease = "10.4.1";
 const claudePlugin = marketplace?.plugins?.find(
   (plugin) => plugin.name === "tumeda-dev",
 );
@@ -1701,6 +1701,13 @@ forbidText(taskDesignSkill, "この時点ではdiscussion fileの論点・提案
 for (const expected of ["taskやphaseの完了、executorの停止、作業の再開のたびには依頼しない", "確かめ直して状態が変わらない時は、利用者へ何も伝えない"]) requireText(pendingEscalations, expected);
 forbidText(skillPath("tasklist-executor/SKILL.md"), "task／phaseの既存完了条件を実測して次へ進む時は", "taskごとの保留の確かめ直し");
 requireText(taskDesignWrapUp, "task-designが依頼するのは、plan無しで元作業全体を完了する時だけ");
+// code の構成の型の群と最初の型が在り、development_standards の群の一覧から辿れる。
+const codeStructurePatterns = docPath("development_standards/code_structure_patterns/README.md");
+requireExists(codeStructurePatterns);
+requireExists(docPath("development_standards/code_structure_patterns/external_ai_request.md"));
+requireText(docPath("development_standards/README.md"), "**[code_structure_patterns/](./code_structure_patterns/README.md)**");
+// 型を足す候補に設計の締めくくりで気づくよう、再発防止reviewの問い2に行き先として置く。
+requireText(taskDesignWrapUp, `   - repositoryを問わず使えるcodeの構成: 前例の無い構成を論点を重ねて決めた議論なら、pluginの[codeの構成の型](${relativeLink(taskDesignWrapUp, codeStructurePatterns)})の候補として利用者へ示し、合意を得て\`escalate-plugin-skill-fix\`で渡す。`);
 requireText(advanceRoadmapSkill, "このskillが依頼するのは、roadmap全体を完了する時だけ");
 requireText(callerContract, "起動する側が依頼するのは、元作業全体を完了する時だけ");
 for (const relativePath of [taskDesignWrapUp, advanceRoadmapSkill, callerContract]) {
