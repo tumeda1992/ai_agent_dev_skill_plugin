@@ -1713,6 +1713,9 @@ const workScope = docPath("development_standards/development_flow/work_scope.md"
 requireText(workScope, "## 目的は、本番で運用できる形までを含む");
 requireText(workScope, "範囲の一部を別の作業へ回す案を作る前に、依頼の本懐（その作業が果たすべき核）を一文で言い、回すものが本懐に入らないことを確かめる。");
 requireText(skillPath("task-design/SKILL.md"), `作業の範囲は [\`work_scope.md\`](${relativeLink(skillPath("task-design/SKILL.md"), workScope)}) の「目的は、本番で運用できる形までを含む」が決める`);
+// 案を比べるための確かめは、比べる全ての案に同じ条件で当てる。
+const makingOptions = docPath("think_standards/making_and_choosing_options.md");
+requireText(makingOptions, "## 補助: 案を比べるための確かめは、比べる全ての案に同じ条件で当てる");
 // 作り込みの深さの既定と、骨子で止めてよい時・微修正を重ねてよい時を、開発の進め方の群に置き、群の一覧から辿れる。
 requireExists(docPath("development_standards/development_flow/build_depth.md"));
 requireText(docPath("development_standards/README.md"), "[build_depth.md](./development_flow/build_depth.md)");
