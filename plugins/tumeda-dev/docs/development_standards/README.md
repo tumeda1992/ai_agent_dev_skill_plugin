@@ -32,6 +32,7 @@
   - [image_build.md](./infrastructure/image_build.md) — container image を手元で build するか、repository の CI で build するか。重い build は CI へ任せ、仕組みは各 repository が持つ。技術検証で使う時は、push の前に合意を取り、終わったら片付け、push の権限を名前で絞る。
   - [terraform/modules.md](./infrastructure/terraform/modules.md) — Terraform の module を意味のある単位でまとめる。作る順に制約がある resource は、module の切り替えではなく、PR と apply の順で入れる。
   - [terraform/syntax_by_version.md](./infrastructure/terraform/syntax_by_version.md) — Terraform と provider の版によって推奨される書き方が変わる項目（S3 backend の lock、子 module の `import` ブロック）。使う版に合った書き方を、確かめた版と出典付きで引く。
+  - [terraform/version_pinning.md](./infrastructure/terraform/version_pinning.md) — Terraform の CLI、provider、CI で Terraform を入れる action の版を、repository の file で固定する。lock file を commit して CI では書き換えず、配布元で問題が報じられた時は版を上げない。
 
 ## この群の引き方
 
@@ -73,6 +74,6 @@ docs を書くことも開発の一部だが、**書き方**の標準は `docume
 
 読み切れないなら、file を増やす前に参照契約自体を見直す。数値上限は置かない。分量が file 数に比例しないためである。
 
-現在は 38 file・約 173KB である（`naming/` に README・core・file・method・what_to_try・reverse_translation・review・misreadable_words、`entity_modeling/` に README・core・table_mapping・evacuation、`domain_driven_design/` に README・adoption・layers・module_agreement・external_services、`code_structure_patterns/` に README・external_ai_request、`development_flow/` に branch_pr_issue・work_scope・build_depth・incremental_consistency・version_upgrade、`infrastructure/` に log_retention・log_role・change_verification・database_separation・reference_implementation・review_environment・cost_judgment・decommissioning・image_build・terraform/modules・terraform/syntax_by_version、直下に module・object_fields、この README）。
+現在は 39 file・約 180KB である（`naming/` に README・core・file・method・what_to_try・reverse_translation・review・misreadable_words、`entity_modeling/` に README・core・table_mapping・evacuation、`domain_driven_design/` に README・adoption・layers・module_agreement・external_services、`code_structure_patterns/` に README・external_ai_request、`development_flow/` に branch_pr_issue・work_scope・build_depth・incremental_consistency・version_upgrade、`infrastructure/` に log_retention・log_role・change_verification・database_separation・reference_implementation・review_environment・cost_judgment・decommissioning・image_build・terraform/modules・terraform/syntax_by_version・terraform/version_pinning、直下に module・object_fields、この README）。
 
 このうち `naming/` の手段（`what_to_try.md`、`reverse_translation.md`、`review.md`）は、名前を作る場面・評価する場面でのみ引く。判断基準（`core.md`、`file.md`、`method.md`）とは使う場面が違うが、**「詰まったときだけ読む」という例外を設けない**。例外を設けると「詰まっているか」の判定が入り、詰まっていることに気づいていない状態で標準に触れないまま進む経路ができる。判定を挟まないことがこの契約の目的である。

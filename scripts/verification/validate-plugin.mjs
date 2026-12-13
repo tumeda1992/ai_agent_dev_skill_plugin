@@ -95,7 +95,7 @@ const codexManifest = readJson(codexManifestPath);
 const claudeManifest = readJson(claudeManifestPath);
 const marketplace = readJson(".claude-plugin/marketplace.json");
 const codexMarketplace = readJson(".agents/plugins/marketplace.json");
-const expectedRelease = "10.4.3";
+const expectedRelease = "10.4.4";
 const claudePlugin = marketplace?.plugins?.find(
   (plugin) => plugin.name === "tumeda-dev",
 );
@@ -2276,6 +2276,27 @@ for (const expected of [
   "項目を足す時は、利用先で実際に指摘・訂正が起きたものだけを足す。",
 ]) {
   requireText(terraformSyntaxByVersion, expected);
+}
+// Terraform の版の固定（CLI・action・provider の lock file・配布元で問題が報じられた時）。
+const terraformVersionPinning = docPath("development_standards/infrastructure/terraform/version_pinning.md");
+requireExists(terraformVersionPinning);
+requireText(docPath("development_standards/README.md"), "[terraform/version_pinning.md](./infrastructure/terraform/version_pinning.md)");
+requireOrderedText(terraformVersionPinning, ["## 固定する理由", "## CLI の版を一つに固定する", "## CI で Terraform を入れる action を commit の SHA で固定する", "## provider の lock file を commit し、CI では書き換えない", "## 配布元で問題が報じられた時", "## やってしまいがちな失敗"], "版の固定の節の順");
+for (const expected of [
+  "版を上げる手順は [version の上げ方](../../development_flow/version_upgrade.md) が持つ。",
+  "`required_version` は、その code が動く版の範囲（`>= 1.11` 等）を書くものであり、動かす版を一つに決めない。",
+  "CI の `terraform init` には `-lockfile=readonly` を付ける。",
+  "配布元が対処の完了を公表するまで、CLI、provider、action の版を上げない。",
+]) {
+  requireText(terraformVersionPinning, expected);
+}
+// 件数で課金されるものの数え方（Secrets Manager の例）と、「写さない」の例外。
+for (const expected of [
+  "件数で課金されるものは、何を一件と数えるかを確かめてから費用を示す。",
+  "一つの secret に key と値を JSON でいくつ入れても、secret 一つの料金である。",
+  "ただし、何を一件と数えるか（課金の単位）は、聞き手が実際に読み違えた service に限り、上の「課金の型を分けて考える」に例として持つ。額は持たない。",
+]) {
+  requireText(docPath("development_standards/infrastructure/cost_judgment.md"), expected);
 }
 // 案を比べる・選ぶ・示す時の補助。
 for (const expected of ["## 補助: 相手の案は、欠けを埋めた一番強い形と比べる", "## 補助: 技術の選択は、後続に強いる依存まで辿って比べる", "## 補助: 提案は、何が困るかの具体から書く"]) requireText(thinkStandardsPath("making_and_choosing_options.md"), expected);
