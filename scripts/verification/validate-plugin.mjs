@@ -2277,6 +2277,19 @@ for (const expected of [
 ]) {
   requireText(terraformSyntaxByVersion, expected);
 }
+// Terraform の版の固定（CLI・action・provider の lock file・配布元で問題が報じられた時）。
+const terraformVersionPinning = docPath("development_standards/infrastructure/terraform/version_pinning.md");
+requireExists(terraformVersionPinning);
+requireText(docPath("development_standards/README.md"), "[terraform/version_pinning.md](./infrastructure/terraform/version_pinning.md)");
+requireOrderedText(terraformVersionPinning, ["## 固定する理由", "## CLI の版を一つに固定する", "## CI で Terraform を入れる action を commit の SHA で固定する", "## provider の lock file を commit し、CI では書き換えない", "## 配布元で問題が報じられた時", "## やってしまいがちな失敗"], "版の固定の節の順");
+for (const expected of [
+  "版を上げる手順は [version の上げ方](../../development_flow/version_upgrade.md) が持つ。",
+  "`required_version` は、その code が動く版の範囲（`>= 1.11` 等）を書くものであり、動かす版を一つに決めない。",
+  "CI の `terraform init` には `-lockfile=readonly` を付ける。",
+  "配布元が対処の完了を公表するまで、CLI、provider、action の版を上げない。",
+]) {
+  requireText(terraformVersionPinning, expected);
+}
 // 件数で課金されるものの数え方（Secrets Manager の例）と、「写さない」の例外。
 for (const expected of [
   "件数で課金されるものは、何を一件と数えるかを確かめてから費用を示す。",
