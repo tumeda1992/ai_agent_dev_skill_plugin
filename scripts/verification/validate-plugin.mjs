@@ -2161,16 +2161,24 @@ const dddReadme = docPath("development_standards/domain_driven_design/README.md"
 const dddAdoption = docPath("development_standards/domain_driven_design/adoption.md");
 const dddLayers = docPath("development_standards/domain_driven_design/layers.md");
 const dddModuleAgreement = docPath("development_standards/domain_driven_design/module_agreement.md");
+const dddExternalServices = docPath("development_standards/domain_driven_design/external_services.md");
 requireAbsent(docPath("development_standards/domain_driven_design/core.md"));
 requireText(dddReadme, "`### ドメイン駆動設計の採用` が、採用を宣言している repository だけである。宣言が無い repository には当てない。");
 requireText(dddReadme, "file は、読み手がその file を開く場面で分けている。");
-for (const file of ["adoption.md", "layers.md", "module_agreement.md"]) requireText(dddReadme, `[${file}](./${file})`);
+for (const file of ["adoption.md", "layers.md", "module_agreement.md", "external_services.md"]) requireText(dddReadme, `[${file}](./${file})`);
 requireText(dddAdoption, "## 正統に則っているかを論点にしない");
 requireText(dddLayers, "新しい code の置き場は、その code 自身が何をするか（自分で決めること、自分で書き換える data）で決める。呼ぶ先が何をするかでは決めない。");
 requireText(dddLayers, "失敗は層で書く。class の種類の名前（service、command）で書くと");
 requireText(dddModuleAgreement, "module の追加・分割・名前・境界は、table と column と同じく、設計で合意してから作る。");
 requireText(contextTemplate, "### ドメイン駆動設計の採用");
 requireText(docPath("development_standards/README.md"), "[domain_driven_design/](./domain_driven_design/README.md)");
+
+// 外の service への依頼を組む code と応答を読む code は infrastructure に置く。表の語（外部 API の呼び方）を、呼ぶことだけと読ませない。
+requireText(dddLayers, "外部 API の呼び方（依頼を組むこと、応答を読んで値に直すことを含む）");
+requireText(dddLayers, "外部 API の呼び出し（依頼を組み、応答を読んで domain の値に直すまで）");
+requireText(dddLayers, "[external_services.md](./external_services.md)");
+requireText(dddExternalServices, "## 外の service への依頼と応答の読み取りが、domain 層・application 層に入る");
+requireText(dddExternalServices, "呼ぶ外の service が決めたなら、その code は infrastructure に置く");
 
 // 重い container image の build は CI へ任せる。仕組みは各 repository が持ち、標準は規約だけを持つ。
 const imageBuild = docPath("development_standards/infrastructure/image_build.md");

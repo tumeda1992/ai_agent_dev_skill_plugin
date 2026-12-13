@@ -6,10 +6,12 @@
 
 | 層 | 置くもの | 置かないもの | 依存してよい先 |
 | --- | --- | --- | --- |
-| domain | 業務の決まり。entity、value object、業務の判断をする method、業務の操作（作る・変える）の入口、repository の interface | HTTP・CLI・job からの呼ばれ方の扱い、DB の具体的な読み書き、外部 API の呼び方 | 同じ層の、他の module が公開しているもの |
+| domain | 業務の決まり。entity、value object、業務の判断をする method、業務の操作（作る・変える）の入口、repository の interface | HTTP・CLI・job からの呼ばれ方の扱い、DB の具体的な読み書き、外部 API の呼び方（依頼を組むこと、応答を読んで値に直すことを含む） | 同じ層の、他の module が公開しているもの |
 | application | 一つの利用の場面を、domain の振る舞いを組み合わせて進める手順。transaction の境界 | 業務の判断 | domain |
 | interface | 外からの入口（HTTP の handler、CLI、job の handler）。入力の形を変換し、application か domain を呼び、結果を外の形で返す | 業務の判断 | application、domain |
-| infrastructure | DB の読み書き、外部 API の呼び出し。domain にある repository の interface の実装 | 業務の判断 | domain（実装する interface） |
+| infrastructure | DB の読み書き、外部 API の呼び出し（依頼を組み、応答を読んで domain の値に直すまで）。domain にある repository の interface の実装 | 業務の判断 | domain（実装する interface、作る値） |
+
+外の service を呼ぶ code（依頼を組む code、応答を読む code）の置き場の詳しい決まりは、[external_services.md](./external_services.md) が持つ。
 
 application 層を持たず、interface 層から domain 層を直接呼ぶ repository もある。どの directory がどの層に当たるかは、repository の宣言が指す文書が持つ。
 

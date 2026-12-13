@@ -15,3 +15,4 @@ file は、読み手がその file を開く場面で分けている。中身を
 - [adoption.md](./adoption.md) — 採用していると言える三つの状態と、その恩恵（何のためか）。正統に則っているかは論点にしない。採用しているかを判断する時、指摘を論点にするかを決める時に開く。
 - [layers.md](./layers.md) — 層ごとに置くもの・置かないもの、新しい code の置き場の決め方、層で書いた失敗。code の置き場を決める時に開く。
 - [module_agreement.md](./module_agreement.md) — module の追加・分割・名前・境界を、設計で合意してから作ること。module を足す・分ける設計の時に開く。
+- [external_services.md](./external_services.md) — 外の service を呼ぶ code（依頼を組む code、応答を読む code）の置き場。外の service を呼ぶ code の置き場を決める時に開く。
