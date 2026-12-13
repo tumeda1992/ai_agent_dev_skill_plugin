@@ -2302,9 +2302,10 @@ requireText(entityModelingReadme, "1. **「この判断は、エンティティ�
 requireText(entityModelingReadme, "| [table_mapping.md](./table_mapping.md) |");
 const dataSection = skillPath("task-design/templates/outcome-sections/data.md");
 requireText(dataSection, `table を一つにするか分けるかを、[\`entity_modeling/table_mapping.md\`](${relativeLink(dataSection, entityTableMapping)}) を読んで決めたか。`);
-// 読み違えの形の置き場は、doc-enricher の手順 6 の範囲の照合で決める。
+// 読み違えの形の置き場は、doc-enricher の手順 6 の範囲の照合で決める。引き渡された中身が合意済みでも、置き場は未合意として扱う。
 requireText(skillPath("doc-enricher/SKILL.md"), "「記述へ足す」は変更の種類（読み違えた記述へ、読み違えの形を足す）を決め、足す file を決めない。");
 requireText(skillPath("doc-enricher/SKILL.md"), "作業の型（task-design の完成後の姿の section 等）を、作業の前に必ず読まれる文書と考えて、決まりの本体を置く");
+requireText(skillPath("escalate-plugin-skill-fix/SKILL.md"), "中身が元の作業で合意済みでも、plugin のどこに置くか（file、節、索引の並び）と、置き場に合わせた文面は、利用者の原文で置き場まで確かめられない限り未合意として扱う。");
 // 「維持規律」の file の数と一覧を、development_standards/ の実際の file と照らす。file を足した時に、数か一覧を直し漏らすと落ちる。
 // 分量（KB）は文書を直すたびに変わるため照らさない。
 {
