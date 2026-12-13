@@ -72,14 +72,15 @@
 
 | 変更 | 参照する design section | 検査 |
 | --- | --- | --- |
-| `plugins/tumeda-dev/docs/think_standards/making_and_choosing_options.md` の「補助: 提案は、何が困るかの具体から書く」の後に、「補助: 提案には、相手が答えるのに要る情報を全て載せる」を合意した文面で足した（引き渡し入力の 4。例の段の名前の〔〕の印だけを外した） | 完成後の姿の 4 | 未（全ての変更の反映後に `document-review` と `validate-plugin.mjs` をまとめて当てる） |
+| `plugins/tumeda-dev/docs/think_standards/making_and_choosing_options.md` の「補助: 提案は、何が困るかの具体から書く」の後に、「補助: 提案には、相手が答えるのに要る情報を全て載せる」を合意した文面で足した（引き渡し入力の 4。例の段の名前の〔〕の印だけを外した） | 完成後の姿の 4 | `validate-plugin.mjs` は通った。締めくくりで `document-review` を当てた（[締めくくりの確認](./wrap-up-review.md)） |
 | `plugins/tumeda-dev/docs/think_standards/receiving_feedback.md` の「補助: 利用者の言葉を言い換えて使う時は、原文と並べる」の後に、「補助: 説明の欠けへの指摘には、説明で応える」を合意した文面で足した（引き渡し入力の 5） | 完成後の姿の 5 | 同上 |
-| `work_scope.md` に節「目的は、本番で運用できる形までを含む」を足し、task-design の 3-5 の違反シグナルに読み違えの形と案内を足し、`development_standards/README.md` の索引の行に要旨を足した（議論記録の論点1） | 完成後の姿の 1 | `validate-plugin.mjs` は通った（4・5 と、この変更の検査を足した）。`document-review` は全ての変更の反映後にまとめて当てる |
-| `facilitate-discussion/SKILL.md`・`round-trip.md`・`doc-enricher/SKILL.md` に、合意した決定を書き留める後続の経路と例外を足した（議論記録の論点5） | 完成後の姿の 7 | `validate-plugin.mjs` は通った（検査を足した）。`document-review` と `skill-update-review`（編集後）は全ての変更の反映後にまとめて当てる |
-| `making_and_choosing_options.md` に、案を比べる確かめの補助と、確かめられていない事態への備えの補助を足した。`maintenance-plugin-context/SKILL.md` に instance の役と失敗の形を足した（議論記録の論点2・4・7） | 完成後の姿の 2・6・9 | `validate-plugin.mjs` は通った（検査を足した）。`document-review` と `skill-update-review` は同上 |
-| context の雛形の「開発規約」「テスト方針」の説明を直し、配布 version を 10.4.2 にした（議論記録の論点8・9） | 完成後の姿の 9、MUST の配布 version | `validate-plugin.mjs` は通った（雛形の説明を固定する文と `expectedRelease` を直した）。`document-review` は同上 |
-| `wrap-up.md` に節「planを実行する前に、設計をcommitする」を足し、「記録をcommitへ載せる順序」の場面に足した。task-design の SKILL.md §4 に、論点が 30 に達したら commit を促す段落を足した（議論記録の論点6） | 完成後の姿の 8 | `validate-plugin.mjs` は通った（検査を足した）。`document-review` と `skill-update-review` は同上 |
-| `development_flow/build_depth.md` を作り、`development_standards/README.md` の一覧に行を足し、「維持規律」の数を 31 file・約 157KB に直した（前の作業の直し漏れの 2 file を含む）（議論記録の論点3） | 完成後の姿の 3 | `validate-plugin.mjs` は通った（file と行の検査を足し、数の期待値を直した）。`document-review` は同上 |
+| `work_scope.md` に節「目的は、本番で運用できる形までを含む」を足し、task-design の 3-5 の違反シグナルに読み違えの形と案内を足し、`development_standards/README.md` の索引の行に要旨を足した（議論記録の論点1） | 完成後の姿の 1 | `validate-plugin.mjs` は通った（4・5 と、この変更の検査を足した）。締めくくりで `document-review` を当てた（[締めくくりの確認](./wrap-up-review.md)） |
+| `facilitate-discussion/SKILL.md`・`round-trip.md`・`doc-enricher/SKILL.md` に、合意した決定を書き留める後続の経路と例外を足した（議論記録の論点5） | 完成後の姿の 7 | `validate-plugin.mjs` は通った（検査を足した）。締めくくりで `document-review` と `skill-update-review`（編集後）を当てた（[締めくくりの確認](./wrap-up-review.md)） |
+| `making_and_choosing_options.md` に、案を比べる確かめの補助と、確かめられていない事態への備えの補助を足した。`maintenance-plugin-context/SKILL.md` に instance の役と失敗の形を足した（議論記録の論点2・4・7） | 完成後の姿の 2・6・9 | `validate-plugin.mjs` は通った（検査を足した）。締めくくりで `document-review` と `skill-update-review`（編集後）を当てた（同上） |
+| context の雛形の「開発規約」「テスト方針」の説明を直し、配布 version を 10.4.2 にした（議論記録の論点8・9） | 完成後の姿の 9、MUST の配布 version | `validate-plugin.mjs` は通った（雛形の説明を固定する文と `expectedRelease` を直した）。締めくくりで `document-review` を当てた（同上） |
+| `wrap-up.md` に節「planを実行する前に、設計をcommitする」を足し、「記録をcommitへ載せる順序」の場面に足した。task-design の SKILL.md §4 に、論点が 30 に達したら commit を促す段落を足した（議論記録の論点6） | 完成後の姿の 8 | `validate-plugin.mjs` は通った（検査を足した）。締めくくりで `document-review` と `skill-update-review`（編集後）を当てた（同上） |
+| `validate-plugin.mjs` の「維持規律」の数の固定を、数と一覧を `development_standards/` の実際の file と照らす検査に変えた（締めくくりの確認で出た提案に、利用者が合意） | 完成後の姿の 3 | `validate-plugin.mjs` は通った。仮の file を一つ足すと、数と一覧の二つで落ちた（[締めくくりの確認](./wrap-up-review.md)） |
+| `development_flow/build_depth.md` を作り、`development_standards/README.md` の一覧に行を足し、「維持規律」の数を 31 file・約 157KB に直した（前の作業の直し漏れの 2 file を含む）（議論記録の論点3） | 完成後の姿の 3 | `validate-plugin.mjs` は通った（file と行の検査を足し、数の期待値を直した）。締めくくりで `document-review` を当てた（同上） |
 
 ### 設計中に反映する、他の判断を待っている変更
 
