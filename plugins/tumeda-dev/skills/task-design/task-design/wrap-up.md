@@ -77,7 +77,7 @@ ready resultの照合後、作業の再開時には依頼しない。返却resul
 
 ### 記録をcommitへ載せる順序
 
-作業の記録を「記録」として一括りにせず、確定した時点で変更の前後へ分ける。分割軸は何がいつ確定したかであり、`.design-records/`配下という置き場所ではない。この規則は、plan無しの公開でも、tasklistのcommit section（[`tasklist-design.md`の「実装後feedbackと公開action」](tasklist-design.md#実装後feedbackと公開action)）でも使う。
+作業の記録を「記録」として一括りにせず、確定した時点で変更の前後へ分ける。分割軸は何がいつ確定したかであり、`.design-records/`配下という置き場所ではない。この規則は、plan無しの公開でも、planを実行する前のcommitでも、tasklistのcommit section（[`tasklist-design.md`の「実装後feedbackと公開action」](tasklist-design.md#実装後feedbackと公開action)）でも使う。
 
 1. `design.md`、`requirements.md`、`task-design-discussion.md`、`discussion.md` — 変更を行う前に確定する。対応する変更commitより前へ置く。
 2. tasklistが指示した成果物変更、またはtask-design内で適用した成果物変更 — 変更commit。
@@ -92,6 +92,18 @@ ready resultの照合後、作業の再開時には依頼しない。返却resul
 - やってしまいがちな行動: 作業の記録を`.design-records/`配下という置き場所で括り、最後の一commitへまとめる
 - それをやると何が起きるか: 合意が変更より後に記録された履歴になる。どの変更がどの合意に基づくかを、後から読む人がfile全体を突き合わせないと辿れない
 - 正しい判断のための問い: 「この作業の記録は、対応する変更より前に確定したか、後に確定したか？」
+
+## planを実行する前に、設計をcommitする
+
+`tasklist_ready | roadmap_ready`では、締めくくりの確認を終えた後、実行を始めてよいかを確かめる前に、まだcommitしていない設計の変更へ`plan-commits`を当て、commitの計画を示す。利用者のokを受けてからcommitする。対象は、`design.md`、議論記録、`tasklist.md`または`roadmap.md`、task-design内で適用した変更、締めくくりの確認で書き足した記録である。
+
+- commitする条件は、plan無しの公開と同じく[`tasklist-design.md`の「実装後feedbackと公開action」](tasklist-design.md#実装後feedbackと公開action)に従う。
+- 記録の分け方は、上の「記録をcommitへ載せる順序」に従う。
+- pushとPRは、ここでは行わない。
+
+設計を終えた時に毎回commitするため、設計の途中で区切りよくcommitすること（SKILL.md「discussionを開始する時と返却後」の、論点が30に達した時）は、同じ流れを早めに行うだけになる。plan無しで終える時は、上の「`planless_complete`を完了する」の公開が同じ役を持つ。planの実行の中のcommitは、実装の変更と、実行の後に確定する記録（`tasklist.md`のcheckbox、`implementation_review.md`）を扱う。
+
+commitの計画と、実行を始めてよいかの確認は、同じmessageで示してよい。返事は別々に読み、commitの計画へのokを、実行を始めることの承認と読み替えない。
 
 ## 実行を始めてよいかを確かめる
 

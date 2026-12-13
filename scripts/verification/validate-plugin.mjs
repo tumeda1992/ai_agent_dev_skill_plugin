@@ -95,7 +95,7 @@ const codexManifest = readJson(codexManifestPath);
 const claudeManifest = readJson(claudeManifestPath);
 const marketplace = readJson(".claude-plugin/marketplace.json");
 const codexMarketplace = readJson(".agents/plugins/marketplace.json");
-const expectedRelease = "10.4.1";
+const expectedRelease = "10.4.2";
 const claudePlugin = marketplace?.plugins?.find(
   (plugin) => plugin.name === "tumeda-dev",
 );
@@ -1411,8 +1411,8 @@ for (const guide of [
   "<!-- commit、push、PRをtasklistへ含められる条件、remote、branch規約。公開を常に要求する記述にはしない -->",
   "<!-- 例: `AGENTS.md`。skill が読むべき instruction file と役割を記載 -->",
   "<!-- 例: `docs/architecture.md`。設計意図・責務境界を知る文書だけ記載 -->",
-  "<!-- 例: `docs/development/formatting.md`。命名、formatting、test 方針などを記載 -->",
-  "<!-- 例: test の配置・命名・必須範囲を記載。実行 command は書かない -->",
+  "<!-- 例: `docs/development/formatting.md`。命名、formatting 等の規約を書いた repository の文書の path と、その文書が扱う範囲を記載。規約そのものは repository の文書に置き、ここへ写さない -->",
+  "<!-- 例: `docs/development/testing.md`。test の配置・命名・必須範囲を書いた repository の文書の path と、その文書が扱う範囲を記載。方針そのものは repository の文書に置き、ここへ写さない。実行 command は書かない -->",
   "<!-- 例: package test suite を実行する command と前提条件を記載 -->",
   "<!-- 例: repository 全体の lint / format check command と前提条件を記載 -->",
 ]) {
@@ -1708,6 +1708,36 @@ requireExists(docPath("development_standards/code_structure_patterns/external_ai
 requireText(docPath("development_standards/README.md"), "**[code_structure_patterns/](./code_structure_patterns/README.md)**");
 // 型を足す候補に設計の締めくくりで気づくよう、再発防止reviewの問い2に行き先として置く。
 requireText(taskDesignWrapUp, `   - repositoryを問わず使えるcodeの構成: 前例の無い構成を論点を重ねて決めた議論なら、pluginの[codeの構成の型](${relativeLink(taskDesignWrapUp, codeStructurePatterns)})の候補として利用者へ示し、合意を得て\`escalate-plugin-skill-fix\`で渡す。`);
+// 依頼が制限しない限り、作業の目的は本番で運用できる形までを含み、作業の核を別の作業へ回さない。3-5 の読み違えから作業の範囲の標準へ案内する。
+const workScope = docPath("development_standards/development_flow/work_scope.md");
+requireText(workScope, "## 目的は、本番で運用できる形までを含む");
+requireText(workScope, "範囲の一部を別の作業へ回す案を作る前に、依頼の本懐（その作業が果たすべき核）を一文で言い、回すものが本懐に入らないことを確かめる。");
+requireText(skillPath("task-design/SKILL.md"), `作業の範囲は [\`work_scope.md\`](${relativeLink(skillPath("task-design/SKILL.md"), workScope)}) の「目的は、本番で運用できる形までを含む」が決める`);
+// 合意した決定を書き留める後続は、別の往復で問わずに適用して報告する。origin review と doc-enricher の承認もこれに合わせる。
+requireText(skillPath("facilitate-discussion/SKILL.md"), "- 合意した決定を書き留める後続: ");
+requireText(skillPath("facilitate-discussion/SKILL.md"), "決定に無い判断を含む候補だけを、`doc-enricher`の承認gateに従って");
+requireText(skillPath("facilitate-discussion/round-trip.md"), "ここで問うのは、決定に無い判断である。");
+requireText(skillPath("doc-enricher/SKILL.md"), "- 例外は、`facilitate-discussion`の決定の後のreview（origin review）で、");
+// 案を比べるための確かめは、比べる全ての案に同じ条件で当てる。
+const makingOptions = docPath("think_standards/making_and_choosing_options.md");
+requireText(makingOptions, "## 補助: 案を比べるための確かめは、比べる全ての案に同じ条件で当てる");
+// 確かめられていない事態への備えは、起きてから作る費用と比べてから作る。確かめられた障害は作業の範囲の標準へ案内する。
+requireText(makingOptions, "## 補助: 確かめられていない事態への備えは、起きてから作る費用と比べてから作る");
+requireText(makingOptions, `[作業の範囲](${relativeLink(makingOptions, workScope)})の「目的は、本番で運用できる形までを含む」`);
+// repository の context は plugin の skill が求めた情報の差し込み場所であり、repository の決まりを置く場所ではない。
+requireText(skillPath("maintenance-plugin-context/SKILL.md"), "instanceは、pluginのskillが求めた情報（雛形の節が求める事実と、consumerが必要理由を添えて求めた事実）を差し込む場所である。");
+// plan を実行する前に設計を commit し、設計の途中では記録を変えた論点が 30 に達したら commit を促す。
+requireText(skillPath("task-design/wrap-up.md"), "## planを実行する前に、設計をcommitする");
+requireText(skillPath("task-design/wrap-up.md"), "この規則は、plan無しの公開でも、planを実行する前のcommitでも、");
+requireText(skillPath("task-design/SKILL.md"), "前のcommitの後に記録を変えた論点が30に達したら、決定の反映と再評価を終えた切れ目で、");
+requireText(skillPath("task-design/SKILL.md"), "[`wrap-up.md`の「planを実行する前に、設計をcommitする」](wrap-up.md#planを実行する前に設計をcommitする)");
+// 作り込みの深さの既定と、骨子で止めてよい時・微修正を重ねてよい時を、開発の進め方の群に置き、群の一覧から辿れる。
+requireExists(docPath("development_standards/development_flow/build_depth.md"));
+requireText(docPath("development_standards/README.md"), "[build_depth.md](./development_flow/build_depth.md)");
+// 提案には、相手が答えるのに要る情報を全て載せる。案を作る場面の標準に置く。
+requireText(docPath("think_standards/making_and_choosing_options.md"), "## 補助: 提案には、相手が答えるのに要る情報を全て載せる");
+// 説明の欠けへの指摘には、説明で応える。指摘を受ける場面の標準に置く。
+requireText(docPath("think_standards/receiving_feedback.md"), "## 補助: 説明の欠けへの指摘には、説明で応える");
 requireText(advanceRoadmapSkill, "このskillが依頼するのは、roadmap全体を完了する時だけ");
 requireText(callerContract, "起動する側が依頼するのは、元作業全体を完了する時だけ");
 for (const relativePath of [taskDesignWrapUp, advanceRoadmapSkill, callerContract]) {
@@ -2217,7 +2247,30 @@ requireText(skillPath("task-design/templates/outcome-sections/caller-contracts.m
 requireText(docPath("development_standards/development_flow/work_scope.md"), "- 正しい判断のための問い: 「回す理由は、三つの条件のどれか。使う側の作りを待つ理由は、提供する側の中にあるか」。");
 requireText(dddCore, `で、呼び出し方を誰の都合で決めるかは、task-design の完成後の姿の [\`caller-contracts.md\`](${relativeLink(dddCore, skillPath("task-design/templates/outcome-sections/caller-contracts.md"))}) の判断基準が持つ。`);
 forbidText(dddCore, "component_design/provider_and_consumer.md");
-requireText(docPath("development_standards/README.md"), "現在は 28 file・約 136KB である");
+// 「維持規律」の file の数と一覧を、development_standards/ の実際の file と照らす。file を足した時に、数か一覧を直し漏らすと落ちる。
+// 分量（KB）は文書を直すたびに変わるため照らさない。
+{
+  const standardsReadme = docPath("development_standards/README.md");
+  const standardsFiles = [];
+  const collectStandards = (directory) => {
+    for (const entry of readdirSync(resolve(root, directory), { withFileTypes: true })) {
+      const path = `${directory}/${entry.name}`;
+      if (entry.isDirectory()) collectStandards(path);
+      else if (entry.name.endsWith(".md")) standardsFiles.push(path);
+    }
+  };
+  collectStandards(docPath("development_standards"));
+  const currentLine = read(standardsReadme).split("\n").find((line) => line.startsWith("現在は ")) ?? "";
+  if (!currentLine.startsWith(`現在は ${standardsFiles.length} file・`)) {
+    failures.push(`${standardsReadme}: 「維持規律」の file の数が、実際の ${standardsFiles.length} file と合わない`);
+  }
+  for (const path of standardsFiles) {
+    const name = path.slice(docPath("development_standards/").length).replace(/\.md$/, "");
+    if (!currentLine.includes(name.split("/").at(-1))) {
+      failures.push(`${standardsReadme}: 「維持規律」の一覧に ${name} が無い`);
+    }
+  }
+}
 
 // 新しい file と群を作る前に、既に読まれている文書へ置けないかを確かめ、群の新設は条件に当たる時だけにする。
 requireText(docPath("development_standards/README.md"), "### 新しい file と群を作る前に");
