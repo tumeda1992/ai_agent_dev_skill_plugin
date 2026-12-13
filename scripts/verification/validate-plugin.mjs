@@ -1716,6 +1716,9 @@ requireText(skillPath("task-design/SKILL.md"), `作業の範囲は [\`work_scope
 // 案を比べるための確かめは、比べる全ての案に同じ条件で当てる。
 const makingOptions = docPath("think_standards/making_and_choosing_options.md");
 requireText(makingOptions, "## 補助: 案を比べるための確かめは、比べる全ての案に同じ条件で当てる");
+// 確かめられていない事態への備えは、起きてから作る費用と比べてから作る。確かめられた障害は作業の範囲の標準へ案内する。
+requireText(makingOptions, "## 補助: 確かめられていない事態への備えは、起きてから作る費用と比べてから作る");
+requireText(makingOptions, `[作業の範囲](${relativeLink(makingOptions, workScope)})の「目的は、本番で運用できる形までを含む」`);
 // 作り込みの深さの既定と、骨子で止めてよい時・微修正を重ねてよい時を、開発の進め方の群に置き、群の一覧から辿れる。
 requireExists(docPath("development_standards/development_flow/build_depth.md"));
 requireText(docPath("development_standards/README.md"), "[build_depth.md](./development_flow/build_depth.md)");
