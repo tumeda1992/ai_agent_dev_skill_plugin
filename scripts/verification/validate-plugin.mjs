@@ -2180,6 +2180,10 @@ requireText(dddLayers, "[external_services.md](./external_services.md)");
 requireText(dddExternalServices, "## 外の service への依頼と応答の読み取りが、domain 層・application 層に入る");
 requireText(dddExternalServices, "呼ぶ外の service が決めたなら、その code は infrastructure に置く");
 
+// 判断は、判断が読む属性を持つ object の method にする。entity でない値を理由に外さない。
+requireText(dddLayers, "domain の object（entity、value object、外の応答から直した値）の属性を読んで判断し");
+requireText(dddLayers, "entity でなくても、その object の method にできないか");
+
 // 重い container image の build は CI へ任せる。仕組みは各 repository が持ち、標準は規約だけを持つ。
 const imageBuild = docPath("development_standards/infrastructure/image_build.md");
 requireExists(imageBuild);

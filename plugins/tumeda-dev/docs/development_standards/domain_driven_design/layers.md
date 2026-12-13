@@ -39,7 +39,13 @@ HTTP の handler や CLI に、手順と業務の判断が並ぶ。
 
 ### 業務の決まりが外へ漏れる
 
-application 層や interface 層の object が、entity の属性を読んで判断し、結果を書き戻す（貧血ドメインモデル）。判断は、その属性を持つ entity の method にする。
+application 層や interface 層の object が、domain の object（entity、value object、外の応答から直した値）の属性を読んで判断し、結果を書き戻す（貧血ドメインモデル）。判断は、その属性を持つ object の method にする。
+
+当たらない例: 操作の結果（成功したか）を見て手順を分ける（transaction を戻す、次の段へ進まない）のは、application 層の手順の仕事である。
+
+- やってしまいがちな行動: 判断が読む属性の持ち主が entity でない（外の応答から作った値、計算の途中の値）ことを理由に、「entity の属性」に当たらないと考え、application 層の手順の中で判断する
+- それをやると何が起きるか: 業務の決まりが手順の中に埋まり、同じ判断が要る別の手順へ写すことになる。例えば、AI に調べさせた人物の生年月日が揃わない時に、その人の出来事を調べずに調査を失敗で終える決まりを、application 層の command の中に条件分岐で書いた。生年月日を持つのは AI の出力から作った値で、entity ではなかった
+- 正しい判断のための問い: 「この判断が読む属性を持つ object は何か。entity でなくても、その object の method にできないか」
 
 ### 形だけの module 層
 
