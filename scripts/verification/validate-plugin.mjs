@@ -2277,6 +2277,14 @@ for (const expected of [
 ]) {
   requireText(terraformSyntaxByVersion, expected);
 }
+// 件数で課金されるものの数え方（Secrets Manager の例）と、「写さない」の例外。
+for (const expected of [
+  "件数で課金されるものは、何を一件と数えるかを確かめてから費用を示す。",
+  "一つの secret に key と値を JSON でいくつ入れても、secret 一つの料金である。",
+  "ただし、何を一件と数えるか（課金の単位）は、聞き手が実際に読み違えた service に限り、上の「課金の型を分けて考える」に例として持つ。額は持たない。",
+]) {
+  requireText(docPath("development_standards/infrastructure/cost_judgment.md"), expected);
+}
 // 案を比べる・選ぶ・示す時の補助。
 for (const expected of ["## 補助: 相手の案は、欠けを埋めた一番強い形と比べる", "## 補助: 技術の選択は、後続に強いる依存まで辿って比べる", "## 補助: 提案は、何が困るかの具体から書く"]) requireText(thinkStandardsPath("making_and_choosing_options.md"), expected);
 requireText(docPath("development_standards/infrastructure/cost_judgment.md"), "手段の額には、その手段が後続に強いる別の resource（経路等）の額も含める");
