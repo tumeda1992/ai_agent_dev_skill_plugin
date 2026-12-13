@@ -1411,8 +1411,8 @@ for (const guide of [
   "<!-- commit、push、PRをtasklistへ含められる条件、remote、branch規約。公開を常に要求する記述にはしない -->",
   "<!-- 例: `AGENTS.md`。skill が読むべき instruction file と役割を記載 -->",
   "<!-- 例: `docs/architecture.md`。設計意図・責務境界を知る文書だけ記載 -->",
-  "<!-- 例: `docs/development/formatting.md`。命名、formatting、test 方針などを記載 -->",
-  "<!-- 例: test の配置・命名・必須範囲を記載。実行 command は書かない -->",
+  "<!-- 例: `docs/development/formatting.md`。命名、formatting 等の規約を書いた repository の文書の path と、その文書が扱う範囲を記載。規約そのものは repository の文書に置き、ここへ写さない -->",
+  "<!-- 例: `docs/development/testing.md`。test の配置・命名・必須範囲を書いた repository の文書の path と、その文書が扱う範囲を記載。方針そのものは repository の文書に置き、ここへ写さない。実行 command は書かない -->",
   "<!-- 例: package test suite を実行する command と前提条件を記載 -->",
   "<!-- 例: repository 全体の lint / format check command と前提条件を記載 -->",
 ]) {
@@ -1724,6 +1724,8 @@ requireText(makingOptions, "## 補助: 案を比べるための確かめは、�
 // 確かめられていない事態への備えは、起きてから作る費用と比べてから作る。確かめられた障害は作業の範囲の標準へ案内する。
 requireText(makingOptions, "## 補助: 確かめられていない事態への備えは、起きてから作る費用と比べてから作る");
 requireText(makingOptions, `[作業の範囲](${relativeLink(makingOptions, workScope)})の「目的は、本番で運用できる形までを含む」`);
+// repository の context は plugin の skill が求めた情報の差し込み場所であり、repository の決まりを置く場所ではない。
+requireText(skillPath("maintenance-plugin-context/SKILL.md"), "instanceは、pluginのskillが求めた情報（雛形の節が求める事実と、consumerが必要理由を添えて求めた事実）を差し込む場所である。");
 // plan を実行する前に設計を commit し、設計の途中では記録を変えた論点が 30 に達したら commit を促す。
 requireText(skillPath("task-design/wrap-up.md"), "## planを実行する前に、設計をcommitする");
 requireText(skillPath("task-design/wrap-up.md"), "この規則は、plan無しの公開でも、planを実行する前のcommitでも、");

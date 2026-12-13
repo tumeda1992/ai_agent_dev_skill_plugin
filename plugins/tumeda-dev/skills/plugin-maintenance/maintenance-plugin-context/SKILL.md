@@ -63,6 +63,12 @@ consumer固有情報 ∪ (共通情報 ∩ consumerが直接使う項目)
 
 `共通`には、2つ以上のconsumerが同じ意味・粒度で直接使うrepository factだけを置く。1つのconsumerだけが使うfactは、そのconsumerのH2へ置く。session中の議論、TBD、task状態、skill手順はinstanceへ書かない。
 
+instanceは、pluginのskillが求めた情報（雛形の節が求める事実と、consumerが必要理由を添えて求めた事実）を差し込む場所である。repository固有の決まり（利用者が示した進め方、作業の決まり）を置く場所ではない。skillが求めていない決まりは、instanceへ書かず、repositoryの文書に置いて読ませる。pluginの進め方を変えたい指示なら、`escalate-plugin-skill-fix`で渡す。
+
+- やってしまいがちな行動: 利用者が示した進め方の指示を、repositoryに効く決まりとして、instanceの近そうな節（例: commitの決まりの節）へ書き足す
+- それをやると何が起きるか: instanceがrepositoryの決まりの置き場になり、pluginとのやり取りの場所という役が崩れる。repositoryの文書を読む人や他の道具には届かない。例えば、設計の議論でcommitしていない論点が一定の数に達したらcommitを促してよい、という利用者の指示を、instanceのcommitの項目の下に書いた。利用者に「contextはプラグインとのコミュニケーション場所。contextが求めた情報の差し込み場所であり、リポジトリ固有のローカルルールを差し込む場所じゃない。それはリポジトリ内で配置して読ませるもの」と正された。指示は、pluginの進め方への改善として渡すものだった
+- 正しい判断のための問い: 「これはpluginのskillが求めた情報か。それとも、repositoryの中の文書に置いて読ませる決まりか、pluginへ渡す改善か」
+
 この移行での直接参照項目は次の通り。
 
 | consumer | `共通`から返す項目 |

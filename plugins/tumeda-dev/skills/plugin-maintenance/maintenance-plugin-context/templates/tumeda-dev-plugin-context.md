@@ -99,11 +99,11 @@
 
 ### 開発規約
 
-<!-- 例: `docs/development/formatting.md`。命名、formatting、test 方針などを記載 -->
+<!-- 例: `docs/development/formatting.md`。命名、formatting 等の規約を書いた repository の文書の path と、その文書が扱う範囲を記載。規約そのものは repository の文書に置き、ここへ写さない -->
 
 ### テスト方針
 
-<!-- 例: test の配置・命名・必須範囲を記載。実行 command は書かない -->
+<!-- 例: `docs/development/testing.md`。test の配置・命名・必須範囲を書いた repository の文書の path と、その文書が扱う範囲を記載。方針そのものは repository の文書に置き、ここへ写さない。実行 command は書かない -->
 
 ### 全体 test command
 
