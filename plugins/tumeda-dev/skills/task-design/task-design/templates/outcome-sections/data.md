@@ -41,6 +41,7 @@ case選択のMUST:
 判断基準:
 - 想定する複数のcaseが、その表現で破綻なく入るか。
 - null、空、placeholder、既存値との互換を実装者が決めずに済むか。
+  - 状態や段階によって埋まらない列がある時、table を一つにするか分けるかを、[`entity_modeling/table_mapping.md`](../../../../../docs/development_standards/entity_modeling/table_mapping.md) を読んで決めたか。
 - 操作フローに出る状態の変化と、この行の例が矛盾していないか。
 -->
 

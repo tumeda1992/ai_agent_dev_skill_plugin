@@ -2300,6 +2300,8 @@ forbidText(entityModelingCore, "## §1 エンティティの切り方");
 forbidText(entityTableMapping, "§1");
 requireText(entityModelingReadme, "1. **「この判断は、エンティティが同じでも、table の持ち方で変わるか」**");
 requireText(entityModelingReadme, "| [table_mapping.md](./table_mapping.md) |");
+const dataSection = skillPath("task-design/templates/outcome-sections/data.md");
+requireText(dataSection, `table を一つにするか分けるかを、[\`entity_modeling/table_mapping.md\`](${relativeLink(dataSection, entityTableMapping)}) を読んで決めたか。`);
 // 「維持規律」の file の数と一覧を、development_standards/ の実際の file と照らす。file を足した時に、数か一覧を直し漏らすと落ちる。
 // 分量（KB）は文書を直すたびに変わるため照らさない。
 {
