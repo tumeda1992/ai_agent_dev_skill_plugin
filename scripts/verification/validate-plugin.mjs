@@ -1669,6 +1669,8 @@ requireText(discussionSkill, "> このfeedbackは、提案の選好を変えた�
 forbidText(discussionSkill, "| 原因owner | 判定 | discussionで先に合意するもの |", "内部指示へ切り出した原因ownerの表");
 for (const expected of ["# 原因ownerへ戻し、決定の後にreviewする", "## 原因を分類する", "## 一般則と具体ケースの順", "## 決定の後にreviewする", "| 原因owner | 判定 | discussionで先に合意するもの |"]) requireText(discussionCauseOwner, expected);
 requireText(discussionIteration, "[route-to-cause-owner.md](route-to-cause-owner.md)の決定の後のreviewから追加検討を記録する時も");
+// 引き渡された議論の進め方の6件。読み違えの形を、読み違えた決まりの直後に置く。
+requireText(discussionSkill, "論点のタイトルに対象を並べる時（「AとBとCの入力と結果」等）も、同じ問いを対象の一つずつに当てる。");
 for (const expected of ["next_offset", "needs_full_read", "snapshot", "compare", "全chunk", "独立構成前"]) requireText(discussionRead, expected);
 for (const expected of ["10件を超えた", "最大番号+1", "check-candidate", "原文fileを削除", "自動修復"]) requireText(discussionSplit, expected);
 // 論点の重さで一往復を組み、既決・委託から導ける変更も仮決めとして問う。導出を報告で扱うfileは無くした。
