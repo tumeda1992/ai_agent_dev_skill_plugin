@@ -257,6 +257,8 @@ const discussionIteration = skillPath("facilitate-discussion/iteration.md");
 
 const discussionRecovery = skillPath("facilitate-discussion/record-recovery.md");
 
+const discussionCauseOwner = skillPath("facilitate-discussion/route-to-cause-owner.md");
+
 const discussionMetadata = skillPath("facilitate-discussion/agents/openai.yaml");
 
 const discussionTemplate = skillPath("facilitate-discussion/templates/discussion_entry.md");
@@ -283,7 +285,7 @@ const discussionSupportingFiles = [
   "templates/consideration-records/generalization.md"
 ].map((name) => skillPath("facilitate-discussion/" + name));
 
-for (const p of [discussionSkill, discussionIteration, discussionRecovery, discussionMetadata, discussionTemplate, discussionInternalTemplate, ...discussionSupportingFiles]) requireExists(p);
+for (const p of [discussionSkill, discussionIteration, discussionRecovery, discussionCauseOwner, discussionMetadata, discussionTemplate, discussionInternalTemplate, ...discussionSupportingFiles]) requireExists(p);
 
 for (const p of ["task-design/templates/discussion_entry.md", "steering/templates/discussion_entry.md", "steering/templates/implementation_review.md"]) requireAbsent(skillPath(p));
 
@@ -1660,7 +1662,13 @@ for (const path of newFunctionalFiles) requireExists(path);
 requireText(discussionResolve, "# 議論記録");
 requireText(discussionResolve, "### 解決の完了gate");
 requireText(discussionRead, "末尾提示・原文応答・現在state・親子と根拠を判断する");
-for (const name of ["resolve-discussion.md", "read-discussion.md", "split-discussion.md", "round-trip.md"]) requireText(discussionSkill, name);
+for (const name of ["resolve-discussion.md", "read-discussion.md", "split-discussion.md", "round-trip.md", "route-to-cause-owner.md"]) requireText(discussionSkill, name);
+// 原因の分類から決定の後のreviewまでは内部指示へ切り出し、判定と読む条件だけをSKILL.mdに残す。
+requireText(discussionSkill, "具体案を作る前に [route-to-cause-owner.md](route-to-cause-owner.md) 全文を読み、原因を分類する。");
+requireText(discussionSkill, "> このfeedbackは、提案の選好を変えたのか。それとも提案が依拠していた前提知識の誤りを正したのか。");
+forbidText(discussionSkill, "| 原因owner | 判定 | discussionで先に合意するもの |", "内部指示へ切り出した原因ownerの表");
+for (const expected of ["# 原因ownerへ戻し、決定の後にreviewする", "## 原因を分類する", "## 一般則と具体ケースの順", "## 決定の後にreviewする", "| 原因owner | 判定 | discussionで先に合意するもの |"]) requireText(discussionCauseOwner, expected);
+requireText(discussionIteration, "[route-to-cause-owner.md](route-to-cause-owner.md)の決定の後のreviewから追加検討を記録する時も");
 for (const expected of ["next_offset", "needs_full_read", "snapshot", "compare", "全chunk", "独立構成前"]) requireText(discussionRead, expected);
 for (const expected of ["10件を超えた", "最大番号+1", "check-candidate", "原文fileを削除", "自動修復"]) requireText(discussionSplit, expected);
 // 論点の重さで一往復を組み、既決・委託から導ける変更も仮決めとして問う。導出を報告で扱うfileは無くした。
@@ -1715,7 +1723,7 @@ requireText(workScope, "範囲の一部を別の作業へ回す案を作る前�
 requireText(skillPath("task-design/SKILL.md"), `作業の範囲は [\`work_scope.md\`](${relativeLink(skillPath("task-design/SKILL.md"), workScope)}) の「目的は、本番で運用できる形までを含む」が決める`);
 // 合意した決定を書き留める後続は、別の往復で問わずに適用して報告する。origin review と doc-enricher の承認もこれに合わせる。
 requireText(skillPath("facilitate-discussion/SKILL.md"), "- 合意した決定を書き留める後続: ");
-requireText(skillPath("facilitate-discussion/SKILL.md"), "決定に無い判断を含む候補だけを、`doc-enricher`の承認gateに従って");
+requireText(discussionCauseOwner, "決定に無い判断を含む候補だけを、`doc-enricher`の承認gateに従って");
 requireText(skillPath("facilitate-discussion/round-trip.md"), "ここで問うのは、決定に無い判断である。");
 requireText(skillPath("doc-enricher/SKILL.md"), "- 例外は、`facilitate-discussion`の決定の後のreview（origin review）で、");
 // 案を比べるための確かめは、比べる全ての案に同じ条件で当てる。
@@ -2362,7 +2370,7 @@ requireText(taskDesignWrapUp, "### 見直しの材料を、議論の記録から
 requireText(taskDesignWrapUp, "表の無い締めくくりを完了にしない。");
 requireText(taskDesignWrapUp, "- 判断の問い: 「この候補の一覧は、記録から抜き出したものか、自分の記憶から挙げたものか」");
 requireText(prepareDesignRecordSkill, "- `wrap-up-review.md`: task-designの締めくくりで、議論の記録から抜き出した利用者の訂正と、それぞれを扱った先の表。");
-requireText(skillPath("facilitate-discussion/SKILL.md"), "今のrepositoryがplugin repositoryでない時は、`escalate-plugin-skill-fix`へ渡す（既定は、元作業の保留メモ）。");
+requireText(discussionCauseOwner, "今のrepositoryがplugin repositoryでない時は、`escalate-plugin-skill-fix`へ渡す（既定は、元作業の保留メモ）。");
 
 // 骨格が立つ前提を根拠と並べ、言い直しや前提の上の問いへの答えを根拠にしない。
 requireText(taskDesignSkill, "骨格と一緒に、この骨格が立つ前提（別の答えに置き換えると、骨格の多くが変わるもの）を一覧にし、前提ごとに根拠を並べる。");
@@ -2421,7 +2429,7 @@ requireText(skillPath("escalate-plugin-skill-fix/pending-escalations.md"), "新�
 }
 // skillを読んでいない時に起きた誤りは、そのskillへ文を足す改善として挙げない。
 requireText(escalateSkill, "    - 判断の問い: 「誤りが起きた時、その決まりを書いたskillを、その場の文脈で読んでいたか」");
-requireText(skillPath("facilitate-discussion/SKILL.md"), "skillに書かれていたが、誤りが起きた時にそのskillを読んでいなかった時は、skillの不足にしない（`escalate-plugin-skill-fix`の起動gate）");
+requireText(discussionCauseOwner, "skillに書かれていたが、誤りが起きた時にそのskillを読んでいなかった時は、skillの不足にしない（`escalate-plugin-skill-fix`の起動gate）");
 // 誤読されやすい語を、語ごとに名前での決まりと一緒に集める。
 requireText(docPath("development_standards/naming/misreadable_words.md"), "- 名前での決まり:\n  - UI の見た目・画面を指すなら、`ui` を名前に入れる。");
 requireText(docPath("development_standards/naming/README.md"), "[misreadable_words.md](./misreadable_words.md)");

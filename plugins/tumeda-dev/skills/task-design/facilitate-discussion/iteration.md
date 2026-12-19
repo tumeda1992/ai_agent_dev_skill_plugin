@@ -76,7 +76,7 @@ skill起動済みという前提やtarget fileの解決を毎回分岐させな�
 
 #### 内部検討を記録する
 
-提示準備中の内部loopに加え、handlerのorigin-reviewから追加検討を記録する時も、この手順を使う。
+提示準備中の内部loopに加え、[route-to-cause-owner.md](route-to-cause-owner.md)の決定の後のreviewから追加検討を記録する時も、この手順を使う。
 これは記録の手順であり、呼出しだけで外向き回を追加したり、材料確認・提案を要求したりしない。
 
 新しい検討blockを始める前に [templates/consideration-records/README.md](templates/consideration-records/README.md) を読み、目的を選び、該当fileを全文読む。目的が変われば再選択する。全六fileの毎回読取・使用や、常に調査から始めることは要求しない。
@@ -92,7 +92,7 @@ skill起動済みという前提やtarget fileの解決を毎回分岐させな�
 
 #### 保存結果から判断材料を再判定する
 
-提示準備の内部loopでは、この節へ進む。origin-reviewから記録だけを行った場合はhandlerのその処理へ戻る。
+提示準備の内部loopでは、この節へ進む。決定の後のreviewから記録だけを行った場合は[route-to-cause-owner.md](route-to-cause-owner.md)のその処理へ戻る。
 
 自力で取れる不足は権限とconsumer境界を守って調べ、調査方針の承認を聞かない。一回調べたという回数で認識合わせへ移らない。自力確認後も残るuser所有の問題・前提・見方だけを問う。外部actionや追加権限はhandlerへ返し、形式だけの質問を作らない。
 何が分かれば案を作れるかを言えなければ、確認対象の整理へ戻る。停止・別decisionへ返す場合も、それまでの記録と行き先の理由を保存する。

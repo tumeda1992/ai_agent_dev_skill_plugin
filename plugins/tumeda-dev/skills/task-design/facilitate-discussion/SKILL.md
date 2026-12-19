@@ -133,6 +133,7 @@ skill起動、論点選択、iterationを無前提な兄弟分岐として扱わ
 ```
 
 論点を立てた時、次に示す論点を選ぶ時、まとめた返事を受けた時に [round-trip.md](round-trip.md) 全文を読む。本体へ入る直前に [iteration.md](iteration.md) 全文を読む。回復対象を検出した時だけ [record-recovery.md](record-recovery.md) 全文を読む。入口を選ぶために回復fileの読取を要求しない。
+選んだdecisionが認識齟齬または修正要求を扱うと判定した時と、consumerが決定を即時反映した後に [route-to-cause-owner.md](route-to-cause-owner.md) 全文を読む。
 本体内の応答から次準備ではこの起動をやり直さない。必須fileが読めなければ対象・理由・未同期範囲を示して停止し、記憶や要約で代行しない。
 
 ### 書込対象を範囲限定する
@@ -289,37 +290,13 @@ parent自身にも分解内容の実質的なdecisionを残す。
 
 ### 認識齟齬を原因ownerへ戻す
 
-選んだdecisionが認識齟齬または修正要求を扱う場合は、具体案を作る前に原因を次のいずれかへ分類する。この分類は、具体ケースの症状だけを直して同じ齟齬を再発させないために行う。
+選んだdecisionが認識齟齬または修正要求を扱う場合は、具体案を作る前に [route-to-cause-owner.md](route-to-cause-owner.md) 全文を読み、原因を分類する。この分類は、具体ケースの症状だけを直して同じ齟齬を再発させないために行う。
 
 認識齟齬に該当するかは次で判定する。
 
 > このfeedbackは、提案の選好を変えたのか。それとも提案が依拠していた前提知識の誤りを正したのか。
 
 後者なら認識齟齬である。assistantが「より良い案へ差し替えた」と感じている時ほど、実際には前提が誤っていた場合がある。差し替えた提案の内容ではなく、**差し替える理由になった知識がどこから来たか**で判定する。その知識をassistantが持っていなかったなら、成果物固有ではなくrepository知識またはskillの不足である。
-
-| 原因owner | 判定 | discussionで先に合意するもの |
-| --- | --- | --- |
-| 成果物固有 | 共有知識とprocessは足りており、今回の成果物だけが合意内容から外れている | 具体ケースの修正 |
-| repository知識 | codeだけでは分からない永続的な設計意図、制約、探索導線がREADMEまたは既存docsに不足している | `doc-enricher`を提案modeで起動し、具体ケースが当てはまる範囲を確かめたdocs修正 |
-| skill | repositoryを問わず再発する思考、設計、discussion、実行processの問いまたは順序がskillに不足している。skillに書かれていたが、誤りが起きた時にそのskillを読んでいなかった時は、skillの不足にしない（`escalate-plugin-skill-fix`の起動gate） | 具体ケースを必要性の実例とし、別domainでも機能するか検証した対応skillの修正 |
-
-原因ownerがskillで、そのskillがこのplugin（`tumeda-dev`）のskill・docsであり、今のrepositoryがplugin repositoryでない時は、`escalate-plugin-skill-fix`へ渡す（既定は、元作業の保留メモ）。訂正が提案の形をしていなくても、この分類から渡す。
-
-repository知識またはskillの不足では、具体ケース固有の修正を先に合意しない。原因ownerの一般則を主decisionとして合意した後、元の具体ケースをその適用例として必ず再評価する。一般則だけで変更が一意に決まらなければ、残る判断を具体ケース側のdecisionとしてdiscussionへ保存する。
-
-ここでいう一般則は、原因ownerのdocsまたはskillへ実際に書き込む修正内容そのものを指す。原因の分類結果、抽象的な規則文、再発防止の方針だけを`提案N`へ置かない。どのfileのどの位置へ何を書き、何を削るかを読者が判断できる修正案として提示する。原因の分類と追跡は、その修正案がなぜ必要かを示す`検討記録`が所有する。
-
-一般則を先に合意することと、対象fileへ即時適用することは分ける。適用先、適用方法、適用時期はconsumerが所有する。consumerは他の未決事項との依存関係を判定し、独立していれば即時反映し、依存があれば自身のworkflowで反映待ちとして扱う。稼働中のskillまたはdocs体系自身の不備は通常、個別論点の結論から独立して存在するため、依存関係gateを通した結果として即時反映になることを基本的な期待とする。
-
-consumerがdecisionを対象成果物へ即時反映した場合、このskillは同じテーマの次の論点を選ぶ前に、そのoriginating decisionについて`doc-enricher`を提案modeで一度だけ起動する。repository知識不足の分類時に同じoriginから起動済みなら、それを一回として数える。`doc-enricher`が提案・適用したdocs変更から同じoriginのreviewを再帰起動しない。候補のうち、originating decisionの中身をそのまま書き留める変更と導線だけのものは、「変更の権限から経路を選ぶ」の合意した決定を書き留める後続として適用し、次の提示と同じmessageで報告する。決定に無い判断を含む候補だけを、`doc-enricher`の承認gateに従って同じdiscussionへ提案・合意・結果を保存する。候補がなければreview済みであることだけを適用結果として保存する。
-
-origin-reviewで追加の調査・比較・一般化等を行う場合は、[iteration.md](iteration.md) 全文を読み、その「内部検討を記録する」の手順を使う。
-originのdiscussionの該当する回へ接続し、目的別formatの入力保存から結果保存までを通す。
-この接続だけで次の外向き回を作ったり、提案準備を始めたりしない。新しい採否が必要になった時だけ論点選択へ戻す。
-既に得られたreview結果を保存するだけなら、未実施の調査や形式だけの内部loopを作らない。
-
-task-designの締めくくり（`wrap-up.md`）などconsumerが持つtheme横断の`doc-enricher` reviewは、このdecision単位のreviewとは別の最終safety netである。decision単位でreview済みの候補を重複提案しない。この原因routingとdecision単位の起動条件をconsumer skillまたは`doc-enricher`へ複製しない。
-
 
 ## 選択した論点を進める
 
@@ -360,7 +337,7 @@ handlerから [iteration.md](iteration.md) 全文を読んで、次のいずれ�
 合意のfile・論点・提案が不明なら更新せず確認する。本体または回復で保存済みの同じ結果を重複記録せず、そのturnで現在有効な決定とstatusを更新する。
 [templates/discussion_entry.md](templates/discussion_entry.md) 全文を読み、「決定」のcode blockを全iterationの後へ置く。過去の部分判断を加算せず、現在有効な結論をself-containedに書く。任意の仮決定は外す。受容された弱点はデバッグ経緯でなく現在契約の制約・選択理由として残す。未決child集合が変わる場合だけ親statusを導出する。
 記録同期を通して一decisionずつconsumerへ具体的にhandoffする。適用先をdesignやtasklistへ固定せず、このskillが適用を自動実行しない。
-consumerがdecisionを適用して全体状態を再評価するまで次論点へ進まない。即時反映なら、上の原因owner節に定めたorigin単位のdoc-enricher提案reviewを一度だけ行う。
+consumerがdecisionを適用して全体状態を再評価するまで次論点へ進まない。即時反映なら、[route-to-cause-owner.md](route-to-cause-owner.md) 全文を読み、その「決定の後にreviewする」に定めたorigin単位のdoc-enricher提案reviewを一度だけ行う。
 まとめて示した論点への返事で複数の論点が合意された時は、一論点ずつ確定し、consumerの適用と全体再評価を一論点ずつ通す。次に示す論点の組は[round-trip.md](round-trip.md)で選び、同じturnで提案まで進めて次の合意を待つ。示して合意を得ていない論点のdecisionを、同じturnで確定しない。候補の上位関係かscopeが不明な場合だけ次の対象を問う。
 
 ### 必要な現在stateを扱う
