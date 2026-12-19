@@ -128,19 +128,18 @@ plugin 10.4.4（main 2ad7059）で読んだ。
 
 ### 設計中に反映を終えた変更
 
-なし
+| 変更 | 確かめた結果 | 参照する design の節 |
+| --- | --- | --- |
+| `facilitate-discussion/SKILL.md` の「認識齟齬を原因ownerへ戻す」の判定より後の部分を `route-to-cause-owner.md` へ文を変えずに移し、冒頭の見出し・読む時・節の見出しと、表の前の一文（「原因を次のいずれかへ分類する。」）を足した。`SKILL.md` の「実行経路」に読む条件を足し、節の冒頭と「合意したdecisionを確定する」の即時反映の文を新しい file への参照に直した。`iteration.md` の二箇所の参照と、`validate-plugin.mjs` の三つの検査の対象を新しい file に直し、存在と読む条件の検査を足した | 移した行が新しい file に同じ文で残ることを、`SKILL.md` から消えた行と新しい file の照合で確かめた（消えた 17 行のうち、文を変えたのは参照を直した 3 行だけ）。`validate-plugin.mjs` が通った | 完成後の姿の「`facilitate-discussion` の file の構成」 |
+| 1〜6 の決まりと読み違えの形を、各件の置き場へ足した（5 は段落の置き換えと、次の段落の冒頭の直し） | 議論記録の各論点の提案0の文面をそのまま足したことを差分で確かめた。足した段落は文ごとに改行した。`validate-plugin.mjs` が通った | 完成後の姿の「各件の変更」 |
+| `validate-plugin.mjs` に、1〜6 の決まりの文の検査と、旧い順（「具体ケース固有の修正を先に合意しない」）が `SKILL.md` と `route-to-cause-owner.md` に戻らない検査を足した | `validate-plugin.mjs` が通った | 要件の MUST の `validate-plugin.mjs` の項 |
+| 配布 version を 10.4.4 から 10.4.5 へ上げた（宣言値四箇所と `expectedRelease`） | `git grep` で旧い値が残らないことと、`validate-plugin.mjs` が通ったことを確かめた | 要件の MUST の配布 version の項 |
+
+編集後の `skill-update-review` は候補なし（`skill-update-review.md` の「編集後」）。`document-review` は、変えた `SKILL.md`・`round-trip.md`・`iteration.md` に更新時の観点を、新しい `route-to-cause-owner.md` に作成時と更新時の観点を当て、足した段落を文ごとに改行し、`route-to-cause-owner.md` の冒頭で「決定の後のreview」と節の中の「origin-review」を同じものと結んだ。直した後にもう一度当てて、指摘は残らなかった。
 
 ### 設計中に反映する、他の判断を待っている変更
 
-| 変更 | 待っている判断 | 参照する design の節 |
-| --- | --- | --- |
-| `facilitate-discussion/SKILL.md` の判定より後の部分を `route-to-cause-owner.md` へ文を変えずに移し、`SKILL.md`・`iteration.md`・`validate-plugin.mjs` の参照を直す | 下の 1〜6、validator の検査、配布 version（論点8）と一つの編集でそろえる。文を変えない移動を、1〜6 より先の一つの commit にする | 完成後の姿の「`facilitate-discussion` の file の構成」 |
-| 5: 新しい内部指示の一般則と具体ケースの順の段落を置き換え、次の段落の冒頭を直す | 移す変更（上の行）の後に、同じ file へ書く | 完成後の姿の「各件の変更」の 5 |
-| 3: `SKILL.md` の判定の段落の後に、提案の形への指摘も修正要求であることを足す | 移す変更（上の行）の後に、同じ file へ書く。文を変えない移動を一つの commit にするため | 完成後の姿の「各件の変更」の 3 |
-| 2: `SKILL.md` の「合意したdecisionを確定する」に、決定に書く範囲の決まりを足す | 移す変更（上の行）の後に、同じ file へ書く。同じ節の参照の直しが移す変更に含まれるため | 完成後の姿の「各件の変更」の 2 |
-| 1: `SKILL.md` の「decisionの境界を判定する」の末尾に、タイトルに並べた対象にも一行ずつの問いを当てる決まりを足す | 移す変更（一行目）の後に、同じ file へ書く | 完成後の姿の「各件の変更」の 1 |
-| 4: `round-trip.md` の「利用者の指示を優先する」の後に、数の指示と読むものを限る文を足す | 同じ skill の他の変更と一つの編集でそろえ、編集後の `skill-update-review` と `document-review` を一度で通すため | 完成後の姿の「各件の変更」の 4 |
-| 6: `round-trip.md` の chat に示す内容の段落の後に、案の行へ中身を載せる決まりを足す | 同じ skill の他の変更（1〜5、validator の検査、配布 version（論点8））と一つの編集でそろえ、編集後の `skill-update-review` と `document-review` を一度で通すため | 完成後の姿の「各件の変更」の 6 |
+なし
 
 ### tasklist・roadmapに載せて実行する変更
 
