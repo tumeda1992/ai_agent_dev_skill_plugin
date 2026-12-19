@@ -1677,6 +1677,7 @@ requireText(discussionRoundTrip, "指示と読むのは、一往復に示す数�
 requireText(discussionCauseOwner, "一般則は、具体ケースの正しい形を例にして合意する。");
 requireText(discussionCauseOwner, "具体ケースの正しい形が一般則だけで一つに決まるかで、合意の順を分ける。");
 for (const p of [discussionSkill, discussionCauseOwner]) forbidText(p, "具体ケース固有の修正を先に合意しない", "具体ケースの正しい形より先に一般則を合意させる旧い順");
+requireText(discussionRoundTrip, "案の行には、何に合意するかが分かる中身そのものを載せる。");
 for (const expected of ["next_offset", "needs_full_read", "snapshot", "compare", "全chunk", "独立構成前"]) requireText(discussionRead, expected);
 for (const expected of ["10件を超えた", "最大番号+1", "check-candidate", "原文fileを削除", "自動修復"]) requireText(discussionSplit, expected);
 // 論点の重さで一往復を組み、既決・委託から導ける変更も仮決めとして問う。導出を報告で扱うfileは無くした。
