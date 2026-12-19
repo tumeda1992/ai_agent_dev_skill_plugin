@@ -1672,6 +1672,7 @@ requireText(discussionIteration, "[route-to-cause-owner.md](route-to-cause-owner
 // 引き渡された議論の進め方の6件。読み違えの形を、読み違えた決まりの直後に置く。
 requireText(discussionSkill, "論点のタイトルに対象を並べる時（「AとBとCの入力と結果」等）も、同じ問いを対象の一つずつに当てる。");
 requireText(discussionSkill, "決定には、論点の問いへの答えと、その答えを成り立たせる変更集合だけを書く。");
+requireText(discussionSkill, "提案の中身でなく形（量、分け方、並べ方、示し方、問い方）を変えるよう求めるfeedbackも、修正要求である。");
 for (const expected of ["next_offset", "needs_full_read", "snapshot", "compare", "全chunk", "独立構成前"]) requireText(discussionRead, expected);
 for (const expected of ["10件を超えた", "最大番号+1", "check-candidate", "原文fileを削除", "自動修復"]) requireText(discussionSplit, expected);
 // 論点の重さで一往復を組み、既決・委託から導ける変更も仮決めとして問う。導出を報告で扱うfileは無くした。
