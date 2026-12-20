@@ -2034,6 +2034,10 @@ forbidText(escalateSkill, "次の三点を、利用先repository固有の情報�
 const namingCoreDoc = docPath("development_standards/naming/core.md");
 const scopeCheckAnchor = "naming/core.md#中身を足す前に名前が約束する範囲に入るかを確かめる";
 requireText(namingCoreDoc, "## 中身を足す前に、名前が約束する範囲に入るかを確かめる");
+// 名前へ内部の手段を出さない原則は、処理だけでなく data の名前（入力の項目、API の引数、table の列）にも当てる。
+requireText(namingCoreDoc, "### 具体例: data の名前（入力の項目、API の引数、table の列）");
+requireText(namingCoreDoc, "正しい判断のための問い: 「内部の手段を替えても、この項目に入る値は同じものか」。");
+requireText(namingCoreDoc, "手段を名前に出してよいのは、手段を替えると、入る値そのものが別のものになる時である。");
 requireText(namingCoreDoc, "判断の問い: **「足そうとしている中身は、この名前・入口の説明・既に入っている中身が約束する範囲に入るか」**");
 requireText(namingCoreDoc, "やってしまいがちな失敗: 読まれる頻度や呼ばれる頻度で、足す先を選ぶ。");
 requireText(namingCoreDoc, "判断の問い: **「照合しているのは、元の依頼や具体例が指す中身か。足す先に合わせて言い直した中身か」**");
