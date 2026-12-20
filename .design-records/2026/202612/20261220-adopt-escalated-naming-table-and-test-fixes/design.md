@@ -110,7 +110,14 @@
 
 ### 設計中に反映を終えた変更
 
-なし
+| 対象 | 反映内容 | validation結果 | 参照するdesign section |
+| --- | --- | --- | --- |
+| `plugins/tumeda-dev/docs/development_standards/entity_modeling/table_mapping.md`、`scripts/verification/validate-plugin.mjs` | 3 の節を末尾に足し、節の見出し・判断の問い・失敗の形の検査を足した。document-review で、帰結の箇条書きと失敗の形の箇条書きが続いて一つの箇条書きとして表示される記法の崩れと、読む所で列を選べば済むという読者の疑問に答えていない点を見つけ、決定（論点3）の「繰り返し読む所で列を選ぶことを既定にしない」を、二つの箇条書きの間の一段落として足した | `node scripts/verification/validate-plugin.mjs` が通った。document-review（更新時観点）を通した | [各件の変更](#各件の変更) |
+| `plugins/tumeda-dev/docs/development_standards/naming/core.md`、`scripts/verification/validate-plugin.mjs` | 1 の小見出しと、2 の読み違えの形と問いを足し、それぞれの検査を足した | `node scripts/verification/validate-plugin.mjs` が通った。document-review（更新時観点）を通し、指摘なし | [各件の変更](#各件の変更) |
+| `plugins/tumeda-dev/skills/task-design/tasklist-executor/SKILL.md`、`scripts/verification/validate-plugin.mjs` | 5 の書き換えの読み違えの形と、同時の実行の決まりを足し、それぞれの検査を足した | `node scripts/verification/validate-plugin.mjs` が通った。document-review（更新時観点）を通し、指摘なし。編集後の skill-update-review は候補なし（`skill-update-review.md`） | [各件の変更](#各件の変更) |
+| `plugins/tumeda-dev/skills/plugin-maintenance/initialize-repository-for-plugin/AGENTS.md.sample`、`AGENTS.md`、`scripts/verification/validate-plugin.mjs` | 4 の一文を直し、見本が直した後の文を持ち今の文を持たない検査を足した | `node scripts/verification/validate-plugin.mjs` が通った（管理する範囲が見本と一字一句同じかの検査を含む）。document-review（更新時観点）を通し、指摘なし | [各件の変更](#各件の変更) |
+| `README.md`、`scripts/verification/validate-plugin.mjs` | 運用契約の一文を直し、直した後の文を持ち今の文を持たない検査を足した | `node scripts/verification/validate-plugin.mjs` が通った。document-review（更新時観点）を通し、指摘なし | [各件の変更](#各件の変更) |
+| `.claude-plugin/marketplace.json`、`plugins/tumeda-dev/.claude-plugin/plugin.json`、`plugins/tumeda-dev/.codex-plugin/plugin.json`、`scripts/verification/validate-plugin.mjs` | 配布 version を 10.4.6 にした | `node scripts/verification/validate-plugin.mjs` が通った（宣言値と `expectedRelease` の一致を含む） | [MUST（必達）](#must必達) |
 
 ### 設計中に反映する、他の判断を待っている変更
 
