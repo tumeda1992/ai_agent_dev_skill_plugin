@@ -95,7 +95,7 @@ const codexManifest = readJson(codexManifestPath);
 const claudeManifest = readJson(claudeManifestPath);
 const marketplace = readJson(".claude-plugin/marketplace.json");
 const codexMarketplace = readJson(".agents/plugins/marketplace.json");
-const expectedRelease = "10.4.5";
+const expectedRelease = "10.4.6";
 const claudePlugin = marketplace?.plugins?.find(
   (plugin) => plugin.name === "tumeda-dev",
 );
@@ -1158,6 +1158,12 @@ requireText(skillPath("tasklist-executor/SKILL.md"), `\`escalate-plugin-skill-fi
 requireText(skillPath("facilitate-discussion/templates/proposal-sections/README.md"), "埋め込みを囲むfenceを `` ```` `` のように内側より長くする。diffの文脈行のように先頭に空白がある `` ``` `` の行も、同じ長さのfenceを閉じる。");
 requireText(skillPath("tasklist-executor/SKILL.md"), "確認の途中で確認の対象（code、依存の宣言、設定）を変えたら、変更を対象へ載せてから（起動・build・deploy をし直してから）、その確認を最初の手順からやり直し");
 requireText(skillPath("tasklist-executor/SKILL.md"), "変える前に通った手順の結果は、変えた後の対象について通過したことにならない");
+// 全体の試験の対象は repository の code の全体であり、走らせている間に次の task を書き進めた回は判定に使わない。
+requireText(skillPath("tasklist-executor/SKILL.md"), "やってしまいがちな失敗: 確認の対象を、確かめている task が変えた file だけと読み、全体の試験を裏で走らせたまま、次の task の code や試験を書き進める。");
+requireText(skillPath("tasklist-executor/SKILL.md"), "書き換えながら走らせた回は、通っても落ちても、書き換えずに走らせ直してから判定し、落ちた件の原因をその回の結果から探さない");
+// 同じ資源を使う試験を同時に走らせない。同時に走らせるかを決めるのは、child を起動する tasklist-executor である。
+requireText(skillPath("tasklist-executor/SKILL.md"), "試験を走らせている間は、同じ資源（試験の DB、port、一時 file の置き場）を使う別の試験を、同時に走らせない。");
+requireText(skillPath("tasklist-executor/SKILL.md"), "同時に走らせた回は資源の取り合いで落ちることがあり、その失敗は code を試した結果にならない。");
 requireText(skillPath("tasklist-executor/SKILL.md"), "確認のために、作業を破棄しても残る場所（本番の環境、他の人や他の app と共用の DB 等）へデータを作ったら、確認の中で消し、消えたことを確かめてから `[x]`");
 requireText(skillPath("tasklist-executor/SKILL.md"), "落ちた時点で作ったデータが残っていないかを確かめ、残っていれば消してから報告する");
 requireText(taskDesignSkill, "- **確認の担当と手段**: designが定める確認（各段の確認、受け入れ基準、テスト方針の項目）のそれぞれについて、誰が（assistantか利用者か）、どの手段で確かめるか、その手段が今の環境で使えるかを、`design.md`の「テスト方針」に書いているかを確認する。書けていなければdesign合意へ進まない");
@@ -1573,6 +1579,11 @@ requireText(agentsSample, "## repository の構成");
 requireOrderedText(agentsSample, [managedBegin, "## 常用するplugin", "## 口調", "## 毎ターン適用する思考の作法", "## memory を使わない", "## 文書の言語", managedEnd], "見本の管理する範囲の節の順");
 forbidText(agentsSample, "plugins/tumeda-dev/", "見本に入ったこのrepositoryのpath");
 forbidText(agentsSample, ".claude/hooks/", "見本に入ったhookによる常時注入");
+// context が持つのは plugin の skill が求めた事実であり、決まりそのものは repository の文書が持つ（maintenance-plugin-context の「選択的読取」）。
+requireText(agentsSample, "- pluginのskillが求めるrepository固有の事実（文書の在り処、command、branchの形式）は `.agents/skills/tumeda-dev-plugin-context.md` が持つ。決まりそのものは、contextが指すrepositoryの文書が持つ。");
+forbidText(agentsSample, "repository固有の文書・command・規約は", "見本の、context を規約の置き場と読める文");
+requireText("README.md", "決まりそのものはrepositoryの文書に置き、contextはその在り処を指す。");
+forbidText("README.md", "repository固有の文書・command・規約は", "運用契約の、context を規約の置き場と読める文");
 // このrepositoryの AGENTS.md も、見本と同じ管理する範囲を持つ。見本を直した時に遅れないようにする（論点8、論点21）。
 {
   const extractManaged = (relativePath) => {
@@ -2034,6 +2045,13 @@ forbidText(escalateSkill, "次の三点を、利用先repository固有の情報�
 const namingCoreDoc = docPath("development_standards/naming/core.md");
 const scopeCheckAnchor = "naming/core.md#中身を足す前に名前が約束する範囲に入るかを確かめる";
 requireText(namingCoreDoc, "## 中身を足す前に、名前が約束する範囲に入るかを確かめる");
+// 名前へ内部の手段を出さない原則は、処理だけでなく data の名前（入力の項目、API の引数、table の列）にも当てる。
+requireText(namingCoreDoc, "### 具体例: data の名前（入力の項目、API の引数、table の列）");
+requireText(namingCoreDoc, "正しい判断のための問い: 「内部の手段を替えても、この項目に入る値は同じものか」。");
+requireText(namingCoreDoc, "手段を名前に出してよいのは、手段を替えると、入る値そのものが別のものになる時である。");
+// 前例の名前に揃える時は、相手が同じ種類かに加え、相手の語が何と何を区別しているかを確かめる。
+requireText(namingCoreDoc, "やってしまいがちな失敗: 相手が同じ種類のものだと確かめたことを理由に、相手の名前の語をそのまま写す。");
+requireText(namingCoreDoc, "「相手はその語で、何と何を区別しているか。今回にも、その区別する相手はいるか」");
 requireText(namingCoreDoc, "判断の問い: **「足そうとしている中身は、この名前・入口の説明・既に入っている中身が約束する範囲に入るか」**");
 requireText(namingCoreDoc, "やってしまいがちな失敗: 読まれる頻度や呼ばれる頻度で、足す先を選ぶ。");
 requireText(namingCoreDoc, "判断の問い: **「照合しているのは、元の依頼や具体例が指す中身か。足す先に合わせて言い直した中身か」**");
@@ -2332,6 +2350,10 @@ const entityTableMapping = docPath("development_standards/entity_modeling/table_
 requireText(entityTableMapping, "# エンティティを table にどう持つか");
 requireText(entityTableMapping, "## 状態が変わるとき、同じエンティティに置くか別エンティティにするか");
 requireText(entityTableMapping, "(./core.md#エンティティの命名)");
+// 列の置き場は、値ができる時だけでなく、その行の読まれ方でも比べる。
+requireText(entityTableMapping, "## 列をどの table に置くかを、その行の読まれ方でも比べる");
+requireText(entityTableMapping, "判断の問い: **「この行を繰り返し読む所は、この列を使うか」**");
+requireText(entityTableMapping, "別の table に分ける案を「同じ時に作る一対一の table が増えるだけ」と退ける。");
 requireText(entityModelingCore, "## エンティティの命名");
 requireText(entityModelingCore, "は [table_mapping.md](./table_mapping.md) が持つ。");
 forbidText(entityModelingCore, "## §1 エンティティの切り方");
