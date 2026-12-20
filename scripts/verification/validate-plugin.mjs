@@ -1161,6 +1161,9 @@ requireText(skillPath("tasklist-executor/SKILL.md"), "変える前に通った�
 // 全体の試験の対象は repository の code の全体であり、走らせている間に次の task を書き進めた回は判定に使わない。
 requireText(skillPath("tasklist-executor/SKILL.md"), "やってしまいがちな失敗: 確認の対象を、確かめている task が変えた file だけと読み、全体の試験を裏で走らせたまま、次の task の code や試験を書き進める。");
 requireText(skillPath("tasklist-executor/SKILL.md"), "書き換えながら走らせた回は、通っても落ちても、書き換えずに走らせ直してから判定し、落ちた件の原因をその回の結果から探さない");
+// 同じ資源を使う試験を同時に走らせない。同時に走らせるかを決めるのは、child を起動する tasklist-executor である。
+requireText(skillPath("tasklist-executor/SKILL.md"), "試験を走らせている間は、同じ資源（試験の DB、port、一時 file の置き場）を使う別の試験を、同時に走らせない。");
+requireText(skillPath("tasklist-executor/SKILL.md"), "同時に走らせた回は資源の取り合いで落ちることがあり、その失敗は code を試した結果にならない。");
 requireText(skillPath("tasklist-executor/SKILL.md"), "確認のために、作業を破棄しても残る場所（本番の環境、他の人や他の app と共用の DB 等）へデータを作ったら、確認の中で消し、消えたことを確かめてから `[x]`");
 requireText(skillPath("tasklist-executor/SKILL.md"), "落ちた時点で作ったデータが残っていないかを確かめ、残っていれば消してから報告する");
 requireText(taskDesignSkill, "- **確認の担当と手段**: designが定める確認（各段の確認、受け入れ基準、テスト方針の項目）のそれぞれについて、誰が（assistantか利用者か）、どの手段で確かめるか、その手段が今の環境で使えるかを、`design.md`の「テスト方針」に書いているかを確認する。書けていなければdesign合意へ進まない");
