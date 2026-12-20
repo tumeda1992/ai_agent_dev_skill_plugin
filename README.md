@@ -5,7 +5,7 @@ tumedaが、リポジトリ横断でよく使うskill集としてのplugin。
 ## 運用契約
 
 - 共有するskill本文はこのpluginだけが保持する。利用先repositoryへ同じskill本文をコピーしない。
-- repository固有の文書・command・規約は、`<repository-root>/.agents/skills/tumeda-dev-plugin-context.md`に置く。作成・更新・読取範囲の解決は`maintenance-plugin-context`だけが担う。
+- pluginのskillが求めるrepository固有の事実（文書の在り処、command、branchの形式）は、`<repository-root>/.agents/skills/tumeda-dev-plugin-context.md`に置く。決まりそのものはrepositoryの文書に置き、contextはその在り処を指す。作成・更新・読取範囲の解決は`maintenance-plugin-context`だけが担う。
 - shared skillはrepository固有の固定path・固定commandを暗黙に読まない。必要な文脈はcontext maintainerから返された範囲だけを使う。
 - hostごとのmodel差は`plugins/tumeda-dev/model-profiles.md`の能力profileで吸収する。provider固有model名をskill手順が直接参照する基準にしない。
 - このrepository自身も`<repository-root>/.agents/skills/tumeda-dev-plugin-context.md`のcontextを持つ。pluginを開発する時もshared skillは同じcontract上で動くため、このrepositoryだけを例外にしない。

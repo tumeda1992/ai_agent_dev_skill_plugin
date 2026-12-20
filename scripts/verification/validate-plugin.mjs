@@ -1576,6 +1576,8 @@ forbidText(agentsSample, ".claude/hooks/", "見本に入ったhookによる常�
 // context が持つのは plugin の skill が求めた事実であり、決まりそのものは repository の文書が持つ（maintenance-plugin-context の「選択的読取」）。
 requireText(agentsSample, "- pluginのskillが求めるrepository固有の事実（文書の在り処、command、branchの形式）は `.agents/skills/tumeda-dev-plugin-context.md` が持つ。決まりそのものは、contextが指すrepositoryの文書が持つ。");
 forbidText(agentsSample, "repository固有の文書・command・規約は", "見本の、context を規約の置き場と読める文");
+requireText("README.md", "決まりそのものはrepositoryの文書に置き、contextはその在り処を指す。");
+forbidText("README.md", "repository固有の文書・command・規約は", "運用契約の、context を規約の置き場と読める文");
 // このrepositoryの AGENTS.md も、見本と同じ管理する範囲を持つ。見本を直した時に遅れないようにする（論点8、論点21）。
 {
   const extractManaged = (relativePath) => {
