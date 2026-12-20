@@ -20,7 +20,7 @@
 
 - pluginを保守するrepository: [ai_agent_dev_skill_plugin](https://github.com/tumeda1992/ai_agent_dev_skill_plugin)
 - pluginを更新する時は、marketplace経由でupdateまたはreinstallする。install cacheを直接編集しない。
-- repository固有の文書・command・規約は `.agents/skills/tumeda-dev-plugin-context.md` が持つ。skillは `maintenance-plugin-context` を通して読む。
+- pluginのskillが求めるrepository固有の事実（文書の在り処、command、branchの形式）は `.agents/skills/tumeda-dev-plugin-context.md` が持つ。決まりそのものは、contextが指すrepositoryの文書が持つ。skillは `maintenance-plugin-context` を通して読む。
 
 ## 口調
 

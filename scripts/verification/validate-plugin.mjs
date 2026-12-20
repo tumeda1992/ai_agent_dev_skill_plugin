@@ -1573,6 +1573,9 @@ requireText(agentsSample, "## repository の構成");
 requireOrderedText(agentsSample, [managedBegin, "## 常用するplugin", "## 口調", "## 毎ターン適用する思考の作法", "## memory を使わない", "## 文書の言語", managedEnd], "見本の管理する範囲の節の順");
 forbidText(agentsSample, "plugins/tumeda-dev/", "見本に入ったこのrepositoryのpath");
 forbidText(agentsSample, ".claude/hooks/", "見本に入ったhookによる常時注入");
+// context が持つのは plugin の skill が求めた事実であり、決まりそのものは repository の文書が持つ（maintenance-plugin-context の「選択的読取」）。
+requireText(agentsSample, "- pluginのskillが求めるrepository固有の事実（文書の在り処、command、branchの形式）は `.agents/skills/tumeda-dev-plugin-context.md` が持つ。決まりそのものは、contextが指すrepositoryの文書が持つ。");
+forbidText(agentsSample, "repository固有の文書・command・規約は", "見本の、context を規約の置き場と読める文");
 // このrepositoryの AGENTS.md も、見本と同じ管理する範囲を持つ。見本を直した時に遅れないようにする（論点8、論点21）。
 {
   const extractManaged = (relativePath) => {
