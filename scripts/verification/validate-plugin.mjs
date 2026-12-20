@@ -2339,6 +2339,10 @@ const entityTableMapping = docPath("development_standards/entity_modeling/table_
 requireText(entityTableMapping, "# エンティティを table にどう持つか");
 requireText(entityTableMapping, "## 状態が変わるとき、同じエンティティに置くか別エンティティにするか");
 requireText(entityTableMapping, "(./core.md#エンティティの命名)");
+// 列の置き場は、値ができる時だけでなく、その行の読まれ方でも比べる。
+requireText(entityTableMapping, "## 列をどの table に置くかを、その行の読まれ方でも比べる");
+requireText(entityTableMapping, "判断の問い: **「この行を繰り返し読む所は、この列を使うか」**");
+requireText(entityTableMapping, "別の table に分ける案を「同じ時に作る一対一の table が増えるだけ」と退ける。");
 requireText(entityModelingCore, "## エンティティの命名");
 requireText(entityModelingCore, "は [table_mapping.md](./table_mapping.md) が持つ。");
 forbidText(entityModelingCore, "## §1 エンティティの切り方");
