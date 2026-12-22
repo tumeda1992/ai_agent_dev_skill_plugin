@@ -543,7 +543,6 @@ for (const expected of [
   "| 対象 | 掲載理由 | 参照するdesign section |",
   "本番application coding / 段階実行 / ユーザー指定",
   "## リスクと対策",
-  "## テスト方針",
   "## （付録）前提とする既存仕様",
 ]) {
   requireText(taskDesignTemplate, expected);
@@ -1166,8 +1165,15 @@ requireText(skillPath("tasklist-executor/SKILL.md"), "試験を走らせてい�
 requireText(skillPath("tasklist-executor/SKILL.md"), "同時に走らせた回は資源の取り合いで落ちることがあり、その失敗は code を試した結果にならない。");
 requireText(skillPath("tasklist-executor/SKILL.md"), "確認のために、作業を破棄しても残る場所（本番の環境、他の人や他の app と共用の DB 等）へデータを作ったら、確認の中で消し、消えたことを確かめてから `[x]`");
 requireText(skillPath("tasklist-executor/SKILL.md"), "落ちた時点で作ったデータが残っていないかを確かめ、残っていれば消してから報告する");
-requireText(taskDesignSkill, "- **確認の担当と手段**: designが定める確認（各段の確認、受け入れ基準、テスト方針の項目）のそれぞれについて、誰が（assistantか利用者か）、どの手段で確かめるか、その手段が今の環境で使えるかを、`design.md`の「テスト方針」に書いているかを確認する。書けていなければdesign合意へ進まない");
-requireText(taskDesignTemplate, "{何を、どの観点で、誰が（assistantか利用者か）どの手段で検証するか。その手段が今の環境で使えるか}");
+// 確認の担当と手段は、designの合意の条件にせず、tasklistを作る時に定石で決める。定石に当たらない確認だけdesignへ戻る。
+forbidText(taskDesignSkill, "- **確認の担当と手段**: designが定める確認", "designの合意の条件にした確認の担当と手段");
+forbidText(taskDesignTemplate, "## テスト方針", "designの雛形のテスト方針の節");
+forbidText(taskDesignTemplate, "誰が（assistantか利用者か）どの手段で検証するか", "designで全ての確認の担当と手段を書かせる記入例");
+requireText(taskDesignTemplate, "各基準を誰が（assistantか利用者か）、どの手段で確かめるかは、ここに書かない。tasklistを作る時に、`tasklist-design.md`の「確認の担当と手段」が挙げる定石（変更した挙動のtest、画面の撮影、利用者の確認等）から決める。");
+requireText(taskDesignTemplate, "確かめ方まで書くのは、定石のどれにも当たらないと、designの時点で分かっている基準だけである。");
+requireText(tasklistDesign, "\n### 確認の担当と手段\n");
+requireText(tasklistDesign, "どの定石にも当たらない確認があれば、tasklistの作成を止めて`SKILL.md`のStep 3へ戻る。戻って決めるのは、その確認の確かめ方だけである。");
+requireText(tasklistDesign, "- [ ] **`design.md`が定める確認の一つ一つに、担当と手段を書いたtaskがあるか**");
 requireText(taskDesignSkill, "decisionが、この作業の外でも前提として読まれる事柄（構成、原則、環境）を変える時は、変わる前の前提を書いている文書をrepository全体から探す。");
 requireText(taskDesignSkill, "当てるcaseには、基準が当てはまらないはずのcaseを一つ以上含め、そこで基準が働かないことを確認する。");
 requireFrontmatter(skillPath("tasklist-executor/SKILL.md"), "model: sonnet");
@@ -1773,7 +1779,7 @@ for (const relativePath of [taskDesignWrapUp, advanceRoadmapSkill, callerContrac
 }
 requireOrderedText(escalateSkill, ["\n## 起動gate\n", "\n## 作業先を切り替える前の保留判定\n", "\n## plugin repositoryの判定\n"], "起動後・repository判定前の保留判定");
 // 利用者の確かめを実行許可の画面に当てず、合意の原文を実行するagentへ渡す。
-requireText(skillPath("task-design/SKILL.md"), "実行環境の実行許可の画面（agentがtoolを実行する前に利用者へ出す確認）を、利用者が確かめる手段にしない。");
+requireText(tasklistDesign, "実行環境の実行許可の画面（agentがtoolを実行する前に利用者へ出す確認）を、利用者が確かめる手段にしない。");
 requireText(callerContract, "利用者がまだ与えていない承認や、「利用者が実行許可の画面で見る」のようなまだ起きていない確かめを、指示に事実として書かない。");
 // 既定は保留、利用者が即時を指示した時だけ即時に引き渡す。
 for (const expected of [
