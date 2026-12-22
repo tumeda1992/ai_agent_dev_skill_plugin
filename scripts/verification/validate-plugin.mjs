@@ -2128,6 +2128,8 @@ requireText(skillPath("doc-enricher/SKILL.md"), scopeCheckAnchor);
 requireText(outcomeSectionPath("documentation.md"), "統合する時は、統合先の範囲に入ることを");
 requireText(outcomeSectionPath("documentation.md"), "統合するなら、統合先の名前・入口の説明・既存の見出しが約束する範囲に入ること");
 requireText(outcomeSectionPath("documentation.md"), scopeCheckAnchor);
+// templateの読者には、templateから書かれたものを後の工程で読む人を含め、読む人の無いsectionは残すかを判断する。
+requireText(outcomeSectionPath("file-deliverables.md"), "templateのsectionを変える時は、そのsectionに書かれたものを、後の工程の誰が読み、読んで何をするかを確かめる。読む人の無いsectionは、記入の手引きを直す前に、sectionを残すかを判断する。");
 requireText(taskDesignWrapUp, "既存の file へ書くなら、その file の範囲に入るかを");
 requireText(taskDesignWrapUp, scopeCheckAnchor);
 
