@@ -182,7 +182,20 @@ flowchart TB
 
 ### 設計中に反映を終えた変更
 
-なし
+| 対象 | 反映内容 | validation結果 | 参照するdesign section |
+| --- | --- | --- | --- |
+| `plugins/tumeda-dev/skills/task-design/task-design/SKILL.md` | Step 4 の一覧から一項「確認の担当と手段」を消した（論点1・論点2）。利用者の原文「ok」（2026-12-22、chat） | `validate-plugin.mjs` が `plugin validation passed`。消した一項の見出しの文を書き戻すと `forbidText` で落ちることを確かめた | [文書以外に作るfileの中身](#文書以外に作るfileの中身) |
+| `plugins/tumeda-dev/skills/task-design/task-design/templates/design.md` | 「テスト方針」の節を消し、冒頭の comment の二か所を直し、受け入れ基準の comment に三文を足した（論点2）。`document-review` で、「定石」が指すものを手引きの文の中で読めるよう、例（変更した挙動の test、画面の撮影、利用者の確認等）を添えた | 同上。足した二文は、文の途中へ一文字足すと `requireText` で落ちる。`## テスト方針` と旧い記入例は、書き戻すと `forbidText` で落ちる | 同上 |
+| `plugins/tumeda-dev/skills/task-design/task-design/tasklist-design.md` | 作成手順に節「確認の担当と手段」を足し、実行許可の画面の決まりと失敗例を Step 4 から移した。自己レビューgateに一項を足した（論点3・論点4） | 同上。節の見出し、手順3、自己レビューgateの一項、実行許可の画面の一行は、文の途中へ一文字足すと `requireText` で落ちる | 同上 |
+| `scripts/verification/validate-plugin.mjs` | 雛形の見出しの一覧から `## テスト方針` を外し、消す文の `requireText` を外した。新しい文の `requireText` を五つ、`forbidText` を三つ足し、実行許可の画面の一行の検査先を `tasklist-design.md` に変えた（論点5） | 足した・移した検査の九つ全てで、文を崩す・書き戻すと落ち、戻すと `plugin validation passed` になることを確かめた | 同上 |
+| version の宣言値 4 か所（`plugins/tumeda-dev/.codex-plugin/plugin.json`、`plugins/tumeda-dev/.claude-plugin/plugin.json`、`.claude-plugin/marketplace.json` の二か所）と検査の期待値 1 か所（`validate-plugin.mjs` の `expectedRelease`） | 10.4.6 から 10.4.7 に上げた | `validate-plugin.mjs` が `plugin validation passed`。`test-task-design-handoff.mjs` が `task-design handoff tests passed`。`inspect-discussion.test.mjs` が 27 pass・1 skip・0 fail（skip は手元に分割記録の実物が無い時の既定の skip）。`test-cloud-environment-recovery.mjs` が 20 pass・0 fail | 同上 |
+
+全体の確かめ:
+
+- 編集した三つの Markdown に `document-review`（更新時観点）を当てた。直したのは上の一か所（雛形の「定石」）である
+- 編集の後の `skill-update-review` は候補なし（`skill-update-review.md`）
+- 新しい判断基準（design の時点で確かめ方を書くのは、定石のどれにも当たらないと分かっている基準だけ）は、起点以外の case（利用者の受信箱に email が届く: 当たらない。外部 service の代わりの偽の server が要る: 当たる）に当て、意図した所へ落ちた（`task-design-discussion.md` の論点2・論点3 の検討記録）
+- 受け入れ基準の二つの作業を、変更後の文書に当てた。一覧の画面に検索を足す作業では、雛形の受け入れ基準の手引きが担当と手段を書かせず、`tasklist-design.md` の節の手順1・2 で定石から決まる。読み仮名の自動入力の作業では、画面の撮影の定石に当たらない（画面の検査環境が無い）ため、手順3 で Step 3 へ戻り、その確認の確かめ方だけを決める
 
 ### 設計中に反映する、他の判断を待っている変更
 
