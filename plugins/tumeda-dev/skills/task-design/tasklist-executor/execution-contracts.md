@@ -6,21 +6,21 @@ tasklist-executorがvisual-inspector / test-runnerへchild処理を委譲する�
 
 - taskの完了状態の正本はtasklistの`[ ]` / `[x]`である。
 - child処理の状態の正本はrequest / result artifactである。session memoryを正本にしない。
-- tasklist、DoD判定、checkbox、child結果の転記を更新できるのはtasklist-executorだけである。
+- tasklist-executorが動いている間（起動してから返るまで）、tasklist、DoD判定、checkbox、child結果の転記を更新できるのはtasklist-executorだけである。`user_confirmation_required`または`completed`で返った後は、起動する側だけが、利用者の確認のtask、その後のtask、完了後のactionを書く（[`caller-contract.md`](caller-contract.md)の「利用者の発言を受けて進む所」）。
 - visual-inspector / test-runnerはtasklistと実装を変更しない。実測結果と証跡だけをresultへ返す。
 
 ## 停止理由
 
 executorは停止時に次のいずれかを返す。
 
-- `completed`: 全taskとDoDが完了した。
+- `completed`: tasklist-executorが行うtaskとそのDoDが全て完了した。起動する側が行うtask（利用者の確認の後のtask、完了後のaction）は`[ ]`のまま残る。
 - `phase_checkpoint`: 合意されたPhase境界まで完了した。
 - `delegation_required`: requestを作成し、physical launcherによるchild起動または完了を待つ。
-- `user_confirmation_required`: tasklistが要求するユーザー動作確認を待つ。
+- `user_confirmation_required`: tasklistが要求するユーザー動作確認を頼んだ。確認の後のtaskは起動する側が行う。tasklist-executorは、確認で直す所が出てtaskが足された時だけ起動し直される。
 - `blocked`: 必須入力・外部状態・権限が不足している。実行環境にcommandを止められた場合も、権限が不足している状態の一種としてこれに当たる（[`blocked_commands.md`](../../../docs/agent_execution_standards/blocked_commands.md)）。
 - `limit_reached`: 利用上限へ達した。完了済みtask、pending request/result、次の未完了taskを返す。
 
-`completed`以外は「全完了」を意味しない。停止までに実測完了したtaskだけを`[x]`へ更新する。
+どの停止理由も、元作業全体の完了を意味しない。元作業全体の完了は、起動する側が全taskの`[x]`を読み直して確かめる。停止までに実測完了したtaskだけを`[x]`へ更新する。
 
 ## Child request
 
