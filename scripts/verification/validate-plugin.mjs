@@ -445,6 +445,8 @@ for (const expected of [
 // discussion単体で履歴を引き継ぎ、Codexの副産物を共通の作成工程にしない契約。
 for (const expected of ["discussion fileを検討経緯・判断context・応答・decisionの正本", "Codexの検討過程で生じる副産物", "共通workflowに内部logの作成・準備・更新工程を設けない", "Git管理対象外", "内部logがなくても"]) requireText(discussionSkill, expected);
 for (const expected of ["起きた順序と理由が分かる本文", "成立しなかった案とその理由", "内部logへのlinkで説明を代替しない"]) requireText(discussionIteration, expected);
+// 議論の提案をchatへ示す直前に、指示対象と普段の言葉の標準を当てる。chatはdocument-reviewを通らない。
+requireText(discussionIteration, "chatは`document-review`を通らないため、示す直前のこの確かめだけが、利用者の読めない語を止める。");
 requireText(skillPath("facilitate-discussion/read-discussion.md"), "内部logを根拠として使わない場合は`--log`を省略する");
 forbidText(discussionTemplate, "{内部log相対path}#iteration-I", "Git管理外logへの必須link");
 for (const p of [discussionSkill, discussionIteration, discussionRecovery, skillPath("facilitate-discussion/split-discussion.md"), skillPath("facilitate-discussion/round-trip.md"), skillPath("facilitate-discussion/templates/consideration-records/README.md"), skillPath("facilitate-discussion/templates/consideration-records/alignment.md"), skillPath("task-design/SKILL.md")]) {
