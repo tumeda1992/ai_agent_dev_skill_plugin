@@ -58,7 +58,7 @@ PR作成taskを持つtasklistでは、pluginの直下の共用配置 `scripts/gi
 tasklist.md が与えられていないときには、tasklist.md を要求して終了する。受け取ったtasklist pathを絶対pathへ解決し、その同directoryの`./design.md`を設計の正本として必ず読む。sibling designが存在しない場合は別directoryを探索・推測せず`blocked`で返す。
 
 # 最重要原則
-- tasklist.md に `[ ]` が残る状態で`completed`を返さない。共通契約のcheckpoint / delegation / confirmation / blocked / limitでは、未完了状態を明示して安全に停止できる
+- このskillが行うtaskに`[ ]`が残る状態で`completed`を返さない。利用者の確認の後のtaskと完了後のactionは、起動する側が行うtaskであり、行わずに`[ ]`のまま残す。共通契約のcheckpoint / delegation / confirmation / blocked / limitでは、未完了状態を明示して安全に停止できる
 - 上から順に処理する
 - 完了条件は tasklist 内の DoD に従う
 - **DoD の各条件は「試みた」ではなく「実際に通過した」ことを確認してから `[x]` にする**
@@ -75,7 +75,7 @@ tasklist.md が与えられていないときには、tasklist.md を要求し�
 - 大きすぎるタスクは tasklist.md にサブタスクを追記して分割する
 - 合意済みplanの変更により元taskが不要または別実装へ置換された時だけ、変更理由と合意を記録して打ち消し完了にできる
 - 「難しいので後回し」「別タスクで実施予定」「時間不足」「host・tool・外部環境が動かない」を取消理由にすることは禁止する。これらは`[ ]`のまま適切な停止理由を返す
-- tasklist、DoD判定、checkbox、child結果の転記を更新するのはこのskillだけとする
+- 動いている間、tasklist、DoD判定、checkbox、child結果の転記を更新するのはこのskillだけとする。返った後に起動する側が書く範囲は、`execution-contracts.md`の「状態の正本とsingle writer」に従う
 - `roadmap.md`を作成・更新しない。親roadmap pathを探索せず、tasklist完了resultだけをcallerへ返す。roadmapのstatus伝播はcallerの責務である
 
 # 停止・再開
@@ -85,7 +85,10 @@ tasklist.md が与えられていないときには、tasklist.md を要求し�
   - やってしまいがちな行動: 作業の量やcontextの多さを理由に、止まるtaskの無いPhase境界で報告を返す
   - それをやると何が起きるか: 呼出し側は、止まった理由を確かめて再開を頼む往復を払う。tasklistがphaseの最後に「止まらずに次へ進む」と書いた境界でも起きた
   - 正しい判断のための問い: 「この停止は、共通契約の停止理由のどれに当たるか」。当たらないなら止まらない
-- ユーザー動作確認がtasklistにある時は`user_confirmation_required`で停止し、確認前にcommit・pushへ進まない（確認環境へ載せるために`UI確認環境`が定めるcommit・pushと、作業の外へ残るactionを含むphaseの最後のcommit・pushを除く）
+- 起動する側から届いた利用者の合意・確認を、利用者の承認として扱わない。利用者の発言を受けて進む所は起動する側が行い、このskillはその手前で止まる（[`caller-contract.md`](caller-contract.md)の「利用者の発言を受けて進む所」）
+- 利用者の合意が要るcommand（tasklistが「利用者にしかできない操作」として置いたもの）は走らせない。書き込まない試しと送る内容の表示までを行い、`phase_checkpoint`で停止する。起動する側が走らせた結果を渡して起動し直したら、外の状態を自分で読み直して結果を確かめ、走らせたのが起動する側であることと結果をtasklistへ記録して続ける
+- 利用者の確認のtaskに来たら、確認を頼んで`user_confirmation_required`で停止する。確認の後のtaskは行わない
+- 完了後のaction（commitの計画、commit、push、PR）は行わない。確認のtaskが無いtasklistでは、完了後のactionの手前で`completed`を返す。このskillが行うcommit・pushは、確認環境へ載せるために`UI確認環境`が定めるものと、作業の外へ残るactionを含むphaseの最後のものだけである
 - 利用上限に達した時は、完了済みtask、pending request/result、次の`[ ]`を`limit_reached`として返す
 - 再開時は最初の`[ ]`と既存artifactを再評価する
   - result済みならchildを再起動せず結果を消費する
@@ -102,7 +105,7 @@ tasklist.md が与えられていないときには、tasklist.md を要求し�
 7. 必要なら lint / format / 型チェックを実行する
 8. tasklist.md の該当項目を `[x]` に更新する
 9. 次の未完了タスクへ進む
-10. 最後に tasklist.md を再読込し、`[ ]` がゼロであることを確認する
+10. 最後に tasklist.md を再読込し、このskillが行うtaskの`[ ]`がゼロであることを確認する
 11. tasklistに利用者の確認のtaskが残っている時だけ、そのtaskの文で利用者へ確認を依頼する。次の行動は促さない。利用者の確認のtaskが無いtasklistでは、確認を依頼しない
 
 # 出力ルール
@@ -189,7 +192,7 @@ Codexでは親sessionがこのskillをchildとして起動し、必須入力を�
 
 # 返却
 
-停止時は、共通契約の停止理由、完了task、次の未完了task、pending request/result、実行した検証を親へ返す。全task完了時はtasklist path、sibling design path、完了結果をcallerへ返すが、親roadmapを探索・更新しない。tasklistが定めるユーザー動作確認より先にcommit・push・PRへ進まない（確認環境へ載せるために`UI確認環境`が定めるcommit・pushと、作業の外へ残るactionを含むphaseの最後のcommit・pushを除く）。
+停止時は、共通契約の停止理由、完了task、次の未完了task、pending request/result、実行した検証を親へ返す。このskillが行うtaskの完了時はtasklist path、sibling design path、完了結果をcallerへ返すが、親roadmapを探索・更新しない。完了後のaction（commitの計画、commit、push、PR）へ進まない（確認環境へ載せるために`UI確認環境`が定めるcommit・pushと、作業の外へ残るactionを含むphaseの最後のcommit・pushを除く）。
 
 停止理由は、共通契約の一覧から一つを名指して返す。名指せない停止はしない。返却に書くtaskの完了状態（`[x]` / `[ ]`）は、返す直前にtasklist.mdを読み直して確かめた値を書く。記憶の中の更新を報告しない。
 
@@ -208,7 +211,7 @@ Codexでは親sessionがこのskillをchildとして起動し、必須入力を�
   - やってしまいがちな行動: 決まっていない名前を自分で決め、tasklistに「設計との違い」と注記して進める
   - それをやると何が起きるか: 決めた名前が、同じphaseで作った権限（名前の形で絞ったpolicy）と後のphaseのresourceを縛る。利用者が別の名前を望んでも、作った物を直すことになる
   - 正しい判断のための問い: 「この判断を変えると、後のtaskや作った物を直すことになるか」。なるなら決めずに止める
-- ユーザー許可なしにコミットすること（コミットルールは tasklist の「完了後のアクション」に従う）
+- 完了後のactionのcommit・push・PRを行うこと。利用者のokを受けて、起動する側が行う
 - childへtasklist、DoD最終判定、実装変更を委ねること
 - roadmapの作成・構造変更・進み具合の更新
 

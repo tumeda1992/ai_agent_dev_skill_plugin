@@ -7,7 +7,7 @@
 - 入力は同じ`working_dir`の合意済み`./design.md`と、`maintenance-plugin-context`がconsumer=`task-design`へ返した許可済みrepository contextである。
 - 出力は同じdirectoryの`tasklist.md`だけであり、`roadmap.md`と併存させない。
 - task-designがtasklistの構造、自己レビュー、ユーザーレビュー、designへの差し戻しを所有する。
-- tasklist-executorが実行時のsingle writerとなる。task-designはtaskを実行しない。
+- tasklist-executorが、動いている間のsingle writerとなる。tasklist-executorが返った後の、利用者の確認の後のtaskと完了後のactionは、tasklist-executorを起動する側が行って書く（[`tasklist-executor/caller-contract.md`](../tasklist-executor/caller-contract.md)の「利用者の発言を受けて進む所」）。task-designはtaskを実行しない。
 - 親roadmapを探索・更新するtaskを含めない。callerはtasklist完了resultを受けて必要なorchestrationを行う。
 
 ## 作成手順
@@ -36,6 +36,15 @@ assistantが行うことを禁じられている操作と、assistantの権限�
 - そのtaskは、操作を必要とするphaseの最後に置く。`tasklist-executor`はそこで`phase_checkpoint`を返して止まる。
 - taskには、利用者が行う操作と、行われた後にassistantが確かめて続けることを書く。
 - 判断の問い: 「この操作を、assistantが行ってよく、行えるか」。どちらかがNoなら、利用者にしかできない操作である。
+
+利用者の合意が要るcommand（本番に残る書き込み、取り返しのつかない操作等）も、この操作に当たる。
+利用者が行う操作は、示された内容とcommandに合意することである。
+`tasklist-executor`は起動する側から届いた合意を利用者の承認として扱わないため、commandは起動する側が走らせる（[`tasklist-executor/caller-contract.md`](../tasklist-executor/caller-contract.md)の「利用者の発言を受けて進む所」）。
+taskには次を書く。
+
+- 利用者に示す内容（送る内容、書き込まない試しの結果）と、走らせるcommand
+- commandを走らせるのは起動する側であること
+- 走らせた後に、`tasklist-executor`が外の状態を読み直して確かめ、続けること
 
 下の「作業の外へ残るactionを含むphaseの原則」が置くcommit・pushも、assistantが行えない時はこの操作に当たる。
 
@@ -145,6 +154,7 @@ document-review、機能・安全・独立した動作検証、利用者確認�
   - それ以外の確認（commandのexit codeやログ、test、APIのresponse、差分がdesignのとおりかの照合）は、そのphaseのDoDと品質checkのtaskに入れ、tasklist-executorが自分で行う。
   - 判断の問い: 「この確認の合否を、assistantがcommandの出力・file・撮影した画面から判定できるか」
 - 利用者の確認のtaskは、利用者が触れるものがすべて揃った後に一度だけ置く。phaseごとに置かず、途中に置く例外も作らない（上の「止まるtaskの原則」）。
+- 利用者の確認の後のtask（確認の記録、feedbackの記録）と、完了後のaction（commitの計画と利用者のok、commit、push、PR）は、`tasklist-executor`を起動する側が行うtaskとして書く。`tasklist-executor`は利用者のokを受けて進めないため、確認を頼んで返る所、確認のtaskが無ければ完了後のactionの手前で返る所で、そのtasklistでの仕事を終える（[`tasklist-executor/caller-contract.md`](../tasklist-executor/caller-contract.md)の「利用者の発言を受けて進む所」）。
 - 利用者が触れるものがcommit・push・PRより前に揃うなら、その確認の後にcommit・push・PRをする。確認の前に行ってよいのは、次の二つだけである。それ以外のcommit・push・PRは確認の後に行う。
   - 確認環境へ載せるcommit・push: repositoryのcontext fileの`UI確認環境`が、確認環境へ載せるのにcommit・pushが要ると定めている場合、そのcommit・pushは確認の前に行ってよい。その場合は、動作確認の依頼taskの前に、`UI確認環境`が定める載せ方で確認環境へ載せるtaskを置く。
   - 作業の外へ残るactionのcommit・push: 作業の外へ残るactionを含むphaseの最後のcommit・push（上の「作業の外へ残るactionを含むphaseの原則」）。
@@ -178,7 +188,7 @@ document-review、機能・安全・独立した動作検証、利用者確認�
 ### 完了・取消条件
 
 - tasklistの`[ ]` / `[x]`を完了状態の正本とし、taskとsubtaskは実測完了の直後に更新させる。phase末や作業末にまとめて更新させない。
-- 全taskを完了するまで作業を継続し、未完了taskを残して`completed`を返させない。
+- `tasklist-executor`が行う全taskを完了するまで作業を継続し、未完了taskを残して`completed`を返させない。起動する側が行うtask（利用者の確認の後のtask、完了後のaction）は、起動する側が完了させる。
 - taskが大きすぎる場合は、このfileへsubtaskを追記して一つずつ完了させる。
 - 取消完了は、合意済みplanの変更により元taskが不要または別実装へ置換された場合だけ許す。実装方針、architecture、依存関係の変更、またはユーザーがplan変更としてscopeから除外した場合に限定し、具体的理由と合意を記録する。
 - 時間不足、難しさ、host停止、tool制限、外部環境未準備を取消理由にしない。これらは未完了のまま適切な停止・再開状態を返す。
@@ -209,8 +219,9 @@ tasklistを書いたら、ユーザーへ提示する前にゼロベースで次
 - [ ] **既定branchへのmergeを含む場合、どちらの経路か判定したか**: `Closes`の有無とbranchの扱いが経路に合っているか。
   - 失敗例: 検証のためのmergeへ`Closes`を付け、残作業があるのにissueが閉じる。
 - [ ] **完了後actionがrepository contextへ従うか**: local commitとGitHub公開を別条件で判定し、plan時点では実行可能なcommit task、runtimeでは実際のcommitを確認し、適用不能なsectionを生成していないか。
+- [ ] **利用者の確認の後のtaskと完了後のactionを、起動する側が行うtaskとして書いたか**: `tasklist-executor`に行わせる形（commitの計画へのokを`tasklist-executor`が受ける等）になっていないか。
 - [ ] **対象actionを含むphaseの最後に、元になった変更と作業記録のcommit・pushのtaskがあるか**: 止まるtaskにしていないか。mergeで動く適用には置いていないか。
-- [ ] **利用者にしかできない操作のtaskが、操作を必要とするphaseの最後にあり、利用者が行う操作と、その後にassistantが確かめて続けることを書いているか**: assistantが行ってよく、行える操作で止めていないか。
+- [ ] **利用者にしかできない操作のtaskが、操作を必要とするphaseの最後にあり、利用者が行う操作と、その後にassistantが確かめて続けることを書いているか**: assistantが行ってよく、行える操作で止めていないか。合意が要るcommandなら、示す内容、command、走らせるのが起動する側であることを書いているか。
 - [ ] **対象actionを含むphaseで、差し込み宣言を要求したか**: `maintenance-plugin-context`へ要求し、返却の有無に応じてphaseの最後のtaskを書いたか。
   - 宣言が返らなければcommit・pushのtaskだけを置く。要求自体を省略しない。
   - やってしまいがちな失敗: 宣言が無い前提で進める。この契約は「宣言がなければ何もしない」ため、要求を忘れてもtasklistは正常に見え、差し込みが黙って落ちる。宣言が返らなかった場合と要求を忘れた場合が成果物の上で区別できない。

@@ -95,7 +95,7 @@ const codexManifest = readJson(codexManifestPath);
 const claudeManifest = readJson(claudeManifestPath);
 const marketplace = readJson(".claude-plugin/marketplace.json");
 const codexMarketplace = readJson(".agents/plugins/marketplace.json");
-const expectedRelease = "10.4.7";
+const expectedRelease = "10.4.8";
 const claudePlugin = marketplace?.plugins?.find(
   (plugin) => plugin.name === "tumeda-dev",
 );
@@ -445,6 +445,8 @@ for (const expected of [
 // discussion単体で履歴を引き継ぎ、Codexの副産物を共通の作成工程にしない契約。
 for (const expected of ["discussion fileを検討経緯・判断context・応答・decisionの正本", "Codexの検討過程で生じる副産物", "共通workflowに内部logの作成・準備・更新工程を設けない", "Git管理対象外", "内部logがなくても"]) requireText(discussionSkill, expected);
 for (const expected of ["起きた順序と理由が分かる本文", "成立しなかった案とその理由", "内部logへのlinkで説明を代替しない"]) requireText(discussionIteration, expected);
+// 議論の提案をchatへ示す直前に、指示対象と普段の言葉の標準を当てる。chatはdocument-reviewを通らない。
+requireText(discussionIteration, "chatは`document-review`を通らないため、示す直前のこの確かめだけが、利用者の読めない語を止める。");
 requireText(skillPath("facilitate-discussion/read-discussion.md"), "内部logを根拠として使わない場合は`--log`を省略する");
 forbidText(discussionTemplate, "{内部log相対path}#iteration-I", "Git管理外logへの必須link");
 for (const p of [discussionSkill, discussionIteration, discussionRecovery, skillPath("facilitate-discussion/split-discussion.md"), skillPath("facilitate-discussion/round-trip.md"), skillPath("facilitate-discussion/templates/consideration-records/README.md"), skillPath("facilitate-discussion/templates/consideration-records/alignment.md"), skillPath("task-design/SKILL.md")]) {
@@ -1046,7 +1048,7 @@ for (const expected of [
 forbidText(runtimeContract, "## 実行環境gate", "child 委譲の契約に残る実行環境 gate");
 requireText(runtimeContract, `- \`blocked\`: 必須入力・外部状態・権限が不足している。実行環境にcommandを止められた場合も、権限が不足している状態の一種としてこれに当たる（[\`blocked_commands.md\`](${relativeLink(runtimeContract, docPath("agent_execution_standards/blocked_commands.md"))})）。`);
 requireText(runtimeContract, `commandを実行しうる任意のskillが従う、実行環境に止められた時の規範は[\`blocked_commands.md\`](${relativeLink(runtimeContract, docPath("agent_execution_standards/blocked_commands.md"))})が持つ。`);
-requireText(callerContract, `それでも実行環境に止められた時の扱いは[\`blocked_commands.md\`](${relativeLink(callerContract, docPath("agent_execution_standards/blocked_commands.md"))})に従う。`);
+requireText(callerContract, `実行環境にcommandを止められた時の扱いは[\`blocked_commands.md\`](${relativeLink(callerContract, docPath("agent_execution_standards/blocked_commands.md"))})に従う。`);
 requireText(docPath("README.md"), "## 6群への入口");
 requireText(docPath("README.md"), "[agent_execution_standards/](./agent_execution_standards/)** — AI agent に作業を実行させる時に、AI agent と、それを動かす実行環境（host の実行許可の仕組み、sandbox、分類器等）の性質から起きる、AI agent に特有の詰まり方への対処の群。");
 requireText(docPath("README.md"), "  - 判断の問い: 「この規範は、既存の群のどれか一つに収まるか。収まらないなら、開発・文書・思考のどの作業にも同じ形で効くか」");
@@ -1778,9 +1780,25 @@ for (const relativePath of [taskDesignWrapUp, advanceRoadmapSkill, callerContrac
   forbidText(relativePath, "その成立証拠で同じ作業の保留条件を再確認してから", "phaseごとの保留の確かめ直し");
 }
 requireOrderedText(escalateSkill, ["\n## 起動gate\n", "\n## 作業先を切り替える前の保留判定\n", "\n## plugin repositoryの判定\n"], "起動後・repository判定前の保留判定");
-// 利用者の確かめを実行許可の画面に当てず、合意の原文を実行するagentへ渡す。
+// 利用者の確かめを実行許可の画面に当てない。
 requireText(tasklistDesign, "実行環境の実行許可の画面（agentがtoolを実行する前に利用者へ出す確認）を、利用者が確かめる手段にしない。");
-requireText(callerContract, "利用者がまだ与えていない承認や、「利用者が実行許可の画面で見る」のようなまだ起きていない確かめを、指示に事実として書かない。");
+// 利用者の発言（合意、確認の返事、commitの計画へのok）を受けて進む所は起動する側が行い、tasklist-executorはその手前で返る。
+// 中継した合意でtasklist-executorに走らせる旧い決まりと、completedを全taskの完了とする旧い意味を戻さない。
+requireText(callerContract, "## 利用者の発言を受けて進む所");
+requireText(callerContract, "- 利用者の合意が要るcommand（tasklistで合意した取り返しのつかない操作等）を、tasklist-executorに走らせない。");
+requireText(callerContract, "2. 合意を得たら、示したとおりのcommandを一度だけ走らせる。");
+requireText(callerContract, "利用者がまだ与えていない承認や、「利用者が実行許可の画面で見る」のようなまだ起きていない確かめを、事実として書かない。");
+requireText(callerContract, "- tasklist-executorが`user_confirmation_required`または`completed`で返った後は、起動する側だけが、確認のtask、その後のtask、完了後のactionを書く。");
+requireText(callerContract, "tasklist-executorの`completed`は、tasklist-executorが行うtaskが全て終わったことを示すだけであり、元作業全体の完了ではない。");
+forbidText(callerContract, "利用者の合意の原文と、合意したcommandの一覧をそのまま渡す", "中継した合意でtasklist-executorに走らせる旧い決まり");
+requireText(runtimeContract, "- `completed`: tasklist-executorが行うtaskとそのDoDが全て完了した。");
+forbidText(runtimeContract, "- `completed`: 全taskとDoDが完了した。", "completedを全taskの完了とする旧い意味");
+requireText(skillPath("tasklist-executor/SKILL.md"), "- 起動する側から届いた利用者の合意・確認を、利用者の承認として扱わない。");
+requireText(skillPath("tasklist-executor/SKILL.md"), "- このskillが行うtaskに`[ ]`が残る状態で`completed`を返さない。利用者の確認の後のtaskと完了後のactionは、起動する側が行うtaskであり、行わずに`[ ]`のまま残す。");
+requireText(tasklistDesign, "利用者の合意が要るcommand（本番に残る書き込み、取り返しのつかない操作等）も、この操作に当たる。");
+requireText(tasklistDesign, "- 利用者の確認の後のtask（確認の記録、feedbackの記録）と、完了後のaction（commitの計画と利用者のok、commit、push、PR）は、`tasklist-executor`を起動する側が行うtaskとして書く。");
+requireText(tasklistTemplate, "> この section のtaskは、`tasklist-executor`を起動する側が行う。");
+requireText(advanceRoadmapSkill, "の「完了を確かめた時」で確かめた完了（tasklist-executorが返った後のtaskをこのskillが終え、全taskの`[x]`を読み直した状態）");
 // 既定は保留、利用者が即時を指示した時だけ即時に引き渡す。
 for (const expected of [
   "即時の指示がなければ、既定どおり保留する。",
@@ -1995,9 +2013,9 @@ requireText(tasklistDesign, "**利用者の確認のtaskは、利用者にしか
 requireText(tasklistDesign, `揃うのがcommit・push・PRより前なら、確認の後にcommit・push・PRがあるか${confirmEnvExclusion}。`);
 forbidText(tasklistDesign, "commit・push・PRより前にユーザー動作確認を必須にする。");
 requireText(tasklistTemplate, "確認環境へ載せるために`UI確認環境`が定めるcommit・pushと、作業の外へ残るactionを含むphaseの最後のcommit・pushを除き、動作確認phaseが完了するまでcommit、push、PRを促したり実行したりしない");
-requireText(skillPath("tasklist-executor/SKILL.md"), `確認前にcommit・pushへ進まない${confirmEnvExclusion}`);
-requireText(skillPath("tasklist-executor/SKILL.md"), `ユーザー動作確認より先にcommit・push・PRへ進まない${confirmEnvExclusion}`);
-requireText(callerContract, `ユーザー動作確認が完了する前にcommit、push、PRへ進ませない${confirmEnvExclusion}`);
+requireText(skillPath("tasklist-executor/SKILL.md"), "このskillが行うcommit・pushは、確認環境へ載せるために`UI確認環境`が定めるものと、作業の外へ残るactionを含むphaseの最後のものだけである");
+requireText(skillPath("tasklist-executor/SKILL.md"), `完了後のaction（commitの計画、commit、push、PR）へ進まない${confirmEnvExclusion}`);
+requireText(callerContract, "tasklist-executorが行うcommit・pushは、確認環境へ載せるために`UI確認環境`が定めるものと、作業の外へ残るactionを含むphaseの最後のものだけである。");
 requireText(callerContract, `ユーザー動作確認前にcommit、push、PRを行う${confirmEnvExclusion}`);
 requireText(contextTemplate, "tasklist-design・tasklist-executor・tasklist-executorを起動する側 は、ここに書かれた commit・push と、作業の外へ残る action を含む phase の最後の commit・push だけを、利用者の動作確認の前に許す");
 requireText(tasklistDesign, "確認の前に行ってよいのは、次の二つだけである。それ以外のcommit・push・PRは確認の後に行う。");

@@ -106,7 +106,7 @@
 
 ## 動作確認
 
-<!-- 利用者の確認の規則（tasklist-design.md の「実装後feedbackと公開action」）に従って置く。利用者が触れるものが無い作業では、この節を作らない。利用者が触れるものが本番へ入れた後に現れる作業では、この節をその phase の後へ置く。 -->
+<!-- 利用者の確認の規則（tasklist-design.md の「実装後feedbackと公開action」）に従って置く。利用者が触れるものが無い作業では、この節を作らない。利用者が触れるものが本番へ入れた後に現れる作業では、この節をその phase の後へ置く。確認の依頼までは`tasklist-executor`が行い、`user_confirmation_required`で返る。返事の記録とその後のtaskは、`tasklist-executor`を起動する側が行う。 -->
 
 ### DoD
 
@@ -115,8 +115,8 @@ Tasks に挙げた確認をユーザーが行い、期待どおりであるこ�
 ### Tasks
 
 - [ ] 確認環境へ載せる（`UI確認環境`が載せ方を定めている場合だけ。{載せ方}）
-- [ ] ユーザーに動作確認を依頼する（{利用者にしか確かめられないもの〈触って確かめる操作、届くもの〉と、何を観測できれば満たすか}）
-- [ ] feedbackがあれば、feedbackを直接受け取ったskillがpluginの`facilitate-discussion`を`implementation_review.md`へ適用し、決まった判断を呼び出し元へ返す
+- [ ] ユーザーに動作確認を依頼する（{利用者にしか確かめられないもの〈触って確かめる操作、届くもの〉と、何を観測できれば満たすか}）。依頼は`tasklist-executor`が行う。返事の原文を記録して`[x]`にするのは`tasklist-executor`を起動する側
+- [ ] （`tasklist-executor`を起動する側が行う）feedbackがあれば、feedbackを直接受け取ったskillがpluginの`facilitate-discussion`を`implementation_review.md`へ適用し、決まった判断を呼び出し元へ返す
   - [ ] designまたはtasklist・roadmapの構造が変わる場合は同じworking directoryでtask-designへ戻す
   - [ ] feedbackがなければ`[x] ~~feedback収集~~（feedbackなし）`の形式で完了扱いにする
 
@@ -125,6 +125,8 @@ Tasks に挙げた確認をユーザーが行い、期待どおりであるこ�
 ## 完了後のaction
 
 > ⚠️ この section より前に動作確認phaseがある時は、確認環境へ載せるために`UI確認環境`が定めるcommit・pushと、作業の外へ残るactionを含むphaseの最後のcommit・pushを除き、動作確認phaseが完了するまでcommit、push、PRを促したり実行したりしない。急かすことも禁止する。
+
+> この section のtaskは、`tasklist-executor`を起動する側が行う。`tasklist-executor`はこの section の手前で返り、起動する側が利用者のokを受けて行う（`tasklist-executor/caller-contract.md`の「利用者の発言を受けて進む所」）。
 
 <!-- local Git運用条件が返された場合、またはユーザーがcommitを明示要求した場合だけ、次のsectionを生成する。条件を満たさない場合はsection自体をtasklistへ残さない。 -->
 
