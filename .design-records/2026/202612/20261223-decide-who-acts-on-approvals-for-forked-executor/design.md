@@ -177,7 +177,32 @@
 
 ### 設計中に反映を終えた変更
 
-なし
+論点6 の決定の文（提案0 の「文面の案」）で反映した。利用者の原文「そこだったら提案通りでOK」（2026-12-24、chat）。
+
+| 対象 | 反映内容 | validation結果 | 参照するdesign section |
+| --- | --- | --- | --- |
+| `plugins/tumeda-dev/skills/task-design/tasklist-executor/caller-contract.md` | 節「利用者の発言を受けて進む所」（合意が要る command、利用者の確認と完了後の action、tasklist を書く担当）を足した。「起動する」の single writer を動いている間に限り、中継の決まりを「実行役に走らせない」に置き換えた。「完了を確かめた時」と「起動する側が絶対にやらないこと」を直した | `node scripts/verification/validate-plugin.mjs` が `plugin validation passed`。足した文と、消した中継の決まりが戻らないことの検査を足した | [作業の流れと担当](#作業の流れと担当)、[MUST（必達）](#must必達) |
+| `plugins/tumeda-dev/skills/task-design/tasklist-executor/execution-contracts.md` | single writer を時期で分け、停止理由 `completed` と `user_confirmation_required` の意味を改め、どの停止理由も元作業全体の完了ではないことを書いた | 同上。`completed` の旧い意味の文が戻らないことを検査する | 同上 |
+| `plugins/tumeda-dev/skills/task-design/tasklist-executor/SKILL.md` | 「最重要原則」「停止・再開」「実行手順」の 10、「返却」「禁止事項」を直した。中継された合意を承認と扱わない、合意が要る command の手前で止まり結果を確かめる、確認の後と完了後の action を行わない | 同上 | 同上 |
+| `plugins/tumeda-dev/skills/task-design/task-design/tasklist-design.md` | 「入出力とowner」「利用者にしかできない操作」「実装後feedbackと公開action」「完了・取消条件」「自己レビューgate」を直した。合意が要る command の task の書き方と、確認の後と完了後の action を起動する側の task として書くことを足した | 同上 | [MUST（必達）](#must必達) |
+| `plugins/tumeda-dev/skills/task-design/task-design/templates/tasklist.md` | 「動作確認」と「完了後のaction」に、どの task を起動する側が行うかを書いた | 同上。`document-review` で、「起動する側」を三か所「`tasklist-executor`を起動する側」に直した | 同上 |
+| `plugins/tumeda-dev/skills/task-design/advance-roadmap/SKILL.md` | 「phaseを進める手順」の 6 で、leaf の phase の完了を「完了を確かめた時」で確かめた完了で判断するようにした | 同上 | [受け入れ基準](#受け入れ基準) |
+| `scripts/verification/validate-plugin.mjs` | 旧い文を検査していた四つの assertion を新しい文に合わせ、足した文の `requireText` と、中継の決まり・`completed` の旧い意味の `forbidText` を足した | 足した十九の検査は、どれも対象の文を一時的に消す（`forbidText` は旧い文を戻す）と落ち、戻すと通ることを確かめた | [受け入れ基準](#受け入れ基準) |
+| version の宣言値 4 か所（`plugins/tumeda-dev/.codex-plugin/plugin.json`、`plugins/tumeda-dev/.claude-plugin/plugin.json`、`.claude-plugin/marketplace.json` の二か所）と検査の期待値 1 か所（`validate-plugin.mjs` の `expectedRelease`） | 10.4.7 から 10.4.8 に上げた（既にある skill の内容の修正のため PATCH） | `validate-plugin.mjs` が通る | [受け入れ基準](#受け入れ基準) |
+
+全体の確かめ:
+
+- `node scripts/verification/test-task-design-handoff.mjs` が `task-design handoff tests passed`。`inspect-discussion.test.mjs` は 27 pass・0 fail・1 skipped（skip は分割記録の修復の試験で、この変更と関わらない）。`test-cloud-environment-recovery.mjs` は 20 pass・0 fail
+- 編集した Markdown に `document-review`（更新時観点）を当てた。直したのは、雛形の「起動する側」の三か所と、100 字を超える散文の段落五つを句点で改行したことである
+- 編集の後の `skill-update-review` は候補なし（`skill-update-review.md`）
+- 受け入れ基準の場合を変更後の文書に当て、それぞれ書いた結果になることを確かめた
+  - 引き渡しの具体例 (1): 実行役の `SKILL.md` の「停止・再開」で、書き込まない試しまでで `phase_checkpoint` を返す。起動する側は `caller-contract.md` の「利用者の合意が要るcommand」の 1〜4 で進む
+  - 引き渡しの具体例 (2): 実行役は `user_confirmation_required` を返し、`execution-contracts.md` のとおり、直す所が出た時だけ起動し直される。起動する側は「利用者の確認と、完了後のaction」の 1〜3 で進む
+  - `advance-roadmap` が起動した時: `caller-contract.md` の冒頭が起動する側に `advance-roadmap` を含め、`advance-roadmap/SKILL.md` の 6 が「完了を確かめた時」を指す
+  - 実行役が別 agent でない実行環境: 新しい節の冒頭に、同じ流れで進めると書いた
+  - 当たらないはずの場合: PR や既定 branch の merge は、`tasklist-design.md` の「利用者にしかできない操作」の最初の段落のまま利用者が行い、合意が要る command の段落には当たらない。phase の中の commit・push は、実行役の `SKILL.md` と `caller-contract.md` の「起動する」に、実行役が行うものとして残した
+  - 前に作った tasklist: 実行役の `SKILL.md` の「停止・再開」が、印ではなく task の種類（合意が要る command、確認の task、完了後の action）で止まる所を書く
+- 配布 version を上げたことの確かめ（marketplace の update の後に、install された plugin の版が 10.4.8 と一致すること）は、`main` へ取り込んで配布した後に行う
 
 ### 設計中に反映する、他の判断を待っている変更
 

@@ -17,3 +17,21 @@
 - `tasklist-design.md` の直しは、既にある「利用者にしかできない操作」と「実装後feedbackと公開action」の中に書く中身を足すだけで、固有の判断・状態・完了条件を持つ工程を足さない
 
 返却先: この作業の task-design（論点6）。
+
+## 編集後（skill-creator による編集の後、完了の前、2026-12-24）
+
+読んだ範囲:
+
+- 編集の後に読んだもの: `caller-contract.md` の全文、`execution-contracts.md` の冒頭から「停止理由」まで、`tasklist-executor/SKILL.md` の「最重要原則」から「スクリーンショット確認」の冒頭までと、「Codex parent→child契約」から末尾まで、`tasklist-design.md`・`templates/tasklist.md`・`advance-roadmap/SKILL.md` の、文を直した節
+- 編集で変えていない範囲（`execution-contracts.md` の「Child request」以降、`tasklist-executor/SKILL.md` の冒頭から「repository固有文脈」までと「スクリーンショット確認」から「ドキュメントレビュー」まで、`blocker-resolution.md`、`implementation-feedback.md`、`tasklist-design.md` と `templates/tasklist.md` の他の節）は、編集の前に全文を読んだものを使った
+
+構造: 論点6 の決定のとおり、`caller-contract.md` に節「利用者の発言を受けて進む所」（小見出し「利用者の合意が要るcommand」「利用者の確認と、完了後のaction」「tasklistを書く担当」）を「止まって返ってきた時に読み直す」の後に足した。他の file は、今の決まりを書いていた節の文を直した。
+
+結果: 候補なし。
+
+- 足した節は、実行役が止まって返った時に起動する側が読む手順であり、読む時点・受け持つ状態・直す理由が「止まって返ってきた時に読み直す」「完了を確かめた時」と同じである。設計時の判断どおり、内部指示の file へ分けない
+  - 当てた変更case: 合意が要る command の示し方を変える時は、足した節の「利用者の合意が要るcommand」、実行役の `SKILL.md` の「停止・再開」の対応する一文、`tasklist-design.md` の「利用者にしかできない操作」に足した段落だけを直す。「実装後のfeedback」「段取りの議論」「Blocker resolution」は直さない
+- 実行役の `SKILL.md`、`execution-contracts.md`、`tasklist-design.md`、`templates/tasklist.md` の直しは、既にある節の中の文の置き換えと追記であり、固有の判断・状態・完了条件を持つ工程を足していない
+
+返却先: この作業の task-design（Step 6 の完了条件）。
+
