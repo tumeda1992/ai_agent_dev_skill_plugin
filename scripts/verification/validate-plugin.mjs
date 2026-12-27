@@ -1516,6 +1516,7 @@ const escalateIntegration = skillPath("escalate-plugin-skill-fix/integrate-plugi
 requireExists(escalateIntegration);
 requireText(escalateSkill, "[取り込みと反映](integrate-plugin-changes.md)に従い、PRを記録として作り、手元で`main`へ取り込み、pluginをupdateする。");
 requireText(escalateSkill, "反映する操作は[取り込みと反映](integrate-plugin-changes.md)の8に従う。");
+requireText(escalateSkill, "提案が当てはまる範囲と置き場の候補は、[`doc-enricher`の「4. 当てはまる範囲を測る」](../../task-design/doc-enricher/SKILL.md#4-当てはまる範囲を測る)と[「6. 置き場所を決める」](../../task-design/doc-enricher/SKILL.md#6-置き場所を決める)の測り方で決める。");
 requireText(escalateIntegration, "作業branchを`main`へmergeする");
 requireText(escalateIntegration, "## pluginをupdateする");
 requireText(escalateIntegration, "installされたpluginのcommitが`main`の先端と一致することを確かめる");
