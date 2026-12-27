@@ -1,5 +1,6 @@
 import { existsSync, lstatSync, readFileSync, readdirSync, readlinkSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const root = resolve(import.meta.dirname, "../..");
 const pluginRoot = "plugins/tumeda-dev";
@@ -2555,6 +2556,16 @@ requireText(skillPath("task-design/SKILL.md"), "- 「この判断の結果を、
   const sorted = list => JSON.stringify([...new Set(list)].sort());
   if (!readmeCommands.length || !contextCommands.length || sorted(readmeCommands) !== sorted(contextCommands)) {
     failures.push(`全体 testの一覧がREADME.mdと.agents/skills/tumeda-dev-plugin-context.mdで異なる: README=${sorted(readmeCommands)} context=${sorted(contextCommands)}`);
+  }
+}
+// 原因の種類の値は、script と prevent-recurring-corrections.md の二問目で、並びも含めて同じにする。
+{
+  const { causeKinds } = await import(`${pathToFileURL(resolve(root, pluginRoot, "skills/task-design/task-design/scripts/validate-wrap-up-review.mjs")).href}`);
+  const document = read(`${pluginRoot}/skills/task-design/task-design/prevent-recurring-corrections.md`);
+  const question = document.split("2. その知識は、次のどれに当たるか。")[1]?.split("その知識が、誤りの前から")[0] ?? "";
+  const documented = [...question.matchAll(/^   - `([^`]+)`:/gmu)].map(match => match[1]);
+  if (JSON.stringify(causeKinds) !== JSON.stringify(documented)) {
+    failures.push(`原因の種類の値がvalidate-wrap-up-review.mjsとprevent-recurring-corrections.mdの二問目で異なる: script=${JSON.stringify(causeKinds)} document=${JSON.stringify(documented)}`);
   }
 }
 
