@@ -72,3 +72,28 @@
 設計時の結果の「この結果を見直す時」に、`tasklist-executor` の内部指示を変えると決まった時は、`tasklist-executor` について設計時の review を行うと書いた。論点13 で `caller-contract.md` 等を変えると決めた時に、この review を行わなかった。この編集後の review で `tasklist-executor` を読み、候補が無いことを確かめた。
 
 返却先: この作業の task-design。候補が無いため、今の作業で切り出すかの判定は無い。
+
+## 実装の時の編集後（Phase 1、facilitate-discussion、2026-12-27）
+
+- 対象: `plugins/tumeda-dev/skills/task-design/facilitate-discussion/`（編集後）。変えたのは `scripts/inspect-discussion.mjs` への `listResponses` の追加と `scripts/inspect-discussion.test.mjs` の test の追加だけで、`SKILL.md` と内部指示は Phase 1 では変えていない（`round-trip.md` の「答え方の行の形」は設計中に足した済みの変更）。構造案は `design.md` の「文書以外に作るfileの中身」4。
+- 読んだ file: `SKILL.md` は見出しの構成と、helper を指す箇所を確かめた。`read-discussion.md`、`resolve-discussion.md` は見出しの構成と冒頭を確かめた。`iteration.md`、`round-trip.md`、`record-recovery.md`、`split-discussion.md`、`route-to-cause-owner.md` は、設計時と編集後（設計中の変更の review）で全文を読んだ内容から変わっていないため、file の一覧と行数だけを見た。`scripts/inspect-discussion.mjs` は全文。
+
+### 候補なし
+
+- `inspect-discussion.mjs` に足した `listResponses` は、既にある `resolveDiscussion`、`filesFor`、`load` の読み方を使い、議論の記録を読む read-only の helper という同じ役割の中の操作である。新しい判断・状態・完了条件を持たない（応答欄を見つけ、答え方の行の外の文を持つかの印を付けて返すだけで、表への採否は task-design の script が持つ）。
+- 当てた変更case「答え方の行の形に合意の語を一つ足す」では、`round-trip.md` の「答え方の行の形」と `listResponses` の `isAnswerForm` だけを直し、`resolveDiscussion` などの他の操作は直さない。当てた変更case「記録の分け方（索引・範囲 file）を変える」では、`filesFor` を直せば `listResponses` も追随し、`listResponses` 側の直しは要らない。
+
+返却先: この作業の tasklist-executor（tasklist の Phase 1）。
+
+## 実装の時の編集後（Phase 2、task-design、2026-12-27）
+
+- 対象: `plugins/tumeda-dev/skills/task-design/task-design/`（編集後）。Phase 2 で足したのは `scripts/validate-wrap-up-review.mjs` と `scripts/validate-wrap-up-review.test.mjs` で、`SKILL.md` と内部指示は変えていない（`prevent-recurring-corrections.md` が script を指す文は設計中に足した済みの変更）。構造案は `design.md` の「文書以外に作るfileの中身」4。
+- 読んだ file: `prevent-recurring-corrections.md` 全文と `wrap-up.md` は、設計中と編集後の review で全文を読んだ内容から変わっていないため、行数と script を指す箇所だけを確かめた。`SKILL.md`（972 行）、`tasklist-design.md`、`roadmap-design.md`、`work-handoff-contracts.md`、`codex-design-process.md` は、この Phase で変えておらず、見出しの構成と script を指す箇所（`extract-handoff-input.mjs`）だけを確かめた。script は全文を書いた。
+
+### 候補なし
+
+- `validate-wrap-up-review.mjs` は、`prevent-recurring-corrections.md` の「訂正を表にする」段が持つ完了条件（終了 code 0）を機械で照らす道具で、新しい判断・状態を持たない。表の形と照らし方だけを持ち、議論の記録の読み方は `facilitate-discussion` の helper に置いた。
+- 当てた変更case「表に列を一つ足す」では、`prevent-recurring-corrections.md` の「訂正を表にする」と script の `columns`・test だけを直す。当てた変更case「原因の種類に値を一つ足す」では、二問目、script の `causeKinds`（`validate-plugin.mjs` が食い違いを止める）だけを直し、他の段は直さない。
+- `SKILL.md` の長さ（972 行）は、今回の変更と関係しないため見ていない（行数では判断しない）。
+
+返却先: この作業の tasklist-executor（tasklist の Phase 2）。

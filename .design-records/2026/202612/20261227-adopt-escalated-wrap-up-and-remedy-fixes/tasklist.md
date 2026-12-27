@@ -18,15 +18,15 @@ path は、断りが無ければ repository の root からの path である。
 
 ### Tasks
 
-- [ ] `<helper>` に `listResponses` を足す
-  - [ ] 応答欄を見つけ、欄ごとの値を返す処理を書く
-  - [ ] 答え方の行の形を見分ける処理を書き、定めの置き場を comment で指す
-  - [ ] `inspect-discussion.test.mjs` に test を足す
-  - [ ] test の green を確かめる
-- [ ] `facilitate-discussion` に編集後の `skill-update-review` を明示適用する
-  - [ ] 編集後の `SKILL.md` と内部指示、構造案、元作業と返却先を渡す
-  - [ ] 結果を `skill-update-review.md` に書く
-  - [ ] 切り出しの候補が返ったら、自分で切り出さず、実装feedbackとして返す
+- [x] `<helper>` に `listResponses` を足す
+  - [x] 応答欄を見つけ、欄ごとの値を返す処理を書く
+  - [x] 答え方の行の形を見分ける処理を書き、定めの置き場を comment で指す
+  - [x] `inspect-discussion.test.mjs` に test を足す
+  - [x] test の green を確かめる
+- [x] `facilitate-discussion` に編集後の `skill-update-review` を明示適用する
+  - [x] 編集後の `SKILL.md` と内部指示、構造案、元作業と返却先を渡す
+  - [x] 結果を `skill-update-review.md` に書く
+  - [x] 切り出しの候補が返ったら、自分で切り出さず、実装feedbackとして返す
 
 ### 各task詳細
 
@@ -83,21 +83,21 @@ path は、断りが無ければ repository の root からの path である。
 
 ### Tasks
 
-- [ ] `<scripts>/validate-wrap-up-review.mjs` を作る
-  - [ ] 引数を読み、記録の応答を並べる処理を書く
-  - [ ] 表を読んで照らし、結果を出す処理を書く
-  - [ ] 原因の種類の値の一覧を export する
-  - [ ] `<scripts>/validate-wrap-up-review.test.mjs` を作る
-  - [ ] test の green と `node --check` を確かめる
-- [ ] この作業の設計の記録に走らせ、並んだ応答を記録と照らす
-- [ ] 全体 test の一覧に、新しい test を足す
-  - [ ] root の `README.md` に足し、`document-review` を通す
-  - [ ] `maintenance-plugin-context` に、context の「全体 test command」へ足すことを頼む
-  - [ ] `scripts/verification/validate-plugin.mjs` に、二つの一覧が同じ test の組かを照らす検査を足す
-- [ ] `task-design` に編集後の `skill-update-review` を明示適用する
-  - [ ] 編集後の `SKILL.md` と内部指示、構造案、元作業と返却先を渡す
-  - [ ] 結果を `skill-update-review.md` に書く
-  - [ ] 切り出しの候補が返ったら、自分で切り出さず、実装feedbackとして返す
+- [x] `<scripts>/validate-wrap-up-review.mjs` を作る
+  - [x] 引数を読み、記録の応答を並べる処理を書く
+  - [x] 表を読んで照らし、結果を出す処理を書く
+  - [x] 原因の種類の値の一覧を export する
+  - [x] `<scripts>/validate-wrap-up-review.test.mjs` を作る
+  - [x] test の green と `node --check` を確かめる
+- [x] この作業の設計の記録に走らせ、並んだ応答を記録と照らす
+- [x] 全体 test の一覧に、新しい test を足す
+  - [x] root の `README.md` に足し、`document-review` を通す
+  - [x] `maintenance-plugin-context` に、context の「全体 test command」へ足すことを頼む
+  - [x] `scripts/verification/validate-plugin.mjs` に、二つの一覧が同じ test の組かを照らす検査を足す
+- [x] `task-design` に編集後の `skill-update-review` を明示適用する
+  - [x] 編集後の `SKILL.md` と内部指示、構造案、元作業と返却先を渡す
+  - [x] 結果を `skill-update-review.md` に書く
+  - [x] 切り出しの候補が返ったら、自分で切り出さず、実装feedbackとして返す
 
 ### 各task詳細
 
@@ -170,6 +170,11 @@ path は、断りが無ければ repository の root からの path である。
 - `task-design-discussion/` の範囲の file の応答欄を読み、答え方の行の外の文を持つ応答を自分で拾い、並んだ応答と一件ずつ照らす。過不足があれば原因を確かめる。見分け方の誤りなら `<helper>` を直し、Phase 1 の test に足してから走らせ直す。記録が利用者の返事を引用（`>`）で書いていないことから来る過不足なら、`<helper>` を直さず、その応答欄と理由をこの task の下に書く。
 - 結果（並んだ件数と応答の一覧、照らした結果）を、この task の下に書く。
 
+##### 実施の結果（2026-12-27）
+
+- 並んだ応答: 1 件。`task-design-discussion-6-10.md` 論点9 `提案0へのフィードバック（論点9）`（原文は「日本語にして」と「OK」の二行）。終了 code 0。
+- 照らした結果: `task-design-discussion/` の応答欄 21 件（見出し 21 件）を `listResponses` で読み直した。答え方の行の外の文を持つ応答は論点9 の一件だけで、他の 20 件は「ok」か「OK」だけだった。過不足は無く、`<helper>` の直しも記録の直しも要らなかった。
+
 #### 全体 test の一覧に、新しい test を足す
 
 - root の `README.md` の「変更時の検証と前提」の、test を並べた文に `node --test plugins/tumeda-dev/skills/task-design/task-design/scripts/validate-wrap-up-review.test.mjs` を足す。
@@ -189,9 +194,9 @@ path は、断りが無ければ repository の root からの path である。
 
 ### Tasks
 
-- [ ] `scripts/verification/validate-plugin.mjs` に値の一覧を照らす検査を足す
-  - [ ] 検査を書く
-  - [ ] 一時的に文書の値を一つ書き換えて失敗を確かめ、戻して通ることを確かめる
+- [x] `scripts/verification/validate-plugin.mjs` に値の一覧を照らす検査を足す
+  - [x] 検査を書く
+  - [x] 一時的に文書の値を一つ書き換えて失敗を確かめ、戻して通ることを確かめる
 
 ### 各task詳細
 
@@ -210,10 +215,10 @@ path は、断りが無ければ repository の root からの path である。
 
 ### Tasks
 
-- [ ] version を 10.5.0 にする
-  - [ ] `plugins/tumeda-dev/skills/plugin-maintenance/maintenance-plugin-context/plugin-version.md` を読む
-  - [ ] 四つの宣言値と `expectedRelease` を書き換える
-  - [ ] 検査が通ることを確かめる
+- [x] version を 10.5.0 にする
+  - [x] `plugins/tumeda-dev/skills/plugin-maintenance/maintenance-plugin-context/plugin-version.md` を読む
+  - [x] 四つの宣言値と `expectedRelease` を書き換える
+  - [x] 検査が通ることを確かめる
 
 ### 各task詳細
 
@@ -231,30 +236,31 @@ path は、断りが無ければ repository の root からの path である。
 
 ### Tasks
 
-- [ ] 全 test を走らせる
-  - [ ] `node scripts/verification/validate-plugin.mjs`
-  - [ ] `node scripts/verification/test-task-design-handoff.mjs`
-  - [ ] `node --test plugins/tumeda-dev/skills/task-design/facilitate-discussion/scripts/inspect-discussion.test.mjs`
-  - [ ] `node --test plugins/tumeda-dev/skills/task-design/task-design/scripts/validate-wrap-up-review.test.mjs`
-  - [ ] `node --test scripts/verification/test-cloud-environment-recovery.mjs`
-  - [ ] 落ちた test があれば、原因を確かめて直し、全てを走らせ直す
-- [ ] 新しい script と変えた helper に `node --check` を走らせる
+- [x] 全 test を走らせる
+  - [x] `node scripts/verification/validate-plugin.mjs`
+  - [x] `node scripts/verification/test-task-design-handoff.mjs`
+  - [x] `node --test plugins/tumeda-dev/skills/task-design/facilitate-discussion/scripts/inspect-discussion.test.mjs`
+  - [x] `node --test plugins/tumeda-dev/skills/task-design/task-design/scripts/validate-wrap-up-review.test.mjs`
+  - [x] `node --test scripts/verification/test-cloud-environment-recovery.mjs`
+  - [x] 落ちた test があれば、原因を確かめて直し、全てを走らせ直す
+- [x] 新しい script と変えた helper に `node --check` を走らせる
 
 ---
 
 ## Documentation reviewと実装後振り返り
 
-- [ ] codeを読んだ時や実装で、長く残す価値のある知識を得た場合、その場でdoc-enricherを提案modeで適用する
-  - [ ] 提案がある場合だけユーザー承認後に、承認された文書へ反映する
-  - [ ] 提案・承認判断を別taskへ先送りしない
-- [ ] 実装、review、確認からfeedbackまたは実装とのずれが生じた場合、feedbackを直接受け取ったskillがpluginの`facilitate-discussion`を`implementation_review.md`へ適用する。適用する担当を特定のskillに固定しない
-  - [ ] `discussion_directory=<working_dir>`と`discussion_file_name=implementation_review.md`を渡す
-  - [ ] 原文、関連する実装・design・plan、原因、採用方針、決定を渡し、修正済みでも記録を省略しない
-  - [ ] 「共有されていなかった知識の前提は何か」を確認する
-  - [ ] 「codeを読めば分かるか、設計意図か、作業の進め方の不足か」を確認する
-  - [ ] 「どこに書けば次回この議論が不要になるか」を確認し、合意後だけ反映する
-  - [ ] 決まった判断を呼び出し元へ返し、designまたはtasklist・roadmapの構造が変わる場合は同じworking directoryでtask-designへ戻す
-  - [ ] review後に実装を自動再開しない
+- [x] codeを読んだ時や実装で、長く残す価値のある知識を得た場合、その場でdoc-enricherを提案modeで適用する
+  - [x] 提案がある場合だけユーザー承認後に、承認された文書へ反映する
+  - [x] 提案・承認判断を別taskへ先送りしない
+> 実施の結果（2026-12-27）: 実装中に、利用者・review からの feedback と、実装と design のずれは生じなかった。doc-enricher は、得た知識が既に `wrap-up-review.md` の提案1・2 と本 tasklist に書かれているため、新しい提案は無かった。
+- [x] 実装、review、確認からfeedbackまたは実装とのずれが生じた場合、feedbackを直接受け取ったskillがpluginの`facilitate-discussion`を`implementation_review.md`へ適用する。適用する担当を特定のskillに固定しない
+  - [x] `discussion_directory=<working_dir>`と`discussion_file_name=implementation_review.md`を渡す
+  - [x] 原文、関連する実装・design・plan、原因、採用方針、決定を渡し、修正済みでも記録を省略しない
+  - [x] 「共有されていなかった知識の前提は何か」を確認する
+  - [x] 「codeを読めば分かるか、設計意図か、作業の進め方の不足か」を確認する
+  - [x] 「どこに書けば次回この議論が不要になるか」を確認し、合意後だけ反映する
+  - [x] 決まった判断を呼び出し元へ返し、designまたはtasklist・roadmapの構造が変わる場合は同じworking directoryでtask-designへ戻す
+  - [x] review後に実装を自動再開しない
 
 ---
 
@@ -262,7 +268,8 @@ path は、断りが無ければ repository の root からの path である。
 
 > この section のtaskは、`tasklist-executor`を起動する側が行う。`tasklist-executor`はこの section の手前で返り、起動する側が利用者のokを受けて行う（`tasklist-executor/caller-contract.md`の「利用者の発言を受けて進む所」）。
 
-- [ ] commit（phase単位かつ意味単位で分割）
+- [x] commit（phase単位かつ意味単位で分割）
+  - 起動する側が、実差分へ`plan-commits`を当てて五つに分けて示し、利用者の「OK」（2026-12-27、chat）を受けて commit した: `listResponses`、`validate-wrap-up-review.mjs` と test の一覧、値の一覧の検査、version、この記録
   - 境界は、実差分へ`plan-commits`を当てて決める
   - MUST: まとめて一commitにしない
   - phaseごとに別commitにする（Phase 1 の `listResponses`、Phase 2 の script と test の一覧、Phase 3 の検査、Phase 4 の version）
@@ -271,6 +278,7 @@ path は、断りが無ければ repository の root からの path である。
   - ユーザーが不要と回答した場合は`[x] ~~commit~~（ユーザーが不要と回答）`の形式で完了扱いにする
 
 - [ ] current branchをpushしてPRを作成する
+  - この task と次の task は、この記録を commit した後に起動する側が行う（利用者の「OK」に含む）。行った結果は、PR と `main` の merge commit が持つ
   - [ ] commit taskの結果としてlocal commitが実際に一件以上あることを確認する。一件もなければpush・PRを実行しない
   - [ ] current branchが公開可能なnon-default branch（`20261227-adopt-escalated-wrap-up-and-remedy-fixes`）であることを確認する
   - [ ] `git push -u origin <current-branch>`を実行する
