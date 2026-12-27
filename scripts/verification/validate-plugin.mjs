@@ -1793,15 +1793,15 @@ requireText(callerContract, "## 利用者の発言を受けて進む所");
 requireText(callerContract, "- 利用者の合意が要るcommand（tasklistで合意した取り返しのつかない操作等）を、tasklist-executorに走らせない。");
 requireText(callerContract, "2. 合意を得たら、示したとおりのcommandを一度だけ走らせる。");
 requireText(callerContract, "利用者がまだ与えていない承認や、「利用者が実行許可の画面で見る」のようなまだ起きていない確かめを、事実として書かない。");
-requireText(callerContract, "- tasklist-executorが`user_confirmation_required`または`completed`で返った後は、起動する側だけが、確認のtask、その後のtask、完了後のactionを書く。");
+requireText(callerContract, "- tasklist-executorが`user_confirmation_required`または`completed`で返った後は、起動する側だけが、確認のtask、その後のtask、実装の終わりの見直し、完了後のactionを書く。");
 requireText(callerContract, "tasklist-executorの`completed`は、tasklist-executorが行うtaskが全て終わったことを示すだけであり、元作業全体の完了ではない。");
 forbidText(callerContract, "利用者の合意の原文と、合意したcommandの一覧をそのまま渡す", "中継した合意でtasklist-executorに走らせる旧い決まり");
 requireText(runtimeContract, "- `completed`: tasklist-executorが行うtaskとそのDoDが全て完了した。");
 forbidText(runtimeContract, "- `completed`: 全taskとDoDが完了した。", "completedを全taskの完了とする旧い意味");
 requireText(skillPath("tasklist-executor/SKILL.md"), "- 起動する側から届いた利用者の合意・確認を、利用者の承認として扱わない。");
-requireText(skillPath("tasklist-executor/SKILL.md"), "- このskillが行うtaskに`[ ]`が残る状態で`completed`を返さない。利用者の確認の後のtaskと完了後のactionは、起動する側が行うtaskであり、行わずに`[ ]`のまま残す。");
+requireText(skillPath("tasklist-executor/SKILL.md"), "- このskillが行うtaskに`[ ]`が残る状態で`completed`を返さない。利用者の確認の後のtask、実装の終わりの見直し、完了後のactionは、起動する側が行うtaskであり、行わずに`[ ]`のまま残す。");
 requireText(tasklistDesign, "利用者の合意が要るcommand（本番に残る書き込み、取り返しのつかない操作等）も、この操作に当たる。");
-requireText(tasklistDesign, "- 利用者の確認の後のtask（確認の記録、feedbackの記録）と、完了後のaction（commitの計画と利用者のok、commit、push、PR）は、`tasklist-executor`を起動する側が行うtaskとして書く。");
+requireText(tasklistDesign, "- 利用者の確認の後のtask（確認の記録、feedbackの記録）、実装の終わりの見直し、完了後のaction（commitの計画と利用者のok、commit、push、PR）は、`tasklist-executor`を起動する側が行うtaskとして書く。");
 requireText(tasklistTemplate, "> この section のtaskは、`tasklist-executor`を起動する側が行う。");
 requireText(advanceRoadmapSkill, "の「完了を確かめた時」で確かめた完了（tasklist-executorが返った後のtaskをこのskillが終え、全taskの`[x]`を読み直した状態）");
 // 既定は保留、利用者が即時を指示した時だけ即時に引き渡す。
@@ -2448,8 +2448,14 @@ for (const value of ["codeを読めば分かる", "codeを読んでも分から�
   requireText(preventRecurringCorrections, `   - \`${value}\`: `);
 }
 requireText(skillPath("facilitate-discussion/round-trip.md"), "**答え方の行の形。** 添える一文が利用者に求める形を、答え方の行の形と呼ぶ。");
+requireText(tasklistTemplate, "## 実装の終わりの見直し");
 // 締めくくりのscriptは引用だけを利用者の原文として読むため、同じ回の返事はどれも引用で書く。
 requireText(skillPath("facilitate-discussion/templates/discussion_entry.md"), "> {利用者の返事を原文のまま全て示す。同じ回に返事が二つ以上あれば（示し直す前の返事を含む）、どれも引用で書く。締めくくりのscript（`validate-wrap-up-review.mjs`）は、引用だけを利用者の原文として読む。review等の長い文は必要な範囲でよい}");
+requireText(tasklistTemplate, "pluginの`skills/task-design/task-design/prevent-recurring-corrections.md`を先頭から末尾まで読み、`--stage implementation`で");
+requireText(tasklistDesign, "- 実装の終わりの見直しの節は、どのtasklistにも、動作確認の節の後、完了後のactionの節の前に置く。");
+requireText(callerContract, "2. 実装の終わりの見直しを、tasklistの節のとおりに行う。");
+requireText(callerContract, "確認のtaskが無いtasklistでは、実装の終わりの見直しの手前で`completed`で返る。");
+requireText(skillPath("tasklist-executor/SKILL.md"), "確認のtaskが無いtasklistでは、実装の終わりの見直しの手前で`completed`を返す。");
 requireText(prepareDesignRecordSkill, "- `wrap-up-review.md`: task-designの締めくくりで、議論の記録から抜き出した利用者の訂正と、それぞれを扱った先の表。");
 requireText(discussionCauseOwner, "今のrepositoryがplugin repositoryでない時は、`escalate-plugin-skill-fix`へ渡す（既定は、元作業の保留メモ）。");
 

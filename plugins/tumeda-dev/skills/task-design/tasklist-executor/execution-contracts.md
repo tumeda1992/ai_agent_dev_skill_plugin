@@ -6,14 +6,14 @@ tasklist-executorがvisual-inspector / test-runnerへchild処理を委譲する�
 
 - taskの完了状態の正本はtasklistの`[ ]` / `[x]`である。
 - child処理の状態の正本はrequest / result artifactである。session memoryを正本にしない。
-- tasklist-executorが動いている間（起動してから返るまで）、tasklist、DoD判定、checkbox、child結果の転記を更新できるのはtasklist-executorだけである。`user_confirmation_required`または`completed`で返った後は、起動する側だけが、利用者の確認のtask、その後のtask、完了後のactionを書く（[`caller-contract.md`](caller-contract.md)の「利用者の発言を受けて進む所」）。
+- tasklist-executorが動いている間（起動してから返るまで）、tasklist、DoD判定、checkbox、child結果の転記を更新できるのはtasklist-executorだけである。`user_confirmation_required`または`completed`で返った後は、起動する側だけが、利用者の確認のtask、その後のtask、実装の終わりの見直し、完了後のactionを書く（[`caller-contract.md`](caller-contract.md)の「利用者の発言を受けて進む所」）。
 - visual-inspector / test-runnerはtasklistと実装を変更しない。実測結果と証跡だけをresultへ返す。
 
 ## 停止理由
 
 executorは停止時に次のいずれかを返す。
 
-- `completed`: tasklist-executorが行うtaskとそのDoDが全て完了した。起動する側が行うtask（利用者の確認の後のtask、完了後のaction）は`[ ]`のまま残る。
+- `completed`: tasklist-executorが行うtaskとそのDoDが全て完了した。起動する側が行うtask（利用者の確認の後のtask、実装の終わりの見直し、完了後のaction）は`[ ]`のまま残る。
 - `phase_checkpoint`: 合意されたPhase境界まで完了した。
 - `delegation_required`: requestを作成し、physical launcherによるchild起動または完了を待つ。
 - `user_confirmation_required`: tasklistが要求するユーザー動作確認を頼んだ。確認の後のtaskは起動する側が行う。tasklist-executorは、確認で直す所が出てtaskが足された時だけ起動し直される。
