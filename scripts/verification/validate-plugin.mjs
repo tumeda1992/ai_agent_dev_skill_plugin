@@ -95,7 +95,7 @@ const codexManifest = readJson(codexManifestPath);
 const claudeManifest = readJson(claudeManifestPath);
 const marketplace = readJson(".claude-plugin/marketplace.json");
 const codexMarketplace = readJson(".agents/plugins/marketplace.json");
-const expectedRelease = "10.4.8";
+const expectedRelease = "10.4.9";
 const claudePlugin = marketplace?.plugins?.find(
   (plugin) => plugin.name === "tumeda-dev",
 );
@@ -1516,6 +1516,7 @@ const escalateIntegration = skillPath("escalate-plugin-skill-fix/integrate-plugi
 requireExists(escalateIntegration);
 requireText(escalateSkill, "[取り込みと反映](integrate-plugin-changes.md)に従い、PRを記録として作り、手元で`main`へ取り込み、pluginをupdateする。");
 requireText(escalateSkill, "反映する操作は[取り込みと反映](integrate-plugin-changes.md)の8に従う。");
+requireText(escalateSkill, "提案が当てはまる範囲と置き場の候補は、[`doc-enricher`の「4. 当てはまる範囲を測る」](../../task-design/doc-enricher/SKILL.md#4-当てはまる範囲を測る)と[「6. 置き場所を決める」](../../task-design/doc-enricher/SKILL.md#6-置き場所を決める)の測り方で決める。");
 requireText(escalateIntegration, "作業branchを`main`へmergeする");
 requireText(escalateIntegration, "## pluginをupdateする");
 requireText(escalateIntegration, "installされたpluginのcommitが`main`の先端と一致することを確かめる");
@@ -1774,6 +1775,7 @@ requireText(docPath("development_standards/README.md"), "[build_depth.md](./deve
 requireText(docPath("think_standards/making_and_choosing_options.md"), "## 補助: 提案には、相手が答えるのに要る情報を全て載せる");
 // 説明の欠けへの指摘には、説明で応える。指摘を受ける場面の標準に置く。
 requireText(docPath("think_standards/receiving_feedback.md"), "## 補助: 説明の欠けへの指摘には、説明で応える");
+requireText(docPath("think_standards/README.md"), "切り出した一文が、その操作を離れても考え方・判断の仕方を変えるかを確かめる。操作をする理由としてしか読めない一文は、操作の決まりの一部であり、その担当へ置く。");
 requireText(advanceRoadmapSkill, "このskillが依頼するのは、roadmap全体を完了する時だけ");
 requireText(callerContract, "起動する側が依頼するのは、元作業全体を完了する時だけ");
 for (const relativePath of [taskDesignWrapUp, advanceRoadmapSkill, callerContract]) {
@@ -2437,6 +2439,14 @@ requireText(skillPath("task-design/templates/design.md"), "## 前提と根拠");
 
 // 利用者の言葉を言い換えて使う時は、原文と並べ、問うのは利用者しか持たない情報に関わる違いだけにする。
 requireText(thinkStandardsPath("receiving_feedback.md"), "## 補助: 利用者の言葉を言い換えて使う時は、原文と並べる");
+requireText(thinkStandardsPath("receiving_feedback.md"), "## 補助: 利用者が挙げたものを、それしか無いと読まない");
+requireText(skillPath("task-design/templates/tasklist.md"), "このPRのmergeを利用者に任せた時は、PRの状態（mergeされたか、閉じられたか等）を利用者へ告げる前に、毎回そのPRの状態を取り直す。");
+requireText(skillPath("task-design/wrap-up.md"), "このPRのmergeを利用者に任せた時は、PRの状態（mergeされたか、閉じられたか等）を利用者へ告げる前に、毎回そのPRの状態を取り直す。");
+requireText(skillPath("facilitate-discussion/iteration.md"), "提案が、文書・skill に足す・直す文面そのものの時は、示す前に、その文面へ `document-review` の観点（新しく作る文書なら作成時、既にある文書なら更新時の観点）を当てる。");
+requireText(
+  skillPath("application-ui-design-screens/SKILL.md"),
+  "操作が何をするか（押すと何が変わり、何が残るか）は、段1 で利用者が挙げた使い方だけに合わせて決めない。",
+);
 requireText(thinkStandardsPath("receiving_feedback.md"), "変わった点が利用者しか持たない情報（意図、優先順位、経験、制約）に関わる時だけ、利用者へ問う。");
 
 // 既にあった規則が読まれていたのに働かなかった時は、気づくことに頼っていたかまで降りる。
