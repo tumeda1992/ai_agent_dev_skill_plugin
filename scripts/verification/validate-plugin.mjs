@@ -1775,6 +1775,7 @@ requireText(docPath("development_standards/README.md"), "[build_depth.md](./deve
 requireText(docPath("think_standards/making_and_choosing_options.md"), "## 補助: 提案には、相手が答えるのに要る情報を全て載せる");
 // 説明の欠けへの指摘には、説明で応える。指摘を受ける場面の標準に置く。
 requireText(docPath("think_standards/receiving_feedback.md"), "## 補助: 説明の欠けへの指摘には、説明で応える");
+requireText(docPath("think_standards/README.md"), "切り出した一文が、その操作を離れても考え方・判断の仕方を変えるかを確かめる。操作をする理由としてしか読めない一文は、操作の決まりの一部であり、その担当へ置く。");
 requireText(advanceRoadmapSkill, "このskillが依頼するのは、roadmap全体を完了する時だけ");
 requireText(callerContract, "起動する側が依頼するのは、元作業全体を完了する時だけ");
 for (const relativePath of [taskDesignWrapUp, advanceRoadmapSkill, callerContract]) {
