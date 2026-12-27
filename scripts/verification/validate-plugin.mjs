@@ -2437,6 +2437,8 @@ requireText(skillPath("task-design/templates/design.md"), "## 前提と根拠");
 
 // 利用者の言葉を言い換えて使う時は、原文と並べ、問うのは利用者しか持たない情報に関わる違いだけにする。
 requireText(thinkStandardsPath("receiving_feedback.md"), "## 補助: 利用者の言葉を言い換えて使う時は、原文と並べる");
+requireText(skillPath("task-design/templates/tasklist.md"), "このPRのmergeを利用者に任せた時は、PRの状態（mergeされたか、閉じられたか等）を利用者へ告げる前に、毎回そのPRの状態を取り直す。");
+requireText(skillPath("task-design/wrap-up.md"), "このPRのmergeを利用者に任せた時は、PRの状態（mergeされたか、閉じられたか等）を利用者へ告げる前に、毎回そのPRの状態を取り直す。");
 requireText(thinkStandardsPath("receiving_feedback.md"), "変わった点が利用者しか持たない情報（意図、優先順位、経験、制約）に関わる時だけ、利用者へ問う。");
 
 // 既にあった規則が読まれていたのに働かなかった時は、気づくことに頼っていたかまで降りる。
