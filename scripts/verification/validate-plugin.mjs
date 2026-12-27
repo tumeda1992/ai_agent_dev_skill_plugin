@@ -676,6 +676,7 @@ requireText(skillPath("task-design/SKILL.md"), "基点がremoteより古い、re
 const summarizePreviousMonth = skillPath("prepare-design-record/summarize-previous-month.md");
 const advanceRoadmapSkill = skillPath("advance-roadmap/SKILL.md");
 const taskDesignWrapUp = skillPath("task-design/wrap-up.md");
+const preventRecurringCorrections = skillPath("task-design/prevent-recurring-corrections.md");
 // 起動する側の約束はchild処理の契約から分け、tasklist-executorの別の内部指示に置く（論点31）。
 const callerContract = skillPath("tasklist-executor/caller-contract.md");
 requireExists(callerContract);
@@ -696,7 +697,9 @@ requireText(taskDesignWrapUp, "完了報告の前に、task-design内で適用�
 requireText(taskDesignSkill, "結果を返す前に[`wrap-up.md`](wrap-up.md)を先頭から末尾まで読み");
 requireText(skillPath("facilitate-discussion/round-trip.md"), "論点の段はchatに示さない。段は一往復の組を選ぶためのものであり、利用者が気になれば議論記録の`**重さ:**`を読む。");
 forbidText(skillPath("facilitate-discussion/round-trip.md"), "各論点の番号と段");
-requireText(taskDesignWrapUp, `1から3は、三つとも見直してから、出た提案を一度に示す。重なる提案は一つにまとめる。一往復に示す数と並べ方は、[round-trip.md](${relativeLink(taskDesignWrapUp, skillPath("facilitate-discussion/round-trip.md"))})に従う。`);
+requireText(taskDesignWrapUp, "[prevent-recurring-corrections.md](prevent-recurring-corrections.md)を先頭から末尾まで読み、`--stage design`で次の順に行う。");
+requireText(taskDesignWrapUp, "`doc-enricher`の提案を利用者が承認して適用した行は、その文書を「扱った先」に書き、揃え済みとして扱う。");
+forbidText(taskDesignWrapUp, "### 3. task-design skill自身を確認する", "締めくくりの3を、案の組の振り返りに置き換えた");
 const thinkThroughSkill = skillPath("think-through/SKILL.md");
 for (const expected of [
   "既存designを引き継ぐ子phaseのdesign phase",
@@ -886,13 +889,13 @@ for (const expected of [
   "`tasklist_ready | roadmap_ready | planless_complete`のどのresultでも",
   "`doc-enricher`を提案modeで適用",
   "明示承認された提案だけを適用",
-  "再発防止review",
   "ユーザーの明示確認",
   "`roadmap_ready`を受けたこと自体を子実行の承認とみなさない",
   "`planless_complete`では実行するplanがない",
 ]) {
   requireText(taskDesignWrapUp, expected);
 }
+requireText(preventRecurringCorrections, "再発防止review");
 requireText(summarizePreviousMonth, "planless status:");
 for (const relativePath of [advanceRoadmapSkill, prepareDesignRecordSkill]) {
   forbidText(relativePath, "pre-designの認識合わせ", "子phaseのtask-design起動前の設計を戻す旧discussion用途");
@@ -1744,7 +1747,7 @@ requireExists(codeStructurePatterns);
 requireExists(docPath("development_standards/code_structure_patterns/external_ai_request.md"));
 requireText(docPath("development_standards/README.md"), "**[code_structure_patterns/](./code_structure_patterns/README.md)**");
 // 型を足す候補に設計の締めくくりで気づくよう、再発防止reviewの問い2に行き先として置く。
-requireText(taskDesignWrapUp, `   - repositoryを問わず使えるcodeの構成: 前例の無い構成を論点を重ねて決めた議論なら、pluginの[codeの構成の型](${relativeLink(taskDesignWrapUp, codeStructurePatterns)})の候補として利用者へ示し、合意を得て\`escalate-plugin-skill-fix\`で渡す。`);
+requireText(preventRecurringCorrections, `   - \`repositoryを問わず使えるcodeの構成\`: 前例の無い構成を論点を重ねて決めた議論なら、pluginの[codeの構成の型](${relativeLink(preventRecurringCorrections, codeStructurePatterns)})の候補として利用者へ示し、合意を得て\`escalate-plugin-skill-fix\`で渡す。`);
 // 依頼が制限しない限り、作業の目的は本番で運用できる形までを含み、作業の核を別の作業へ回さない。3-5 の読み違えから作業の範囲の標準へ案内する。
 const workScope = docPath("development_standards/development_flow/work_scope.md");
 requireText(workScope, "## 目的は、本番で運用できる形までを含む");
@@ -2150,8 +2153,8 @@ requireText(outcomeSectionPath("documentation.md"), "統合するなら、統合
 requireText(outcomeSectionPath("documentation.md"), scopeCheckAnchor);
 // templateの読者には、templateから書かれたものを後の工程で読む人を含め、読む人の無いsectionは残すかを判断する。
 requireText(outcomeSectionPath("file-deliverables.md"), "templateのsectionを変える時は、そのsectionに書かれたものを、後の工程の誰が読み、読んで何をするかを確かめる。読む人の無いsectionは、記入の手引きを直す前に、sectionを残すかを判断する。");
-requireText(taskDesignWrapUp, "既存の file へ書くなら、その file の範囲に入るかを");
-requireText(taskDesignWrapUp, scopeCheckAnchor);
+requireText(preventRecurringCorrections, "既存の file へ書くなら、その file の範囲に入るかを");
+requireText(preventRecurringCorrections, scopeCheckAnchor);
 
 // 止めずに最後まで進むのが既定。止まるtaskは二つだけで、利用者の確認は利用者にしか確かめられないものだけを持つ。
 requireText(tasklistDesign, "### 止まるtaskの原則");
@@ -2425,9 +2428,28 @@ requireText(docPath("development_standards/README.md"), "- 判断の問い: 「�
 forbidText(docPath("development_standards/README.md"), "既存の群に当たらなければ新設する");
 
 // 締めくくりの再発防止の確認は、議論の記録から利用者の訂正を抜き出した表から行う。
-requireText(taskDesignWrapUp, "### 見直しの材料を、議論の記録から抜き出す");
-requireText(taskDesignWrapUp, "表の無い締めくくりを完了にしない。");
-requireText(taskDesignWrapUp, "- 判断の問い: 「この候補の一覧は、記録から抜き出したものか、自分の記憶から挙げたものか」");
+// 締めくくりの訂正の見直しは、設計の終わりと実装の終わりの両方で読む内部指示に一か所だけ置き、応答を全件並べる script で照らす（試し）。
+for (const expected of [
+  "## 訂正を表にする",
+  "`node <このfileのdirectory>/scripts/validate-wrap-up-review.mjs --directory <設計の記録のdirectory> --stage design`",
+  "終了codeが0でない間は、締めくくりを済みにしない。",
+  "この照らしは、試しとして入れている。",
+  "- 判断の問い: 「この表の行は、scriptが並べた応答の全てを覆っているか」",
+  "## 行ごとに原因と扱う先を決める",
+  "その知識が、誤りの前からskillや文書に決まりとして書かれていた時は、値を選ぶ前に、次の順で当てる。",
+  "覚えや、当時のフィードバックに書いた原因で答えない。",
+  "## 行を並べて、再発防止の案の組を振り返る",
+  "## 揃えていない行を、子論点にして揃える",
+  "表と提案を一度に示して「ok」を受けても、それは表の全体への返事で、行ごとの原因と手当てへの合意ではない。",
+]) {
+  requireText(preventRecurringCorrections, expected);
+}
+for (const value of ["codeを読めば分かる", "codeを読んでも分からない", "設計processの不足", "repositoryを問わず使えるcodeの構成", "構造上の問題", "一度だけ外れた", "確かめていない", "訂正でない"]) {
+  requireText(preventRecurringCorrections, `   - \`${value}\`: `);
+}
+requireText(skillPath("facilitate-discussion/round-trip.md"), "**答え方の行の形。** 添える一文が利用者に求める形を、答え方の行の形と呼ぶ。");
+// 締めくくりのscriptは引用だけを利用者の原文として読むため、同じ回の返事はどれも引用で書く。
+requireText(skillPath("facilitate-discussion/templates/discussion_entry.md"), "> {利用者の返事を原文のまま全て示す。同じ回に返事が二つ以上あれば（示し直す前の返事を含む）、どれも引用で書く。締めくくりのscript（`validate-wrap-up-review.mjs`）は、引用だけを利用者の原文として読む。review等の長い文は必要な範囲でよい}");
 requireText(prepareDesignRecordSkill, "- `wrap-up-review.md`: task-designの締めくくりで、議論の記録から抜き出した利用者の訂正と、それぞれを扱った先の表。");
 requireText(discussionCauseOwner, "今のrepositoryがplugin repositoryでない時は、`escalate-plugin-skill-fix`へ渡す（既定は、元作業の保留メモ）。");
 
@@ -2505,6 +2527,7 @@ requireText(discussionCauseOwner, "読める状態だったのに繰り返し外
 requireText(docEnricherSkill, "**指示で直せることと、構造上の問題を分ける。**");
 requireText(docEnricherSkill, "構造上の問題は、反省として取り合わない。導線も、記述へ足す失敗例も、注意書きも足さずに捨てる。");
 requireText(escalateSkill, "決まりが読める状態だったのに繰り返し外れた誤りも、そのskillに文を足す提案にしない。");
+requireText(escalateSkill, "      - この問いには、覚えや当時のフィードバックに書いた原因でなく、sessionの記録（そのskillを最後に起動した時と、その後のsessionの要約の有無）で答える");
 // 誤読されやすい語を、語ごとに名前での決まりと一緒に集める。
 requireText(docPath("development_standards/naming/misreadable_words.md"), "- 名前での決まり:\n  - UI の見た目・画面を指すなら、`ui` を名前に入れる。");
 requireText(docPath("development_standards/naming/README.md"), "[misreadable_words.md](./misreadable_words.md)");
