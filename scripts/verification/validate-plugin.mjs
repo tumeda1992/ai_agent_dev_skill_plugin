@@ -2544,6 +2544,20 @@ requireText(skillPath("escalate-plugin-skill-fix/SKILL.md"), "- やってしま�
 requireText(skillPath("escalate-plugin-skill-fix/SKILL.md"), "- 正しい判断のための問い: 「この句は、引き渡す時点を指示しているか。作るものの性質や、作業の順を述べているだけではないか」。");
 requireText(skillPath("task-design/SKILL.md"), "- 「この判断の結果を、読むだけで安く走らせられる確かめで、合意の前に見られないか?」");
 
+// 全体 test の一覧は README.md と context の二か所にある。二つが同じ command の組でなければ止める。
+{
+  const readme = read("README.md");
+  const readmeSection = readme.split(/^## 変更時の検証と前提\s*$/mu)[1]?.split(/^## /mu)[0] ?? "";
+  const readmeCommands = [...readmeSection.matchAll(/`(node (?:--test )?[^`\s]+\.mjs)`/gu)].map(match => match[1]);
+  const contextSource = read(".agents/skills/tumeda-dev-plugin-context.md");
+  const contextSection = contextSource.split(/^### 全体 test command\s*$/mu)[1]?.split(/^#{1,3} /mu)[0] ?? "";
+  const contextCommands = [...contextSection.matchAll(/^- `(node [^`]+)`\s*$/gmu)].map(match => match[1]);
+  const sorted = list => JSON.stringify([...new Set(list)].sort());
+  if (!readmeCommands.length || !contextCommands.length || sorted(readmeCommands) !== sorted(contextCommands)) {
+    failures.push(`全体 testの一覧がREADME.mdと.agents/skills/tumeda-dev-plugin-context.mdで異なる: README=${sorted(readmeCommands)} context=${sorted(contextCommands)}`);
+  }
+}
+
 if (failures.length > 0) {
   console.error("plugin validation failed:");
   for (const failure of failures) {
