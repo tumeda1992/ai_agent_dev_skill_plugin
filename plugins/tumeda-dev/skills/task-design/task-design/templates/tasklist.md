@@ -122,6 +122,18 @@ Tasks に挙げた確認をユーザーが行い、期待どおりであるこ�
 
 ---
 
+## 実装の終わりの見直し
+
+<!-- 動作確認の節の後、完了後のactionの節の前に置く。動作確認の節が無い時も置く。このsectionのtaskは`tasklist-executor`を起動する側が行う。`tasklist-executor`はこのsectionの手前で返る。 -->
+
+- [ ] （`tasklist-executor`を起動する側が行う）pluginの`skills/task-design/task-design/prevent-recurring-corrections.md`を先頭から末尾まで読み、`--stage implementation`で、実行の記録（`discussion.md`、`implementation_review.md`）の応答を見直す
+  - [ ] `wrap-up-review.md`の「実装の終わりの訂正」の表が、scriptが並べた応答ごとに一行以上を持ち、scriptの終了codeが0になった
+  - [ ] 揃えていない行を子論点にして揃え、扱った先を表に書いた
+  - 並べる応答が無ければ、表に「なし」と書いて`[x]`にする
+  - 訂正を受けた時に三問を当てるtask（「Documentation reviewと実装後振り返り」）は、そのまま行う。このtaskは、当て損ねた訂正を拾う
+
+---
+
 ## 完了後のaction
 
 > ⚠️ この section より前に動作確認phaseがある時は、確認環境へ載せるために`UI確認環境`が定めるcommit・pushと、作業の外へ残るactionを含むphaseの最後のcommit・pushを除き、動作確認phaseが完了するまでcommit、push、PRを促したり実行したりしない。急かすことも禁止する。

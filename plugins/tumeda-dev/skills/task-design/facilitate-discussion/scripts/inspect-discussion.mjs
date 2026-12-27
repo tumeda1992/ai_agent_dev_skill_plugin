@@ -248,6 +248,37 @@ function candidate(sourcePath, candidateDirectory, name) {
   if (hrefs(beforePreamble).normalized !== hrefs(afterPreamble).normalized) problems.push({ problem: "全体前提・前書きの原文改変" });
   return { problems, href_changes: hrefChanges, topic_count: sourceScan.topics.length };
 }
+const responseHeading = /^(提案|認識合わせ|変更内容|提示)(\d*)への(フィードバック|回答|応答)(（論点\d+）)?$/u;
+// 答え方の行の形の定めは round-trip.md の「答え方を毎回添える」の「答え方の行の形」。
+// 合意の語、案の記号、論点の番号と答えの組、その組み合わせだけを、答え方の行の形とする。言い回しの違いは含めない。
+function isAnswerForm(original) {
+  const agree = "(?:全部)?ok", symbol = "[a-z0-9](?:で(?:ok)?)?", answer = `(?:${agree}|${symbol})`;
+  const pair = new RegExp(`^(?:(?:論点)?\\d+(?:は|:|：)|他は)${answer}$`, "iu");
+  const single = new RegExp(`^${answer}$`, "iu");
+  const parts = original.trim().split(/[\s、]+/u).filter(Boolean).map(part => part.replace(/[。．.!！]+$/u, ""));
+  return parts.every(part => single.test(part) || pair.test(part));
+}
+// 応答欄を全件並べる。needsReviewは答え方の行の外の文を持つ印で、原文が空なら付けない。
+export function listResponses(directory, name = "discussion.md") {
+  const location = resolveDiscussion(directory, name);
+  if (location.format === "none") return [];
+  const record = load(location), output = [];
+  for (const range of record.ranges) {
+    const { document, topics, headings } = range;
+    for (const topic of topics) {
+      for (const heading of headings) {
+        if (heading.line <= topic.line || heading.line >= topic.end || heading.depth < 4 || !responseHeading.test(heading.title)) continue;
+        const iteration = headings.filter(h => h.line > topic.line && h.line < heading.line && /^イテレーション\d+/u.test(h.title)).at(-1);
+        const end = headings.find(h => h.line > heading.line && h.depth <= heading.depth)?.line ?? topic.end;
+        const original = document.lines.slice(heading.line + 1, Math.min(end, topic.end))
+          .map(line => line.replace(/\r?\n$/u, "")).filter(line => /^\s*>/u.test(line))
+          .map(line => line.replace(/^\s*>\s?/u, "")).join("\n").trim();
+        output.push({ file: basename(document.path), topic: topic.number, iteration: iteration ? Number(/^イテレーション(\d+)/u.exec(iteration.title)[1]) : null, heading: heading.title, original, needsReview: original !== "" && !isAnswerForm(original) });
+      }
+    }
+  }
+  return output;
+}
 export function inspect(argv, stdin = "") {
   const action = argv[0]; if (!actions.has(action)) fail("操作が不正");
   const options = { name: "discussion.md", logs: [] }, seen = new Set();

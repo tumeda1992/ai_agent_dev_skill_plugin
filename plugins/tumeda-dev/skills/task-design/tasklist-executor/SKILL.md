@@ -58,7 +58,7 @@ PR作成taskを持つtasklistでは、pluginの直下の共用配置 `scripts/gi
 tasklist.md が与えられていないときには、tasklist.md を要求して終了する。受け取ったtasklist pathを絶対pathへ解決し、その同directoryの`./design.md`を設計の正本として必ず読む。sibling designが存在しない場合は別directoryを探索・推測せず`blocked`で返す。
 
 # 最重要原則
-- このskillが行うtaskに`[ ]`が残る状態で`completed`を返さない。利用者の確認の後のtaskと完了後のactionは、起動する側が行うtaskであり、行わずに`[ ]`のまま残す。共通契約のcheckpoint / delegation / confirmation / blocked / limitでは、未完了状態を明示して安全に停止できる
+- このskillが行うtaskに`[ ]`が残る状態で`completed`を返さない。利用者の確認の後のtask、実装の終わりの見直し、完了後のactionは、起動する側が行うtaskであり、行わずに`[ ]`のまま残す。共通契約のcheckpoint / delegation / confirmation / blocked / limitでは、未完了状態を明示して安全に停止できる
 - 上から順に処理する
 - 完了条件は tasklist 内の DoD に従う
 - **DoD の各条件は「試みた」ではなく「実際に通過した」ことを確認してから `[x]` にする**
@@ -88,7 +88,7 @@ tasklist.md が与えられていないときには、tasklist.md を要求し�
 - 起動する側から届いた利用者の合意・確認を、利用者の承認として扱わない。利用者の発言を受けて進む所は起動する側が行い、このskillはその手前で止まる（[`caller-contract.md`](caller-contract.md)の「利用者の発言を受けて進む所」）
 - 利用者の合意が要るcommand（tasklistが「利用者にしかできない操作」として置いたもの）は走らせない。書き込まない試しと送る内容の表示までを行い、`phase_checkpoint`で停止する。起動する側が走らせた結果を渡して起動し直したら、外の状態を自分で読み直して結果を確かめ、走らせたのが起動する側であることと結果をtasklistへ記録して続ける
 - 利用者の確認のtaskに来たら、確認を頼んで`user_confirmation_required`で停止する。確認の後のtaskは行わない
-- 完了後のaction（commitの計画、commit、push、PR）は行わない。確認のtaskが無いtasklistでは、完了後のactionの手前で`completed`を返す。このskillが行うcommit・pushは、確認環境へ載せるために`UI確認環境`が定めるものと、作業の外へ残るactionを含むphaseの最後のものだけである
+- 完了後のaction（commitの計画、commit、push、PR）は行わない。確認のtaskが無いtasklistでは、実装の終わりの見直しの手前で`completed`を返す。このskillが行うcommit・pushは、確認環境へ載せるために`UI確認環境`が定めるものと、作業の外へ残るactionを含むphaseの最後のものだけである
 - 利用上限に達した時は、完了済みtask、pending request/result、次の`[ ]`を`limit_reached`として返す
 - 再開時は最初の`[ ]`と既存artifactを再評価する
   - result済みならchildを再起動せず結果を消費する

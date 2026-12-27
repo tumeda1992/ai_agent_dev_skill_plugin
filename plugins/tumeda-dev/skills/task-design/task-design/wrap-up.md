@@ -6,19 +6,13 @@ task-designがStep 6で`tasklist_ready | roadmap_ready | planless_complete`を�
 
 `tasklist_ready | roadmap_ready | planless_complete`のどのresultでも、返却直前に必ず実行する。plan resultでは実装開始確認より先、planless resultでは完了報告より先に置く。「早く次へ進みたい」ことを理由に省略しない。
 
-1から3は、三つとも見直してから、出た提案を一度に示す。重なる提案は一つにまとめる。一往復に示す数と並べ方は、[round-trip.md](../facilitate-discussion/round-trip.md)に従う。見直しごとに示すと、確かめるだけの提案でも見直しの数だけ往復が増える。
+利用者に正されたことを、次の作業で同じ形で正されないよう、[prevent-recurring-corrections.md](prevent-recurring-corrections.md)を先頭から末尾まで読み、`--stage design`で次の順に行う。
 
-### 見直しの材料を、議論の記録から抜き出す
+1. 「訂正を表にする」で、`wrap-up-review.md`の「設計の終わりの訂正」の表を作る。
+2. 下の「doc-enricherを提案modeで起動する」で、表を`doc-enricher`へ渡す。`doc-enricher`の提案を利用者が承認して適用した行は、その文書を「扱った先」に書き、揃え済みとして扱う。
+3. 「行ごとに原因と扱う先を決める」「行を並べて、再発防止の案の組を振り返る」「揃えていない行を、子論点にして揃える」を、この順に行う。
 
-1から3の前に、`discussion.md`と`task-design-discussion.md`の応答欄（提案・認識合わせへの応答）を全件取り出し、利用者がassistantの前提・案・進め方を正した訂正を、すべて抜き出す。記憶や、長いsessionの要約から候補を作らない。
-
-抜き出した訂正を一件ずつ、扱った先（直した文書、pluginへの保留メモ、扱わない理由）の表にし、設計の記録の`wrap-up-review.md`に残す。表は1と2の材料にし、1の`doc-enricher`へはこの表を渡す。表の無い締めくくりを完了にしない。
-
-- やってしまいがちな失敗: 締めくくりで、自分が覚えている誤りだけを候補にし、記録を読み直さない。長いsessionでは、前半の訂正は要約にしか残っておらず、記憶から挙げると漏れる
-- それをやると何が起きるか: 利用者が何度も正した進め方の誤りが、pluginや文書へ届かずに、次の作業でも繰り返される。例えば、約80の論点の設計の締めくくりで、記憶から挙げた五つの候補だけを`doc-enricher`へ渡し、2を飛ばした。記録を読み直すと、前半の三つの訂正がどれも控えられていなかった
-- 判断の問い: 「この候補の一覧は、記録から抜き出したものか、自分の記憶から挙げたものか」
-
-### 1. doc-enricherを提案modeで起動する
+### doc-enricherを提案modeで起動する
 
 次を渡してpluginの`doc-enricher` skillを提案modeで実行する。
 
@@ -30,30 +24,6 @@ task-designがStep 6で`tasklist_ready | roadmap_ready | planless_complete`を�
 `doc-enricher`を提案modeで適用し、この作業で払った手間のうち、次の作業者が再び払うものが残っていないかを確認する。提案があれば内容と適用先をユーザーへ示す。明示承認された提案だけを適用し、拒否または保留なら変更しない。
 
 同じoriginating decisionについてtask-design中にreview済みなら重複提案しない。この確認はtheme全体を横断する最終safety netとして、新たな候補だけを扱う。
-
-### 2. discussionを元に再発防止先をreviewする
-
-各議論basenameを解決し、`facilitate-discussion/read-discussion.md`で現在stateと対象範囲・必要logを取得する。
-reviewに必要な履歴はfull取得を全chunkで補う。
-共存・取得不能を未記録と扱わない。
-`discussion.md`と`task-design-discussion.md`に記録された各discussionについて、上で作った`wrap-up-review.md`の表の各行を含めて、次の三問による再発防止reviewを順番に扱う。解決策より先に原因を特定する。扱った先は表に書き足す。
-
-1. この議論が起きた根本原因、すなわち共有されていなかった知識の前提は何か。
-   - 失敗例: 議論の結論であるruleを根本原因として扱い、対症療法にする。
-   - 正しい問い: 議論が始まる前に、どちらかが知らなかった、または共有されていなかった設計前提は何か。
-2. その知識はcodeを読めば分かるか、読んでも分からない設計意図か、設計processの不足か、repositoryを問わず使えるcodeの構成か。
-   - codeを読めば分かる: 既存README等へessenceを提案し、次回のcode readingを省く。
-   - codeを読んでも分からない: repositoryの上位architecture document等へ原則を提案する。
-   - 設計processの不足: 対応するskillへ、設計時に問うべき問いを提案する。
-   - repositoryを問わず使えるcodeの構成: 前例の無い構成を論点を重ねて決めた議論なら、pluginの[codeの構成の型](../../../docs/development_standards/code_structure_patterns/README.md)の候補として利用者へ示し、合意を得て`escalate-plugin-skill-fix`で渡す。
-3. どこに書けば次回この議論が不要になるか。変更はユーザー合意後だけ行う。
-   - 既存の file へ書くなら、その file の範囲に入るかを [`naming/core.md` の「中身を足す前に、名前が約束する範囲に入るかを確かめる」](../../../docs/development_standards/naming/core.md#中身を足す前に名前が約束する範囲に入るかを確かめる) で確かめてから提案する。
-
-ここで特定した更新提案と承認判断はこの確認で完了させ、実装taskへ先送りしない。設計議論のcontextが最も熱い時点を逃すと「なぜ変えるか」が薄れ、更新品質が下がるためである。「tasklistへdocument更新taskを入れようとしているが、これは今すぐ扱うべきものではないか」と自問する。
-
-### 3. task-design skill自身を確認する
-
-今回の議論から、このtask-design skillの変更が必要かを確認する。不要なら変更してはならない。必要な場合も、提案と変更を分け、ユーザー合意後だけ適用する。
 
 ### ファインプレー即時記録の原則
 

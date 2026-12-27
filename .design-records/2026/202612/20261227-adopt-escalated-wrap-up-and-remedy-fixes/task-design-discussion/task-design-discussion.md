@@ -1,0 +1,25 @@
+# 議論記録
+
+## 論点一覧
+
+- [論点1: wrap-up.md の「締めくくりの確認」のうち、利用者の訂正を見直す段を、task-design の別の内部指示に分けるか](task-design-discussion-1-5.md)
+- [論点2: 分けた内部指示の file 名](task-design-discussion-1-5.md)
+- [論点3: 改善1（再発防止の案を件ごとの表から作る）をどこに置くか](task-design-discussion-1-5.md)
+- [論点4: 改善1 の文面](task-design-discussion-1-5.md)
+- [論点5: 改善2（構造上の問題を反省として取り合わない）を、doc-enricher のどこに置き、近い文とどう繋ぐか](task-design-discussion-1-5.md)
+- [論点6: 改善2 の文面](task-design-discussion-6-10.md)
+- [論点7: 改善3 のうち、締めくくりの 2 の二問目に足す分け方の文面](task-design-discussion-6-10.md)
+- [論点8: 改善3 のうち、escalate-plugin-skill-fix の起動gate の判断の問いに、session の記録で答えることを足すか](task-design-discussion-6-10.md)
+- [論点9: 改善4 の script を、新しい script にするか、inspect-discussion.mjs の操作に足すか](task-design-discussion-6-10.md)
+- [論点10: 答え方の行の形（ok、記号だけの返事）の定めをどこに置くか](task-design-discussion-6-10.md)
+- [論点11: 改善4 のうち、表の形（応答ごとの行、訂正でない行、原因の種類の値）と、表を照らす段の文面](task-design-discussion-11-15.md)
+- [論点12: 改善4 が試しであることと、見直す条件をどこに書くか](task-design-discussion-11-15.md)
+- [論点13: 改善5 の、tasklist の雛形の実装の終わりの task の文面と、tasklist-design.md・tasklist-executor に足す物](task-design-discussion-11-15.md)
+- [論点14: 改善6 の、締めくくりの 3 を「再発防止の案の組を振り返る」段に置き換える文面](task-design-discussion-11-15.md)
+- [論点15: 改善7 の、揃えていない行を子論点にして揃えてから保留メモにする文面](task-design-discussion-11-15.md)
+- [論点16: 配布 version の上げ方](task-design-discussion-16-20.md)
+- [論点17: 照らす script の名前](task-design-discussion-16-20.md)
+- [論点18: inspect-discussion.mjs に足す、応答欄を並べる関数の名前と返す物](task-design-discussion-16-20.md)
+- [論点19: 答え方の行の形として何を認めるか](task-design-discussion-16-20.md)
+- [論点20: wrap-up.md の「締めくくりの確認」に残す文面（新しい内部指示を読む順と、doc-enricher の位置）](task-design-discussion-16-20.md)
+- [論点21: 変更を、task-design の中で適用する物と、tasklist に載せて実行する物に分ける](task-design-discussion-21-25.md)

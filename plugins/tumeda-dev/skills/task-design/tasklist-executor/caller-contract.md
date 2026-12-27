@@ -9,7 +9,7 @@ tasklist-executorへ`tasklist.md`と同階層の`design.md`の絶対pathを渡�
 - tasklist-executorが動いている間（起動してから返るまで）は、tasklist-executorだけをtasklistのsingle writerとする。返った後に起動する側が書く範囲は、下の「利用者の発言を受けて進む所」に従う。
 - task、subtask、phaseを実測完了した直後に`[x]`へ更新させ、最後にまとめて更新させない。
 - tasklist-executorは親roadmapを探索・更新せず、完了resultだけをcallerへ返す。
-- 完了後のaction（commitの計画と利用者のok、commit、push、PR）と、利用者の確認の後のtaskを、tasklist-executorに行わせない。tasklist-executorが行うcommit・pushは、確認環境へ載せるために`UI確認環境`が定めるものと、作業の外へ残るactionを含むphaseの最後のものだけである。
+- 完了後のaction（commitの計画と利用者のok、commit、push、PR）、実装の終わりの見直し、利用者の確認の後のtaskを、tasklist-executorに行わせない。tasklist-executorが行うcommit・pushは、確認環境へ載せるために`UI確認環境`が定めるものと、作業の外へ残るactionを含むphaseの最後のものだけである。
 - 利用者の合意が要るcommand（tasklistで合意した取り返しのつかない操作等）を、tasklist-executorに走らせない。走らせ方は下の「利用者の発言を受けて進む所」に従う。
 
 ## 止まって返ってきた時に読み直す
@@ -46,22 +46,23 @@ tasklistが「利用者にしかできない操作」として置いた、利用
 
 実行環境にcommandを止められた時の扱いは[`blocked_commands.md`](../../../docs/agent_execution_standards/blocked_commands.md)に従う。
 
-### 利用者の確認と、完了後のaction
+### 利用者の確認、実装の終わりの見直し、完了後のaction
 
 tasklist-executorは、利用者の確認のtaskに来たら確認を頼んで`user_confirmation_required`で返る。
-確認のtaskが無いtasklistでは、完了後のactionの手前で`completed`で返る。
+確認のtaskが無いtasklistでは、実装の終わりの見直しの手前で`completed`で返る。
 どちらの後も、残りのtaskは起動する側が行う。
 
 1. 確認のtaskがある時は、利用者の返事の原文を確認のtaskに記録する。直す所があれば下の「実装後のfeedback」へ回し、tasklistにtaskを足した時だけtasklist-executorを起動し直す。直す所が無ければ、確認のtaskを`[x]`にする。
-2. 完了後のactionを行う。実差分へ`plan-commits`を当ててcommitの計画を示し、利用者のokを受けてから、okの範囲だけをcommitする。push・PRの前に、local commitが実際に一件以上あることを確かめる。
-3. 下の「完了を確かめた時」へ進む。
+2. 実装の終わりの見直しを、tasklistの節のとおりに行う。
+3. 完了後のactionを行う。実差分へ`plan-commits`を当ててcommitの計画を示し、利用者のokを受けてから、okの範囲だけをcommitする。push・PRの前に、local commitが実際に一件以上あることを確かめる。
+4. 下の「完了を確かめた時」へ進む。
 
 ### tasklistを書く担当
 
 tasklistを書く担当を時期で分ける。同時に二者が書かないため、記録は二つに割れない。
 
 - tasklist-executorが動いている間は、tasklist-executorだけが書く。起動する側が走らせたcommandの結果も、tasklist-executorが書く。
-- tasklist-executorが`user_confirmation_required`または`completed`で返った後は、起動する側だけが、確認のtask、その後のtask、完了後のactionを書く。
+- tasklist-executorが`user_confirmation_required`または`completed`で返った後は、起動する側だけが、確認のtask、その後のtask、実装の終わりの見直し、完了後のactionを書く。
 - tasklist-executorを起動し直したら、またtasklist-executorだけが書く。
 
 ## 実装後のfeedback
@@ -84,7 +85,7 @@ tasklistを実行する段取り（起動、再開位置、止まった後の進
 
 ## 完了を確かめた時
 
-起動する側が確認の後のtaskと完了後のactionを終え、`tasklist.md`を読み直して全taskの`[x]`と、tasklistが定める利用者の確認の完了を確かめたら、元作業全体の完了として扱う。
+起動する側が確認の後のtask、実装の終わりの見直し、完了後のactionを終え、`tasklist.md`を読み直して全taskの`[x]`と、tasklistが定める利用者の確認の完了を確かめたら、元作業全体の完了として扱う。
 tasklist-executorの`completed`は、tasklist-executorが行うtaskが全て終わったことを示すだけであり、元作業全体の完了ではない。
 
 保留したplugin改善のメモは、再開条件が成り立ちうる状態遷移の時だけ確かめ直す（[保留条件の再確認](../../plugin-maintenance/escalate-plugin-skill-fix/pending-escalations.md#元担当の状態遷移から再確認する)）。
