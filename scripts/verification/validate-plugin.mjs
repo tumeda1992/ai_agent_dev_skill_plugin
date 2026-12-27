@@ -2442,6 +2442,7 @@ requireText(thinkStandardsPath("receiving_feedback.md"), "## 補助: 利用者�
 requireText(thinkStandardsPath("receiving_feedback.md"), "## 補助: 利用者が挙げたものを、それしか無いと読まない");
 requireText(skillPath("task-design/templates/tasklist.md"), "このPRのmergeを利用者に任せた時は、PRの状態（mergeされたか、閉じられたか等）を利用者へ告げる前に、毎回そのPRの状態を取り直す。");
 requireText(skillPath("task-design/wrap-up.md"), "このPRのmergeを利用者に任せた時は、PRの状態（mergeされたか、閉じられたか等）を利用者へ告げる前に、毎回そのPRの状態を取り直す。");
+requireText(skillPath("facilitate-discussion/iteration.md"), "提案が、文書・skill に足す・直す文面そのものの時は、示す前に、その文面へ `document-review` の観点（新しく作る文書なら作成時、既にある文書なら更新時の観点）を当てる。");
 requireText(
   skillPath("application-ui-design-screens/SKILL.md"),
   "操作が何をするか（押すと何が変わり、何が残るか）は、段1 で利用者が挙げた使い方だけに合わせて決めない。",
