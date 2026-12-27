@@ -47,3 +47,28 @@
 
 返却先: この作業の task-design（設計の記録 `.design-records/2026/202612/20261227-adopt-escalated-wrap-up-and-remedy-fixes/`）。候補を今の作業で切り出すかは、task-design が `work_scope.md` で判定し、推奨として議論で合意する。
 
+## 編集後（skill-creator で編集した後、完了の前、2026-12-27）
+
+- 対象: 設計時と同じ skill に、`tasklist-executor` を加えた。どれも既存 skill の更新で、`task-design` には新しい内部指示 `prevent-recurring-corrections.md` を作った。
+- 読んだ file（実物）:
+  - `task-design`: `prevent-recurring-corrections.md` 全文、`wrap-up.md` 全文、`templates/tasklist.md` の新しい節、`tasklist-design.md` の差分。`SKILL.md` は変えておらず、この session で起動した時に読み込んだ全文を使った。`roadmap-design.md`、`work-handoff-contracts.md`、`codex-design-process.md` は変えていないため、file の一覧と行数だけを見た。
+  - `facilitate-discussion`: `route-to-cause-owner.md` 全文、`round-trip.md` の差分。`SKILL.md` は起動した時に読み込んだ全文。他の内部指示は file の一覧と行数だけを見た。
+  - `doc-enricher`: `SKILL.md` の差分（手順5 に足した段）。全文は、この session で以前に起動した時に読み込んだもの。
+  - `escalate-plugin-skill-fix`: `SKILL.md` の起動gate の差分。全文は、起動した時に読み込んだもの。
+  - `tasklist-executor`: `caller-contract.md`、`execution-contracts.md`、`implementation-feedback.md` 全文、`SKILL.md` の前半（役割から実行手順まで）全文と後半の見出し・項目。`blocker-resolution.md` は見出しだけを見た。
+
+### 候補なし
+
+- `task-design` の `prevent-recurring-corrections.md`: 四つの段（訂正を表にする、行ごとに原因と扱う先を決める、行を並べて案の組を振り返る、揃えていない行を子論点にする）は、`wrap-up-review.md` の表という一つの状態を共有し、完了条件も一つ（script の終了 code が 0 で、全ての行の扱った先が決まっている）である。改訂の理由も、訂正の見直し方を変える時の一つである。当てた変更 case「原因の種類に値を一つ足す」では、二つ目の段の二問目（と validator の値の一覧）だけを直し、他の段は直さない。
+- 設計時の候補を切り出した効果: 当てた変更 case「表に列を一つ足す」では、`prevent-recurring-corrections.md` の「訂正を表にする」と script だけを直し、`wrap-up.md`、tasklist の雛形、`caller-contract.md` は直さない。設計時に見た、実装の終わりの task が `wrap-up.md` を指すか文を写すかの問題は、二つの読む側が同じ内部指示を指す形で無くなった。
+- `task-design` の `wrap-up.md`: 残る段（締めくくりの確認の入口と `doc-enricher`、plan 無しの完了と公開、記録を commit へ載せる順、plan を実行する前の commit、実行を始めてよいかの確かめ）は、設計を締めくくる一続きの順で、どれも設計の終わりにだけ読む。当てた変更 case「plan を実行する前の commit の条件を変える」では、その節だけを直す。
+- `facilitate-discussion` の `route-to-cause-owner.md`: 足した節は、原因を分類した後に一般則の案を作る段の作り方で、持つ状態（論点の回）と完了条件（論点の決定）は同じ file の他の段と同じである。当てた変更 case「件ごとの表の列を変える」では、その節だけを直す。`round-trip.md` に足した答え方の行の形は、「答え方を毎回添える」の定めの一部である。
+- `doc-enricher` の `SKILL.md`: 足した段は、手順5 の状態の分け方の一つで、同じ手順の判断である。
+- `escalate-plugin-skill-fix` の `SKILL.md`: 起動gate の三つ目の除外に、除外する誤りと、問いへの答え方を一つずつ足しただけで、新しい工程ではない。
+- `tasklist-executor`: 足したのは、起動する側の task の一覧に実装の終わりの見直しを足す文と、`caller-contract.md` の手順の一項（tasklist の節のとおりに行う）だけで、見直しの中身は `task-design` の内部指示が持つ。当てた変更 case「見直しの手順を変える」では、`tasklist-executor` の file を直さない。
+
+### 設計時の review を行わなかった所
+
+設計時の結果の「この結果を見直す時」に、`tasklist-executor` の内部指示を変えると決まった時は、`tasklist-executor` について設計時の review を行うと書いた。論点13 で `caller-contract.md` 等を変えると決めた時に、この review を行わなかった。この編集後の review で `tasklist-executor` を読み、候補が無いことを確かめた。
+
+返却先: この作業の task-design。候補が無いため、今の作業で切り出すかの判定は無い。

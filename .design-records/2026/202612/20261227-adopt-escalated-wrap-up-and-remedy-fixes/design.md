@@ -63,7 +63,7 @@
 - 3（決まりが既にある訂正の分け方）は、`prevent-recurring-corrections.md` に移す二問目に足す（論点7）。今の四つの値と扱いを移して値を `` ` `` で囲み、表の「原因の種類」に書く語とする。値を四つ足す（`構造上の問題`、`一度だけ外れた`、`確かめていない`、`訂正でない`）。決まりが既にある時は、値を選ぶ前に、決まりの文が場面を問うているか、誤りの時に読める状態だったか（実行環境が残す session の記録で、最後に読んだ時とその後の要約の有無を見る）、一度だけか繰り返しか、記録を読めるかを順に当てる。「決まりの抜け」は値にせず、抜けた決まりを書く先を今の四つで決める。値を増やすと、書く先の決め方が二か所になるためである。
 - `escalate-plugin-skill-fix/SKILL.md` の起動gate の三つ目の判断の問いの下に、覚えや当時のフィードバックでなく session の記録（その skill を最後に起動した時と、その後の要約の有無）で答える、の子の行を足す（論点8）。
 - 4 の照らす script（`task-design-discussion.md` の論点9）:
-  - task-design に新しく作る（`skills/task-design/task-design/scripts/validate-wrap-up-review.mjs`。名前は論点17 で、照らす記録と、満たさなければ失敗する検査であることを名指す）。議論の記録の応答を並べ、`wrap-up-review.md` の表と照らし、足りない物があれば終了 code 1 で返す。test も新しく作り、`.agents/skills/tumeda-dev-plugin-context.md` の「テスト方針」の全体 test の一覧に足す。
+  - task-design に新しく作る（`skills/task-design/task-design/scripts/validate-wrap-up-review.mjs`。名前は論点17 で、照らす記録と、満たさなければ失敗する検査であることを名指す）。議論の記録の応答を並べ、`wrap-up-review.md` の表と照らし、足りない物があれば終了 code 1 で返す。test も新しく作り、全体 test の一覧（`.agents/skills/tumeda-dev-plugin-context.md` の「全体 test command」と、root の `README.md` の「変更時の検証と前提」）に足す。
   - 応答欄を並べる処理は、`skills/task-design/facilitate-discussion/scripts/inspect-discussion.mjs` に関数 `listResponses` として足して export し、新しい script が相対 path で読み込む（論点18）。`listResponses` は全ての応答欄を、記録の file、論点、回、応答の見出し、利用者の原文、答え方の行の外の文を持つかの印を付けて返し、`validate-wrap-up-review.mjs` は印の付いた応答だけを表と照らす。`inspect-discussion.test.mjs` に test を足す。
   - 議論の記録の読み方は facilitate-discussion の helper に一つだけ置き、表の形は表の持ち主の task-design だけが持つ。両方を `inspect-discussion.mjs` に置く形は表を変えるたびに別の skill の script を直すことになり、task-design に読み方まで自前で持つ形は読み方を二か所に持つため、採らなかった。skill の間で script を相対 path で読み込む形は、この plugin に初めて入る。
   - 答え方の行の形の定めは、`skills/task-design/facilitate-discussion/round-trip.md` の「答え方を毎回添える」に、添える一文が求める形として書き、`listResponses` は code の comment でこの節を指す（論点10）。定めは、合意の語（「ok」「OK」「全部ok」）、案の記号（「a」「1」等。後ろに「で」「でok」が付いてもよい）、論点の番号と答えの組（「8はb」「8:b」「論点26はok」「他はok」）と、その組み合わせだけとし、言い回しの違い（「全部オッケー」「bでいいよ」）は答え方の行の外の文として並べる（論点19）。並べ漏れると訂正が表から落ちるが、余分に並んだ応答は表の一行で済むためである。
@@ -114,6 +114,7 @@
 | --- | --- |
 | `listResponses` が答え方の行の形を見分け違え、訂正を並べ落とす | 定めを、添える一文が求める形だけに狭め、言い回しの違いは並べる側に倒す（論点19）。試しの見直しで、並べられたかを利用者と確かめる（論点12） |
 | 表の行が増え、締めくくりが重くなる | 訂正でない応答は一行で済ませる。試しの見直しで、行の数と手間に見合ったかを確かめ、見合わなければ script を外すか照らす物を減らす |
+| 議論の記録が利用者の返事を引用（`>`）で書いていないと、`listResponses` が原文として読めず、並べ落とす | `facilitate-discussion` の雛形の「受領応答の本文」が、返事を原文のまま引用で書くと定める。この作業の論点9 では、二つの返事のうち一つを地の文に書いていたため、締めくくりで引用の形に直した。試しの見直しで、並べられたかを確かめる |
 | 原因の種類の値が、script と文書で食い違う | `validate-plugin.mjs` で一字一句同じかを照らす |
 | skill の間の相対 path の読み込みが、directory の移動で壊れる | `validate-wrap-up-review.mjs` の test が `listResponses` を読み込んで走るため、移動すると test が落ちる |
 | 締めくくりの往復が増える（子論点で揃える） | 訂正を受けた論点の中で揃えた行は論点にしない。揃えるほど、締めくくりに残る行は減る（引き渡し入力の 7 の受け入れた代償） |
@@ -136,7 +137,18 @@
 
 ### 設計中に反映を終えた変更
 
-なし
+| 対象 | 反映内容 | validation結果 | 参照するdesign section |
+| --- | --- | --- | --- |
+| `skills/task-design/task-design/prevent-recurring-corrections.md`（新規） | 締めくくりの訂正の見直しを、`wrap-up.md` から移して書いた。訂正を表にする（script、表の列、試しの段落）、行ごとに原因と扱う先を決める（二問目の値と、決まりが既にある時の四つの順）、行を並べて案の組を振り返る、揃えていない行を子論点にする（論点1・2・7・11・12・14・15） | validate-plugin.mjs が「plugin validation passed」を出す。`document-review` を通した | [作業の流れと担当](#作業の流れと担当) |
+| `skills/task-design/task-design/wrap-up.md` | 締めくくりの確認を、新しい内部指示を指す三つの順に置き換え、`doc-enricher` の節の見出しを直した（論点1・20） | validate-plugin.mjs が「plugin validation passed」を出す。`document-review` を通した | [作業の流れと担当](#作業の流れと担当) |
+| `skills/task-design/facilitate-discussion/route-to-cause-owner.md` | 「再発防止の案を、件ごとの表から作る」の節と、原因owner の表の skill の行の除外を足した（論点3・4・6） | validate-plugin.mjs が「plugin validation passed」を出す。`document-review` を通した | [作業の流れと担当](#作業の流れと担当) |
+| `skills/task-design/facilitate-discussion/round-trip.md` | 「答え方を毎回添える」に、答え方の行の形を足した（論点10・19） | validate-plugin.mjs が「plugin validation passed」を出す。`document-review` を通した | [文書以外に作るfileの中身](#文書以外に作るfileの中身) |
+| `skills/task-design/doc-enricher/SKILL.md` | 手順5 に「指示で直せることと、構造上の問題を分ける」を足した（論点5・6） | validate-plugin.mjs が「plugin validation passed」を出す。`document-review` を通した | [作業の流れと担当](#作業の流れと担当) |
+| `skills/plugin-maintenance/escalate-plugin-skill-fix/SKILL.md` | 起動gate の三つ目の除外に、読める状態で繰り返し外れた誤りと、session の記録で答える問いを足した（論点5・6・8） | validate-plugin.mjs が「plugin validation passed」を出す。`document-review` を通した | [作業の流れと担当](#作業の流れと担当) |
+| `skills/task-design/task-design/templates/tasklist.md`、`skills/task-design/task-design/tasklist-design.md` | 新しい節「実装の終わりの見直し」と、節を置く位置の決まり、自己レビューgate の項目を足した（論点13） | validate-plugin.mjs が「plugin validation passed」を出す。`document-review` を通した | [作業の流れと担当](#作業の流れと担当) |
+| `skills/task-design/tasklist-executor/`（`SKILL.md`、`caller-contract.md`、`execution-contracts.md`） | 起動する側の task と返る所を名指す文に、実装の終わりの見直しを足した（論点13）。`execution-contracts.md` の「状態の正本とsingle writer」の文は論点13 の九か所に入っていなかったが、同じ決定の機械的な適用として足した | validate-plugin.mjs が「plugin validation passed」を出す。`document-review` を通した | [作業の流れと担当](#作業の流れと担当) |
+| `skills/task-design/facilitate-discussion/templates/discussion_entry.md` | 「受領応答の本文」を、利用者の返事を全て原文のまま引用で書く形に直した（締めくくりの確認で利用者が承認。`wrap-up-review.md` の doc-enricher の提案1） | validate-plugin.mjs が「plugin validation passed」を出す。`document-review` を通した | [リスクと対策](#リスクと対策) |
+| `scripts/verification/validate-plugin.mjs` | 移した文と足した文を照らす検査を、新しい内部指示と新しい文面に合わせて直した | 「plugin validation passed」。`test-task-design-handoff.mjs`、`inspect-discussion.test.mjs`、`test-cloud-environment-recovery.mjs` も通った | [受け入れ基準](#受け入れ基準) |
 
 ### 設計中に反映する、他の判断を待っている変更
 
@@ -148,5 +160,5 @@
 | --- | --- | --- |
 | `skills/task-design/facilitate-discussion/scripts/inspect-discussion.mjs` の `listResponses` と、`inspect-discussion.test.mjs` の test | plugin に入って利用者の作業で走る library の動作を変え、test で正しさを確かめる（`task-design-discussion.md` の論点21） | 「文書以外に作るfileの中身」の 4 |
 | `skills/task-design/task-design/scripts/validate-wrap-up-review.mjs` と、その test | plugin に入って利用者の作業で走る command を作り、test で正しさを確かめる | 同上 |
-| `scripts/verification/validate-plugin.mjs` の、原因の種類の値の一覧を照らす検査と、`.agents/skills/tumeda-dev-plugin-context.md` の「テスト方針」の全体 test の一覧 | 上の script と同じ変更で揃える検査と test の一覧 | 同上 |
+| `scripts/verification/validate-plugin.mjs` の、原因の種類の値の一覧を照らす検査と、全体 test の一覧（`.agents/skills/tumeda-dev-plugin-context.md` の「全体 test command」、root の `README.md` の「変更時の検証と前提」）と、二つの一覧が同じ組かを照らす検査 | 上の script と同じ変更で揃える検査と test の一覧 | 同上 |
 | 配布 version の `10.5.0`（宣言 4 箇所と `expectedRelease`） | 上の script を入れた後の配布に揃える | 「文書以外に作るfileの中身」の version |
