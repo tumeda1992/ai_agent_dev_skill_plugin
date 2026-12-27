@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { inspect } from "./inspect-discussion.mjs";
+import { inspect, listResponses } from "./inspect-discussion.mjs";
 const helper = fileURLToPath(new URL("./inspect-discussion.mjs", import.meta.url));
 function fixture(t) { const path = mkdtempSync(join(tmpdir(), "discussion-inspect-")); t.after(() => rmSync(path, { recursive: true, force: true })); return path; }
 function entry(number, { depth = 2, status = "応答待ち", parent = null, extra = "", title = `問い${number}` } = {}) {
@@ -214,4 +214,53 @@ test("任意の旧logがない場合と、根拠として指定したlogの消�
   assert.ok(run(directory, "read", "--view", "full").complete);
   assert.equal(cli(directory, "compare", ["--log", log], JSON.stringify(withLog)).status, 1);
   assert.equal(cli(directory, "snapshot", ["--log", log]).status, 1);
+});
+
+function responseEntry(number, replies, { iteration = 0, heading = `提案${iteration}へのフィードバック（論点${number}）` } = {}) {
+  const quoted = replies === null ? "（応答待ち）\n" : replies.map(reply => reply.split("\n").map(line => `> ${line}`).join("\n")).join("\n\n") + "\n";
+  return `## 論点${number}: 問い${number}\n\n**ステータス:** 決定\n\n### イテレーション${iteration}（論点${number}）: 案\n\n#### 提案${iteration}（論点${number}）\n\n本文\n\n#### ${heading}\n\n${quoted}\n### 決定（論点${number}）\n\nok\n\n`;
+}
+
+test("listResponsesは答え方の行の形だけの応答に印を付けず、それ以外の文と二行目の文に印を付ける", t => {
+  const directory = fixture(t);
+  const plain = ["ok", "OK。", "全部ok", "a", "aで", "aでok", "8はb", "8:b", "論点26はok", "他はok", "8はb、他はok"];
+  const marked = ["全部オッケー", "bでいいよ", "論点3についてはok", "OKだけど、名前を変えて", "日本語にして", "ok\n名前も直して"];
+  const all = [...plain, ...marked];
+  writeFileSync(join(directory, "discussion.md"), "# 記録\n\n" + all.map((reply, index) => responseEntry(index + 1, [reply])).join("") + responseEntry(all.length + 1, null));
+  const result = listResponses(directory);
+  assert.equal(result.length, all.length + 1);
+  all.forEach((reply, index) => { assert.equal(result[index].original, reply); assert.equal(result[index].needsReview, marked.includes(reply), reply); });
+  assert.equal(result.at(-1).original, ""); assert.equal(result.at(-1).needsReview, false);
+});
+
+test("listResponsesは単一の形と分けた形で、file・論点・回・見出し・原文を返す", t => {
+  const singleDirectory = fixture(t);
+  writeFileSync(join(singleDirectory, "discussion.md"), "# 記録\n\n" + responseEntry(1, ["訂正だ"], { iteration: 2 }));
+  assert.deepEqual(listResponses(singleDirectory), [{ file: "discussion.md", topic: 1, iteration: 2, heading: "提案2へのフィードバック（論点1）", original: "訂正だ", needsReview: true }]);
+  const splitDirectory = fixture(t), target = join(splitDirectory, "discussion"); mkdirSync(target);
+  writeFileSync(join(target, "discussion.md"), "# 記録\n\n## 論点一覧\n");
+  writeFileSync(join(target, "discussion-1-5.md"), "# 記録\n\n" + responseEntry(1, ["ok"]) + responseEntry(2, ["一つ目", "二つ目"]));
+  writeFileSync(join(target, "discussion-6-10.md"), "# discussion\n\n" + responseEntry(6, ["a"]));
+  const result = listResponses(splitDirectory);
+  assert.deepEqual(result.map(r => [r.file, r.topic, r.needsReview]), [["discussion-1-5.md", 1, false], ["discussion-1-5.md", 2, true], ["discussion-6-10.md", 6, false]]);
+  assert.equal(result[1].original, "一つ目\n二つ目");
+});
+
+test("listResponsesは論点の括弧の無い以前の見出しと、認識合わせへの回答を返す", t => {
+  const directory = fixture(t);
+  writeFileSync(join(directory, "discussion.md"), "# 記録\n\n" + responseEntry(1, ["直して"], { heading: "提案1へのフィードバック" }) + responseEntry(2, ["bでいいよ"], { heading: "認識合わせ1への回答（論点2）" }));
+  assert.deepEqual(listResponses(directory).map(r => [r.heading, r.needsReview]), [["提案1へのフィードバック", true], ["認識合わせ1への回答（論点2）", true]]);
+});
+
+test("listResponsesはcode fence・HTML comment・引用の中の見出しの例を応答欄にしない", t => {
+  const directory = fixture(t);
+  const examples = "```md\n#### 提案9へのフィードバック（論点1）\n\n> 例1\n```\n\n<!--\n#### 提案8へのフィードバック（論点1）\n\n> 例2\n-->\n\n> #### 提案7へのフィードバック（論点1）\n\n";
+  writeFileSync(join(directory, "discussion.md"), "# 記録\n\n" + responseEntry(1, ["訂正"]).replace("本文\n", `本文\n\n${examples}`));
+  const result = listResponses(directory);
+  assert.deepEqual(result.map(r => r.heading), ["提案0へのフィードバック（論点1）"]);
+  assert.equal(result[0].original, "訂正");
+});
+
+test("listResponsesは記録が無い directory で空の配列を返す", t => {
+  assert.deepEqual(listResponses(fixture(t)), []);
 });
