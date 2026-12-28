@@ -119,3 +119,42 @@ task-design の `SKILL.md` は、汎用 skill の内部指示を増やす決定�
 
 返却先: この作業の task-design（設計の記録 `.design-records/2026/202612/20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/`）。
 
+
+## 実装の時の編集後（Phase 1）
+
+前の決定を引く script（`facilitate-discussion/scripts/search-past-decisions.mjs`）と、`round-trip.md` の「根拠にする前例を探す」の 3、task-design の `SKILL.md` の PrepareStep 3 の手順2 の最後の箇条を書き換えた後に、`skill-update-review` の見方（独立した判断・状態・完了条件・改訂理由を持つ工程を抱え込んでいないか）で読んだ。
+
+- 読んだ file: 編集後の `round-trip.md` の「根拠にする前例を探す」の節、task-design の `SKILL.md` の PrepareStep 3、`search-past-decisions.mjs`。
+- 候補なし:
+  - `round-trip.md` の 3: script の走らせ方と、検討記録に節を置く条件を足したが、持つ状態（論点の最初の回の検討記録の節）と完了条件（最初の案を示す時）は、同じ節の 1・2 と同じである。当てた変更 case「語の取り方を変える」では script と test だけを直し、この節を直さない。
+  - task-design の `SKILL.md` の箇条: 走らせる script と、倣う決定を根拠に名指すことを足しただけで、新しい工程ではない。
+  - script は node の標準 module だけで読取専用であり、判断（使う・関係しない）は書き手が持つ。
+
+## 実装の時の編集後（Phase 6）
+
+facilitate-discussion の `SKILL.md` の不変条件へ一行（hook が照らすことと、止められたら説明の file を読むこと）を足し、`round-trip.md` と `route-to-cause-owner.md` の決まりのそばへ、hook が照らすことを書いた一行を足した後に、`skill-update-review` の見方で読んだ。
+
+- 読んだ file: 編集後の `SKILL.md` の不変条件の節、`round-trip.md` の三か所、`route-to-cause-owner.md` の節。
+- 候補なし: どれも既にある決まりへの導線の一行で、新しい判断・状態・完了条件を持つ工程を足していない。止められた時の直し方と項目の一覧は、論点2 の決定のとおり facilitate-discussion の外の hook の説明の file が持ち、facilitate-discussion は一行の導線だけを持つ。当てた変更 case「群 3 で項目を足す」では、hook の説明の file と script と、決まりのそばの一行だけを直し、`SKILL.md` の他の節を直さない。
+
+## 実装の時の編集後（論点1・論点2 の直し、Phase 1・Phase 2・Phase 8）
+
+- 対象: `facilitate-discussion/round-trip.md` の「根拠にする前例を探す」の 3（前の決定を引く script を走らせる形に、`--root` と `--exclude` を足した）。`task-design/SKILL.md` は、この回は変えていない。
+- 読んだ物: `round-trip.md` の 3 の変更後の全文、`search-past-decisions.mjs` の `--exclude` の解き方。
+- 結果: 候補なし。足したのは、既にある手順（script を走らせる）の command の形だけで、独立した判断・状態・完了条件・改訂の理由を持つ工程は増えていない。
+
+## 実装の後の編集後（起動する側が通し直した、2026-12-28）
+
+上の「実装の時の編集後」の三つの節は、`tasklist-executor` が skill を起動せずに、変えた節だけを読んで書いた。`skill-update-review` は対象 skill の全体を読むことを求めるため、起動する側が skill を起動して通し直した。
+
+- 対象と段階: facilitate-discussion と task-design の、実装の後の実物（branch の plugin）。編集後。
+- 読んだ file:
+  - facilitate-discussion: `SKILL.md`（インストール済みの版との差分が、不変条件の一行だけであることを確かめた）、`round-trip.md`、`iteration.md`、`route-to-cause-owner.md`、`read-discussion.md`、`resolve-discussion.md`、`split-discussion.md`、`record-recovery.md` の全文。`templates/` は、保存形と表示の型の file で工程を持たないため、見出しを確かめた（`discussion_entry.md`、`proposal-sections/README.md`、`consideration-records/README.md`）。
+  - task-design: `SKILL.md`（インストール済みの版との差分が、PrepareStep 3 の手順2 の箇条と、文書の一覧のカタログの一行だけであることを確かめた）、`wrap-up.md`、`prevent-recurring-corrections.md`、`tasklist-design.md`、`roadmap-design.md`、`codex-design-process.md`、`work-handoff-contracts.md` の全文。`templates/` は見出しを確かめた（`outcome-sections/README.md`、`tasklist.md`）。
+- 当てた変更 case:
+  1. 前の決定を引く script の出し方を変える（上位 10 件を 5 件にする）。直すのは、script と hook と、`round-trip.md` の「根拠にする前例を探す」の 3 の一文である。task-design の `SKILL.md` の箇条は「script の形は `round-trip.md` の 3 と同じ」と指すため、直さない。`round-trip.md` の重さの判定、組の作り方、返事の振り分けは直さない。前例を探す段は、重さの「利用者の前提への依存」と仮決めの根拠を探す段の一部で、同じ節の 1・2 と同じ時点に読まれ、独立した状態と完了を持たない。
+  2. hook が照らす項目を一つ足す。直すのは、hook の説明（`hooks/validate-topic-presentation.md`）、script、決まりの file のそばの一行である。facilitate-discussion の `SKILL.md` の一行は説明の file を指すだけで、直さない。
+  3. 設計の途中で commit を促す論点の数え方を変える（task-design の `SKILL.md` の §4 の段落）。直すのはその段落だけで、他の工程は直さない。この段落は、決定の反映と再評価の切れ目で走る外側の loop の一段で、数える物は git の差分から毎回導き、別に持つ状態は無い。完了は commit で、loop はそのまま続く。独立した工程として切り出す候補にしない。
+- 結果: 候補なし。
+- 返却先: この作業の tasklist の実行（起動する側）。保存先: この file。
+

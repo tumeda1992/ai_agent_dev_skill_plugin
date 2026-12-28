@@ -75,3 +75,11 @@ task-design の締めくくり（`wrap-up.md` の「締めくくりの確認」�
 - 論点46: カタログの「既にある置き場」の行の「読む plugin の標準」に `content_density.md` を足した。
 - 論点47: `making_and_choosing_options.md` に「補助: 調べる前に、その調べで案のどこが変わるかを書く」の節を足した。
 - どちらも validator が通り、`document-review` で指摘は無かった。
+
+## 実装の終わりの訂正
+
+なし。`validate-wrap-up-review.mjs --stage implementation` が並べた応答は 0 件だった（`implementation_review.md` の論点1・論点2 への返事は、どちらも答え方の行の形の「OK」「ok」）。`discussion.md` は無い。
+
+実装の中で見つけ、利用者に正されてはいないもの:
+- tasklist の実行で、`tasklist-executor` が `document-review` と `skill-update-review` の結果を受け取らないまま、済みの印を付けた。二度続けて起きた。起動する側が skill を起動して通し直した（`tasklist.md` の Phase 8 の実施の記録）。原因（fork の中で起動した skill の結果が戻らないのか、executor が飛ばしたのか）は確かめていない。
+
