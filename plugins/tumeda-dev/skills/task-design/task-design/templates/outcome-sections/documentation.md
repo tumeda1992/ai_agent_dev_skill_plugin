@@ -43,7 +43,7 @@ function migration policy:
 - 決まりの理由、MUST／SHOULD／MAY、当てはめる対象、例外、非目標、誤った当てはめを示す。
 - 保つべき内容、正とする記述の置き場所、直す人、直すきっかけ、古くなったと気づく兆候、関連するdocsとの重複を防ぐ方法を示す。
 - 完成後のpath、見出し、項目、参照関係、具体例の配置を示し、既存documentへ統合するか、新しいdocumentを作るかの理由を明示する。
-  - 統合する時は、統合先の範囲に入ることを [`naming/core.md` の「中身を足す前に、名前が約束する範囲に入るかを確かめる」](../../../../../docs/development_standards/naming/core.md#中身を足す前に名前が約束する範囲に入るかを確かめる) で確かめ、その結果を理由に含める。
+  - 統合する時は、統合先の範囲に入ることを [`docs/common_standard/content_placement_policy.md`](../../../../../docs/common_standard/content_placement_policy.md) で確かめ、その結果を理由に含める。
 
 判断基準:
 - 読者が、記録された具体ケース以外にも同じ原則を当てはめられるか。

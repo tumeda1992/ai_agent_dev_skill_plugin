@@ -4,14 +4,14 @@
 
 ## 収録している標準
 
-- **[naming/](./naming/README.md)** — 名前を付けるあらゆる場面と、名前の付いたものへ中身を足す場面で守る標準。判断基準（対象を問わない原則の core、対象種別ごとの file・method、語ごとの misreadable_words）と、手段（索引の what_to_try、検算の reverse_translation、レビューの review）を持つ。
+- **[naming/](./naming/README.md)** — 名前を付けるあらゆる場面で守る標準。判断基準（対象を問わない原則の core、対象種別ごとの file・method、語ごとの misreadable_words）と、手段（索引の what_to_try、検算の reverse_translation、レビューの review）を持つ。
 - **[entity_modeling/](./entity_modeling/README.md)** — エンティティ設計の判断基準。
 - **[domain_driven_design/](./domain_driven_design/README.md)** — ドメイン駆動設計を採用する repository の基本。repository の context の宣言がある時だけ当てる。当てる条件と、各 file を開く場面は、群の README が持つ。
   - [adoption.md](./domain_driven_design/adoption.md) — 採用していると言える三つの状態と、その恩恵。正統に則っているかは論点にしない。
   - [layers.md](./domain_driven_design/layers.md) — 層ごとに置くもの・置かないもの、新しい code の置き場の決め方、層で書いた失敗。
   - [module_agreement.md](./domain_driven_design/module_agreement.md) — module の追加・分割・名前・境界を、設計で合意してから作ること。
   - [external_services.md](./domain_driven_design/external_services.md) — 外の service を呼ぶ code（依頼を組む code、応答を読む code）の置き場。
-- **[module.md](./module.md)** — code の module（名前空間）の境界と入れ子の決め方。module は code を業務の概念でまとめ、入れ子は概念の一部を表す。code を置く module は、概念が含まれるかで決める。置き場の照合は `naming/core.md` を参照する。
+- **[module.md](./module.md)** — code の module（名前空間）の境界と入れ子の決め方。module は code を業務の概念でまとめ、入れ子は概念の一部を表す。code を置く module は、概念が含まれるかで決める。置き場の照合は `docs/common_standard/content_placement_policy.md` を参照する。
 - **[object_fields.md](./object_fields.md)** — object に持たせる値（instance 変数）。その object に必然性を持って属する値だけを持たせ、method の間の受け渡しに使わない。
 - **[code_structure_patterns/](./code_structure_patterns/README.md)** — 作業ごとに決めた code の構成のうち、repository を問わず使える部分の型。当てはまる型を構成の最初の案にし、型との差分だけを論点にする。型を足す・直す経路と、型の一覧を持つ。
 - **development_flow/** — 開発の進め方の判断基準。

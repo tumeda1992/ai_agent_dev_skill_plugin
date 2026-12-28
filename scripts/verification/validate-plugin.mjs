@@ -2073,8 +2073,12 @@ forbidText(escalateSkill, "次の三点を、利用先repository固有の情報�
 
 // 名前の付いたものへ中身を足す前に、名前が約束する範囲と照合する。
 const namingCoreDoc = docPath("development_standards/naming/core.md");
-const scopeCheckAnchor = "naming/core.md#中身を足す前に名前が約束する範囲に入るかを確かめる";
-requireText(namingCoreDoc, "## 中身を足す前に、名前が約束する範囲に入るかを確かめる");
+// 照らし方の本体は共通の規範の群に置き、名前の標準は節があった場所から link で指すだけにする。
+const contentPlacementPolicy = docPath("common_standard/content_placement_policy.md");
+const contentPlacementLink = "common_standard/content_placement_policy.md";
+requireText(contentPlacementPolicy, "## 中身を足す前に、名前が約束する範囲に入るかを確かめる");
+requireText(namingCoreDoc, "## 中身を足す前に、名前が約束する範囲に入るかを確かめる\n\n[`docs/common_standard/content_placement_policy.md`](../../common_standard/content_placement_policy.md)\n");
+forbidText(namingCoreDoc, "範囲に入れば、そのまま足す。", "共通の規範へ移した置き場の照らし方");
 // 名前へ内部の手段を出さない原則は、処理だけでなく data の名前（入力の項目、API の引数、table の列）にも当てる。
 requireText(namingCoreDoc, "### 具体例: data の名前（入力の項目、API の引数、table の列）");
 requireText(namingCoreDoc, "正しい判断のための問い: 「内部の手段を替えても、この項目に入る値は同じものか」。");
@@ -2082,22 +2086,23 @@ requireText(namingCoreDoc, "手段を名前に出してよいのは、手段を�
 // 前例の名前に揃える時は、相手が同じ種類かに加え、相手の語が何と何を区別しているかを確かめる。
 requireText(namingCoreDoc, "やってしまいがちな失敗: 相手が同じ種類のものだと確かめたことを理由に、相手の名前の語をそのまま写す。");
 requireText(namingCoreDoc, "「相手はその語で、何と何を区別しているか。今回にも、その区別する相手はいるか」");
-requireText(namingCoreDoc, "判断の問い: **「足そうとしている中身は、この名前・入口の説明・既に入っている中身が約束する範囲に入るか」**");
-requireText(namingCoreDoc, "やってしまいがちな失敗: 読まれる頻度や呼ばれる頻度で、足す先を選ぶ。");
-requireText(namingCoreDoc, "判断の問い: **「照合しているのは、元の依頼や具体例が指す中身か。足す先に合わせて言い直した中身か」**");
-requireText(namingCoreDoc, "範囲に入れば、そのまま足す。");
+requireText(contentPlacementPolicy, "判断の問い: **「足そうとしている中身は、この名前・入口の説明・既に入っている中身が約束する範囲に入るか」**");
+requireText(contentPlacementPolicy, "やってしまいがちな失敗: 読まれる頻度や呼ばれる頻度で、足す先を選ぶ。");
+requireText(contentPlacementPolicy, "判断の問い: **「照合しているのは、元の依頼や具体例が指す中身か。足す先に合わせて言い直した中身か」**");
+requireText(contentPlacementPolicy, "範囲に入れば、そのまま足す。");
 // 既に入っている中身を根拠に範囲を読み広げず、中身の一面だけを取り出して照合しない。
-requireText(namingCoreDoc, "三つのうち、範囲を決めるのは名前と入口の説明である。既に入っている中身は、名前と入口の説明をどう読むかを確かめる手掛かりに使い、名前と入口の説明より範囲を広げる根拠にしない。");
-requireText(namingCoreDoc, "判断の問い: **「範囲に入ると判断した根拠は、名前と入口の説明か。既に入っている中身の一つか」**");
-requireText(namingCoreDoc, "言い直しは、言葉を一般化する形だけではない。中身のうち足す先に合う一面だけを取り出し、中身を他と区別している性質を落とす形もある。");
-requireText(namingCoreDoc, "足す先の候補が複数あり得る時は、一つを選んでから入る理由を探さず、書き出した中身を候補ごとに照合してから選ぶ。");
-requireText(namingCoreDoc, "判断の問い: **「書き出した中身から、足す先に合わない性質を落としていないか」**");
+requireText(contentPlacementPolicy, "三つのうち、範囲を決めるのは名前と入口の説明である。既に入っている中身は、名前と入口の説明をどう読むかを確かめる手掛かりに使い、名前と入口の説明より範囲を広げる根拠にしない。");
+requireText(contentPlacementPolicy, "判断の問い: **「範囲に入ると判断した根拠は、名前と入口の説明か。既に入っている中身の一つか」**");
+requireText(contentPlacementPolicy, "言い直しは、言葉を一般化する形だけではない。中身のうち足す先に合う一面だけを取り出し、中身を他と区別している性質を落とす形もある。");
+requireText(contentPlacementPolicy, "足す先の候補が複数あり得る時は、一つを選んでから入る理由を探さず、書き出した中身を候補ごとに照合してから選ぶ。");
+requireText(contentPlacementPolicy, "判断の問い: **「書き出した中身から、足す先に合わない性質を落としていないか」**");
 const docsIndex = docPath("README.md");
 requireText(docsIndex, "一つのfileで足りる主題は、収まる既存群があれば、新しい群を作らずその群へ置く。収まる群が無い時は、既存群へ収めるために中身や群の範囲を言い直さず、群を作るかを決める。");
-requireText(docsIndex, `(./development_standards/${scopeCheckAnchor})`);
+requireText(docsIndex, `(./${contentPlacementLink})`);
+requireText(docsIndex, "- **[common_standard/](./common_standard/)** — 複数の群の作業に同じ形で効く共通の規範");
 forbidText(docsIndex, "一つのfileで足りる主題は、新しい群を作らず既存群へ置く。");
-requireText(docPath("development_standards/naming/README.md"), "名前は本質。名前を付けるあらゆる場面と、名前の付いたものへ中身を足す場面で守る標準。");
-requireText(docPath("development_standards/README.md"), "名前を付けるあらゆる場面と、名前の付いたものへ中身を足す場面で守る標準。");
+requireText(docPath("development_standards/naming/README.md"), "名前は本質。名前を付けるあらゆる場面で守る標準。");
+requireText(docPath("development_standards/README.md"), "名前を付けるあらゆる場面で守る標準。");
 requireText(docPath("development_standards/infrastructure/database_separation.md"), "個人用の service は、本番と開発で DB を共用してよい。特に、利用者が本当に自分しかいない service は共用する。");
 requireText(docPath("development_standards/infrastructure/database_separation.md"), "他の人が使う system と同じく、分けるかを利用者と検討する。");
 requireText(docPath("development_standards/README.md"), "[database_separation.md](./infrastructure/database_separation.md)");
@@ -2148,14 +2153,14 @@ for (const expected of [
 ]) requireText(decommissioningStandard, expected);
 requireText(docPath("development_standards/README.md"), "[decommissioning.md](./infrastructure/decommissioning.md)");
 requireText(skillPath("doc-enricher/SKILL.md"), "- 選んだ既存のドキュメントへ足す前に、足す知識がそのドキュメントの範囲に入るかを確かめる。");
-requireText(skillPath("doc-enricher/SKILL.md"), scopeCheckAnchor);
+requireText(skillPath("doc-enricher/SKILL.md"), contentPlacementLink);
 requireText(outcomeSectionPath("documentation.md"), "統合する時は、統合先の範囲に入ることを");
 requireText(outcomeSectionPath("documentation.md"), "統合するなら、統合先の名前・入口の説明・既存の見出しが約束する範囲に入ること");
-requireText(outcomeSectionPath("documentation.md"), scopeCheckAnchor);
+requireText(outcomeSectionPath("documentation.md"), contentPlacementLink);
 // templateの読者には、templateから書かれたものを後の工程で読む人を含め、読む人の無いsectionは残すかを判断する。
 requireText(outcomeSectionPath("file-deliverables.md"), "templateのsectionを変える時は、そのsectionに書かれたものを、後の工程の誰が読み、読んで何をするかを確かめる。読む人の無いsectionは、記入の手引きを直す前に、sectionを残すかを判断する。");
 requireText(preventRecurringCorrections, "既存の file へ書くなら、その file の範囲に入るかを");
-requireText(preventRecurringCorrections, scopeCheckAnchor);
+requireText(preventRecurringCorrections, contentPlacementLink);
 
 // 止めずに最後まで進むのが既定。止まるtaskは二つだけで、利用者の確認は利用者にしか確かめられないものだけを持つ。
 requireText(tasklistDesign, "### 止まるtaskの原則");
@@ -2257,7 +2262,7 @@ requireText(dddAdoption, "置こうとしている object の状態を、一つ�
 const moduleStandard = docPath("development_standards/module.md");
 requireText(moduleStandard, "## module は code を業務の概念でまとめる");
 requireText(moduleStandard, "## code を置く module は、概念が含まれるかで決める");
-requireText(moduleStandard, "#中身を足す前に名前が約束する範囲に入るかを確かめる");
+requireText(moduleStandard, "(../common_standard/content_placement_policy.md)");
 
 // object には、その object に必然性を持って属する値だけを持たせ、method の間の受け渡しに使わない。
 const objectFields = docPath("development_standards/object_fields.md");

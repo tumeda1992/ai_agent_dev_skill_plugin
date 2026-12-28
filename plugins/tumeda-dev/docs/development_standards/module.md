@@ -10,7 +10,7 @@ object の間や DB の行の間の関係（どちらがどちらを持つか、
 
 ## code を置く module は、概念が含まれるかで決める
 
-code を既にある module の中へ置くか、新しい module を作るかは、その code が表す概念が、既にある module の概念に含まれるかで決める。新しい module を作ると先に決めた場面でも、作る前に照合する。照合の仕方（範囲を決めるのは名前と入口の説明であり、既に入っている中身の一つではない等）は、[naming/core.md の「中身を足す前に、名前が約束する範囲に入るかを確かめる」](./naming/core.md#中身を足す前に名前が約束する範囲に入るかを確かめる) が持つ。
+code を既にある module の中へ置くか、新しい module を作るかは、その code が表す概念が、既にある module の概念に含まれるかで決める。新しい module を作ると先に決めた場面でも、作る前に照合する。照合の仕方（範囲を決めるのは名前と入口の説明であり、既に入っている中身の一つではない等）は、[`docs/common_standard/content_placement_policy.md`](../common_standard/content_placement_policy.md) が持つ。
 
 1. 同じ階層と一つ上の module ごとに、まとめている概念を、名前と入口の説明（README、冒頭の説明）から一文で書く。
 2. 置く code が表す概念を一文で書き、どの module の概念に含まれるかを見る。
