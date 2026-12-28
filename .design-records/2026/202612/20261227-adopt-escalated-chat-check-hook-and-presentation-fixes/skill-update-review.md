@@ -94,3 +94,28 @@ task-design の `SKILL.md` は、汎用 skill の内部指示を増やす決定�
 - 論点12・論点15 の決定は、既にある docs の節の書き換えと、既にある提案の型・`route-to-cause-owner.md` への節と表の形の追加で、汎用 skill の内部指示の file を増やす・移す・分ける決定ではないため、構造案の採用前の review の条件に当たらない。論点34 は hook の照らす項目の決定で、skill の内部指示を変えない。
 - 論点33 の決定は、`route-to-cause-owner.md` の既にある節を書き直す決定で、汎用 skill の内部指示の file を増やす・移す・分ける決定ではないため、構造案の採用前の review の条件に当たらない。論点35・論点37 は取り下げた。
 - 論点14 の決定は、facilitate-discussion の提案の型（`templates/proposal-sections/`）に file を一つ足す。型の一覧に並ぶ表示の型の追加で、内部指示の工程を増やす・移す・分ける決定ではないため、構造案の採用前の review の条件に当たらない。論点13・論点36 は既にある docs と内部指示の文の追加と書き直しである。
+
+## 編集後（設計の中で適用した後、2026-12-28）
+
+- 対象（どれも既存 skill の更新）:
+  - `facilitate-discussion`: `route-to-cause-owner.md`、`round-trip.md`、`iteration.md`、`templates/discussion_entry.md`、`templates/proposal-sections/`（`README.md`、`compact-options.md`、`detailed-options.md`、新しい `stored-data-rows.md`）
+  - `task-design`: `SKILL.md`、`wrap-up.md`、`templates/tasklist.md`
+  - `tasklist-executor`: `implementation-feedback.md`
+  - `maintenance-plugin-context`: `templates/tumeda-dev-plugin-context.md`
+- 除いた変更: `doc-enricher/SKILL.md`、`task-design/prevent-recurring-corrections.md` の link、`task-design/templates/outcome-sections/documentation.md` は、指す先を `naming/core.md` から `docs/common_standard/content_placement_policy.md` へ移しただけで、移した節の文は一字も変えていない（[`content-placement-move-ledger.md`](content-placement-move-ledger.md)）。`prevent-recurring-corrections.md` の「件」「手当て」の書き直しは、`route-to-cause-owner.md` の節の名前と語に揃えただけで、工程を変えていない。
+- 読んだ file:
+  - 全文: `route-to-cause-owner.md`、`round-trip.md`、`wrap-up.md`、`tasklist-executor/implementation-feedback.md`、`templates/proposal-sections/` の変えた四つ、`templates/discussion_entry.md` の変えた二つの節
+  - 変えた節と見出しの全体: `iteration.md`（「提案または認識合わせを形にする」）、task-design の `SKILL.md`（「`facilitate-discussion`へ渡す設計context」。この session で起動した時に読み込んだ全文、10.5.0）、tasklist-executor の `SKILL.md`（見出しだけ。変えた `implementation-feedback.md` の一文は、`SKILL.md` の他の節を読まないため）、雛形の `## task-design`
+  - `facilitate-discussion/SKILL.md` は、この適用で変えていない。設計時の review で全文を読んだ。
+
+### 候補なし
+
+- `route-to-cause-owner.md`: 書き直した節は、原因の分類の後に再発防止の案を作る、同じ工程の手順である。持つ状態（提案の検討記録）と完了条件（場面ごとの確かめを書いた案を示す時）は、書き直す前の節と同じである。当てた変更 case「仕組みを作る案で、挙げる場面の種類を足す」は、この節の手順1 だけを直す。
+- `round-trip.md`: 判定した回と横展開の印は、重さを判定し直す段と、回を重ねた論点を組む段の、それぞれの記録の仕方である。新しい判断・状態・完了条件を持たない。
+- `iteration.md`: 仮の名前の段落は、提案を形にする時の判断の一つで、新しい工程ではない（設計時と同じ）。
+- `templates/discussion_entry.md`、`templates/proposal-sections/`: 保存形の欄と、型の一覧に並ぶ表示の型である。`stored-data-rows.md` は、既にある型と同じく一つの file で、`README.md` の一覧に一行足しただけである。
+- `wrap-up.md`、task-design の `SKILL.md`、`templates/tasklist.md`、`implementation-feedback.md`: 設計時（論点22 の決定の後）の判断のとおり、既にある段と一覧への一つずつの追加である。カタログを当てる工程は、設計時の候補の扱い（論点3）のとおり、plugin の開発の標準 `comparison_with_existing.md` へ分けた。
+- `maintenance-plugin-context/templates/tumeda-dev-plugin-context.md`: `## task-design` に、repository ごとの path を書く節を一つ足しただけで、雛形の工程（instance の作り方、選択的読取）を変えない。
+
+返却先: この作業の task-design（設計の記録 `.design-records/2026/202612/20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/`）。
+

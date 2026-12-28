@@ -351,7 +351,17 @@ plugins/tumeda-dev/
 
 ### 設計中に反映を終えた変更
 
-なし
+論点43 の合意の後、論点44 の決定のとおり、skill-creator で一続きに適用した（eval と description の最適化は行わない）。どの変更の後も `node scripts/verification/validate-plugin.mjs` が「plugin validation passed」を返し、適用を終えた後に、引き継ぎの test、議論の記録の helper と締めくくりの script の test（42 件中 41 件 pass、1 件 skip、fail 0）、cloud の復帰の test（pass 20、fail 0）が通った。変えた md には `document-review` を当てた（指摘一件を直した。下の表）。編集後の `skill-update-review` の結果は [`skill-update-review.md`](skill-update-review.md) の「編集後」にある。
+
+| 対象 | 適用した中身 | validation | 参照するdesign section |
+| --- | --- | --- | --- |
+| `docs/documentation_standards/referent_explicitness.md`（論点11） | 範囲の一行「暗黙の婉曲表現」と依頼の語の段落、型4・型5、該当しない例二つ。「上記二つ」を「上記の例」に直した | validator、`document-review` | [文書にまとめる知識と、その保ち方](#文書にまとめる知識とその保ち方) |
+| `docs/think_standards/making_and_choosing_options.md`（論点12・論点13）、提案の型 `compact-options.md`・`detailed-options.md`（論点12） | 「補助: 提案には…」の手順1 の三つの段、手順3 の並べ方と数の条件、読み違えの形。「補助: a/b/c…」の記号の二つの箇条と読み違えの形。型の頭の「比べる基準」の節、推奨の理由の行、決まりの在りかの一文 | validator、`document-review` | 同上 |
+| `facilitate-discussion/route-to-cause-owner.md`（論点33）、`task-design/prevent-recurring-corrections.md`（論点33・論点36）、`scripts/verification/validate-plugin.mjs` | 「再発防止の案を、誤りが起きた場面の一つずつから作る」の節と 5 行目。「件」「手当て」の書き直しと節への link。validator の照らす文 | validator、`document-review` | 同上 |
+| 提案の型 `stored-data-rows.md`（新規）、型の一覧の一行、`facilitate-discussion/iteration.md`（論点14） | 型の中身、一覧の行、仮の名前の段落 | validator、`document-review` | 同上 |
+| `facilitate-discussion/templates/discussion_entry.md`、`round-trip.md`（論点9） | `**重さ:**` の判定した回、回の骨子の横展開の印と置く条件、「判定し直す時点」と「回を重ねた論点と横展開」の文 | validator（保存形の照らしを含む）、`document-review` | 同上 |
+| カタログ `docs/development_standards/development_flow/comparison_with_existing.md`（新規）、`docs/development_standards/README.md`、task-design の `SKILL.md`、`tasklist-executor/implementation-feedback.md`、repository の文脈の雛形、`wrap-up.md`、tasklist の雛形（論点22・論点26〜論点29） | カタログの全文、群の一覧の行と file 数、設計の文脈の一行、渡す物の一文、雛形の節、締めくくりと実装の終わりの見直しの段 | validator（維持規律の件数を含む）、`document-review`（「その一覧」が何を指すかを書き直した） | [作業の流れと担当](#作業の流れと担当) |
+| `docs/common_standard/content_placement_policy.md`（新規）、`naming/core.md`、置き場を決める 6 か所、naming の群の入口の説明二つ、`docs/README.md`、validator、この repository の文脈の置き場所の一覧と「開発規約」（論点23・論点24） | 節を新しい file へ移し、`naming/core.md` の節を link だけにした。指していた所を新しい file へ向けた。文脈の二つの一覧への一行は `maintenance-plugin-context` で足した | validator、移す前の文が全部移ったことを [`content-placement-move-ledger.md`](content-placement-move-ledger.md) で確かめた、`document-review` | [文書にまとめる知識と、その保ち方](#文書にまとめる知識とその保ち方) |
 
 ### 設計中に反映する、他の判断を待っている変更
 
