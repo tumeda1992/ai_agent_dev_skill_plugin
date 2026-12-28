@@ -46,3 +46,6 @@
 - [論点42: hook が誤って止める時に、利用者が hook だけを止める手段を作るか](task-design-discussion-41-45.md)
 - [論点43: 受け入れ基準](task-design-discussion-41-45.md)
 - [論点44: 論点12 と論点14 の文を、設計の中で適用するか、tasklist の実行で書くか](task-design-discussion-41-45.md)
+- [論点45: 設計の終わりの訂正のうち、論点の中で原因と案を揃えていない行](task-design-discussion-41-45.md)
+- [論点46: 移した節の元に、要約の一文を残す案を作った原因と、再発防止の案](task-design-discussion-46-50.md)
+- [論点47: 案を作る前の調べに時間をかけすぎた原因と、再発防止の案](task-design-discussion-46-50.md)

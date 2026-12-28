@@ -79,7 +79,7 @@
 | API の endpoint | 案に repository に無い endpoint の path が出る | routes、似た controller、endpoint を呼ぶ側の code | — |
 | 処理の流れ | 論点の検討記録に書く「その論点の決定で変わる `design.md` の節」が操作フロー | 流れの各段が呼ぶ既にある処理（API の endpoint、command、job）の、受け取る値・返す値・動く所 | — |
 | 新しい名前（どの種類の物でも） | 案に repository に無い名前が出る | 既にある物とは比べない | `naming/` の README から引く file |
-| 既にある置き場（file・module・skill・文書） | 案が、既にある file・module・skill・文書へ中身を足す、または中身の置き場を選ぶ | 置き場の名前と入口の説明が約束する範囲、同じ並びの他の置き場の範囲 | `docs/common_standard/content_placement_policy.md` |
+| 既にある置き場（file・module・skill・文書） | 案が、既にある file・module・skill・文書へ中身を足す、または中身の置き場を選ぶ | 置き場の名前と入口の説明が約束する範囲、同じ並びの他の置き場の範囲 | `docs/common_standard/content_placement_policy.md`、`docs/documentation_standards/content_density.md`（論点46） |
 
 - 一つの案が複数の種類に触れたら、触れた種類を全部当てる。
 - 既にある物は、案を作る往復ごとに開く。plugin の標準は、最後の session の要約の後に一度開いていればよい。
