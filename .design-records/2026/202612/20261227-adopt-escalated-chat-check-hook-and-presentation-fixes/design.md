@@ -362,6 +362,7 @@ plugins/tumeda-dev/
 | `facilitate-discussion/templates/discussion_entry.md`、`round-trip.md`（論点9） | `**重さ:**` の判定した回、回の骨子の横展開の印と置く条件、「判定し直す時点」と「回を重ねた論点と横展開」の文 | validator（保存形の照らしを含む）、`document-review` | 同上 |
 | カタログ `docs/development_standards/development_flow/comparison_with_existing.md`（新規）、`docs/development_standards/README.md`、task-design の `SKILL.md`、`tasklist-executor/implementation-feedback.md`、repository の文脈の雛形、`wrap-up.md`、tasklist の雛形（論点22・論点26〜論点29） | カタログの全文、群の一覧の行と file 数、設計の文脈の一行、渡す物の一文、雛形の節、締めくくりと実装の終わりの見直しの段 | validator（維持規律の件数を含む）、`document-review`（「その一覧」が何を指すかを書き直した） | [作業の流れと担当](#作業の流れと担当) |
 | `docs/common_standard/content_placement_policy.md`（新規）、`naming/core.md`、置き場を決める 6 か所、naming の群の入口の説明二つ、`docs/README.md`、validator、この repository の文脈の置き場所の一覧と「開発規約」（論点23・論点24） | 節を新しい file へ移し、`naming/core.md` の節を link だけにした。指していた所を新しい file へ向けた。文脈の二つの一覧への一行は `maintenance-plugin-context` で足した | validator、移す前の文が全部移ったことを [`content-placement-move-ledger.md`](content-placement-move-ledger.md) で確かめた、`document-review` | [文書にまとめる知識と、その保ち方](#文書にまとめる知識とその保ち方) |
+| カタログの「既にある置き場」の行（論点46）、`docs/think_standards/making_and_choosing_options.md`（論点47） | 「読む plugin の標準」の欄に `content_density.md` を足した。「補助: 調べる前に、その調べで案のどこが変わるかを書く」の節を足した。どちらも締めくくりの確認の子論点で決めた | validator、`document-review`（指摘なし） | 前提と根拠、カタログの項目（2 の 3） |
 
 ### 設計中に反映する、他の判断を待っている変更
 
