@@ -22,6 +22,7 @@
 | `detailed-options.md` | 独立した本文が必要な重い複数案から選ぶ | 各案の内部でcomplete stateや任意の内容patternを使える |
 | `process-flow.md` | 順序、分岐、戻り先、循環を持つ思考手順やworkflowを合わせる | 単独でも、complete stateや選択肢の内部でも使える |
 | `element-correspondence.md` | 少数の要素を短い共通観点で照合する | 単独でも、complete stateや選択肢の内部でも使える |
+| `stored-data-rows.md` | 保存されるデータが具体的な値でどう入るかを見る。利用者がデータの例を求めた時も使う | 処理の流れと組み合わせ、時点ごとに足される・変わる行を示せる |
 | `structure-tree.md` | 見出し、file、directory等の包含・所有・配置を合わせる | 単独でも、complete stateや選択肢の内部でも使える |
 | `document-heading-outline.md` | 新規documentの見出し階層と、各見出しが扱う内容へ合意してからdraftを書く | file配置も判断する時は`structure-tree.md`を併用し、合意後は作成された実fileをreviewする |
 | `existing-file-local-diff.md` | 既存fileの局所修正について、何を残し、変え、削るかへ合意する | 全追加・削除行と必要contextが読みやすい一つのunified diffに収まる時に使う |
