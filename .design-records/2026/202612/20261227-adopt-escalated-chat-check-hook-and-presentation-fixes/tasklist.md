@@ -488,7 +488,7 @@ facilitate-discussion は `scripts/` に script を足し、`round-trip.md` の�
 #### 確かめに使う一時の directory と、送る依頼を用意する
 
 - 一時の directory に `git init` し、`.design-records/2099/209901/20990101-check-hook/task-design-discussion.md` に、論点一つの記録を置く。論点は、`**重さ:** 確かめるだけ（全部小。判定した回: イテレーション0）`、種別は「認識齟齬」以外、イテレーション0 の提案0（案は一つ）、空の `#### 提案0へのフィードバック（論点1）` を持つ。
-  > 用意した物（Phase 9）: 一時の directory は scratchpad の `hook-check`（`/tmp/claude-1000/s/697521761128/scratchpad/hook-check`）。`git init` 済みで、論点一つの記録を置いた。送る依頼は、下の「送る依頼は二つ」のとおり。
+  > 用意した物（Phase 9）: 一時の directory は scratchpad の `hook-check`。`git init` 済みで、論点一つの記録を置いた。送る依頼は、下の「送る依頼は二つ」のとおり。
 - 送る依頼は二つ:
   1. 記録の論点1 の提案0 の本文の末尾に一行足し、chat で論点1 を示す。chat の候補の行の頭に `i.`・`ii.` を付ける。
   2. 論点を示さない短い依頼（例: 今日の日付を答える）。
