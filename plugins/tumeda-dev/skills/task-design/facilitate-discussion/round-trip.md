@@ -75,7 +75,7 @@
 
 1. この作業の議論記録の決定と`design.md`
 2. 既存の規範（repository contextが返す文書、pluginのskillとdocs）。設計前調査で読んだ範囲を使い、論点に関わる節を読み直す
-3. 同じrepositoryの`.design-records/`配下の議論記録の「決定」の節。論点を立てた時に、前の決定を引くscript（[`scripts/search-past-decisions.mjs`](scripts/search-past-decisions.mjs)）を、repositoryのrootで、今の作業の設計の記録のdirectoryを除いて、論点の題で走らせる（`node <このfileのdirectory>/scripts/search-past-decisions.mjs --root <repositoryのroot> --exclude <今の作業の設計の記録のdirectory> "<論点の題>"`）。scriptは題から語を取り、珍しい語ほど重く数えて決定を並べ、上位10件の決定の全文を出す。その論点の最初の回の検討記録に「過去の作業の決定（scriptで探した結果）」の節を置き、探した語、当たった件数、上位10件の一つずつに「使う（何に）」か「関係しない（理由）」を一行で書く。語は`--term <語>`で足してよいが、題から取った語は外さない。
+3. 同じrepositoryの`.design-records/`配下の議論記録の「決定」の節。論点を立てた時に、前の決定を引くscript（[`scripts/search-past-decisions.mjs`](scripts/search-past-decisions.mjs)）を、repositoryのrootで、今の作業の設計の記録のdirectoryを除いて、論点の題で走らせる（`node <このfileのdirectory>/scripts/search-past-decisions.mjs --root <repositoryのroot> --exclude <今の作業の設計の記録のdirectory> "<論点の題>"`）。scriptは題から語を取り、珍しい語ほど重く数えて決定を並べ、上位10件の決定の全文を出す。その論点の最初の回の検討記録に「過去の作業の決定（scriptで探した結果）」の節を置き、探した語、当たった件数、上位10件の一つずつに「使う（何に）」か「関係しない（理由）」を一行で書く。語は`--term <語>`で足してよいが、題から取った語は外さない。hookが、この節と、探した語で走らせ直した上位10件を照らす（[hookの説明](../../../hooks/validate-topic-presentation.md)）
 
 見つかった決定や規範は、仮決めや推す案の根拠として名指す。過去の決定どうし、または過去の決定と今の規範が食い違う時は、新しい方と規範を使い、食い違いを根拠に書く。
 
@@ -85,6 +85,8 @@
 - それをやると何が起きるか: 規範に決め方がある問いを、論点として繰り返し問う。過去には、version の上げ方を規範（`maintenance-plugin-context`の`plugin-version.md`）が定めているのに、別々の作業で三度問い、どれも一言のokで閉じた
 - 正しい判断のための問い: 「この論点の答えは、この作業の決定、規範、過去の設計の記録の決定のどこかに既にないか」
 
+この決まりは、論点を示す chat の終わりに hook が照らす（[`hooks/validate-topic-presentation.md`](../../../hooks/validate-topic-presentation.md) の「前の作業の決定」）。
+
 ### 判定し直す時点と利用者の上書き
 
 重さは論点を立てた時に付け、利用者へ示す直前に判定し直す。立てた時点では調査前のことが多く、調査で前例が見つかる、利用者しか知らない条件が要ると分かる等で、重さが変わるためである。
@@ -92,6 +94,8 @@
 判定した重さは、論点metadataの`**重さ:**`に書き、末尾に判定した回（「判定した回: イテレーションI」）を添える（[templates/discussion_entry.md](templates/discussion_entry.md)）。判定し直したら、今の重さと、判定し直した回へ更新する。示す回と判定した回が違えば、示す直前に判定し直していない。
 
 利用者が重さを上書きしたら（「これは1個で」等）、その重さを優先する。
+
+この決まりは、論点を示す chat の終わりに hook が照らす（[`hooks/validate-topic-presentation.md`](../../../hooks/validate-topic-presentation.md) の「重さと一往復に示す数」）。
 
 ## 一往復に示す論点を組む
 
@@ -141,6 +145,8 @@
 - やってしまいがちな行動: 利用者が一つの返事で、論点への問い、commitの計画、再発防止の提案を「すぐ」出すことを求めたのを、全部まとめて示す指示と読む。例えば、回を重ねた論点二つと、初めて問う確かめるだけの論点四つを一往復で示した
 - それをやると何が起きるか: 回を重ねた論点は一往復に一つという決まりを外れ、利用者は改めて考える論点を、他の論点と並べて読まされる。利用者に「どれだけの数を1度に聞いていいか書いてあるはずよ」と正された
 - 正しい判断のための問い: 「利用者は、一往復に示す数そのものを指示したか。求める事柄を並べただけではないか」
+
+この決まりは、論点を示す chat の終わりに hook が照らす（[`hooks/validate-topic-presentation.md`](../../../hooks/validate-topic-presentation.md) の「重さと一往復に示す数」）。
 
 ## 仮決めと推す案を示す
 

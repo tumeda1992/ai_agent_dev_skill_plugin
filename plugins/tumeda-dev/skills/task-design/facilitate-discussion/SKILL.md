@@ -105,6 +105,7 @@ consumerの適用先を `design.md` や `tasklist.md` に固定しない。
 - 提案保存前にも「decisionの境界を判定する」を通す。別decisionがあれば対象論点の選択へ戻す。event到着後に自分で案へ追加した別decisionを見逃さないためであり、本体の判断材料確認とは別のgateとして両方を通る。
 - iterationを重ねた提案では、論点のタイトルが問うている範囲と、いま書いている提案の範囲を照合する。iterationごとに小さく足していると、累積して別decisionへ届いていることに気づけない。タイトルが「対象のどれを扱うか」を問うているのに、提案が「対象をどう分割し、どちらを先に扱うか」まで決めていれば、範囲を越えている。どれを扱うかへの答えは対象の特定であり、分割と順序は別のdecisionである。
 - chatではdiscussion file名、論点番号、提案番号または見出し、判断対象を特定する。`これ`、`上記`、`大枠`のようにsessionだけで解釈する指示語で合意を求めない。
+- 論点を示すchatは、応答の終わりにpluginのhookが照らす。止められたら[`hooks/validate-topic-presentation.md`](../../../hooks/validate-topic-presentation.md)の「止められた時の直し方」を読み、答え直す。
 - discussion fileとchatへ出す図は、raw textのまま読める形にする。アスキーアートを第一選択とし、mermaidはtextでは関係を保ったまま表せない複雑さがあり、かつ読み手の環境でrenderされる場合だけ使う。`text`のコードブロックへmermaid記法を入れる形は使わない。fileとしてもchatとしても図にならない。対象はflow、状態遷移、依存関係、構成を含む図全般である。
   - これは、ユーザーの判断interfaceを未renderのままでも読めるようにする、discussion fileとchatに限った例外である。`expression_notation.md` の「図にするか」の選択は維持し、図の描画方式だけを上書きする。
   - 内部logにはこの例外を広げず、同標準の記法選択と描画方式に従う。図を使うこと自体を全記録へ要求しない。

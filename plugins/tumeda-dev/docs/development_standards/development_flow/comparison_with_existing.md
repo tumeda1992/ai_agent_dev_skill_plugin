@@ -26,6 +26,8 @@
 
 種類ごとの、その repository での path（table なら schema の file、model の directory、table の作り方の指針）は、repository の文脈（`.agents/skills/tumeda-dev-plugin-context.md`）の `## task-design` の「新しい物と比べる、既にある物の path」に書かれている。この文書は種類と比べる物の型を持ち、repository ごとの事実は文脈が持つ。
 
+この決まりは、論点を示す chat の終わりに hook が照らす（[`hooks/validate-topic-presentation.md`](../../../hooks/validate-topic-presentation.md) の「既にある物との比べ方」）。
+
 ## 比べ方
 
 - 既にある物（code、記録）は、案を作る往復ごとに開く。往復ごとに案が変わり、比べる物も変わるためである。

@@ -81,3 +81,5 @@
 - 語が一般の意味のままの時: 「commit を促す」の commit は git の commit そのものであり、設計の中の別の物を指していない。
 
 この標準は、すべての抽象語・比喩・省略を禁じるものではない。指示対象が自明な場合は許可されており、上記の例はその許可の範囲に収まる。
+
+この決まりの file を、書き手が session の最後の要約の後に開いたかを、論点を示す chat の終わりに hook が照らす（[`hooks/validate-topic-presentation.md`](../../hooks/validate-topic-presentation.md) の「既にある物との比べ方」）。
