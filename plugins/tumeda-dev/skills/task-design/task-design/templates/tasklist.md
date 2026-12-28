@@ -131,6 +131,7 @@ Tasks に挙げた確認をユーザーが行い、期待どおりであるこ�
   - [ ] 揃えていない行を子論点にして揃え、扱った先を表に書いた
   - 並べる応答が無ければ、表に「なし」と書いて`[x]`にする
   - 訂正を受けた時に三問を当てるtask（「Documentation reviewと実装後振り返り」）は、そのまま行う。このtaskは、当て損ねた訂正を拾う
+- [ ] （`tasklist-executor`を起動する側が行う）実行の記録（`discussion.md`、`implementation_review.md`）の「案に出る名前と、比べた既にある物」の表に「（カタログに無い種類）」の行があれば、種類と比べる物の型をpluginへの改善の提案（`escalate-plugin-skill-fix`）に、repositoryのpathをrepository context（`maintenance-plugin-context`）に足す。無ければ「なし」と書いて`[x]`にする
 
 ---
 

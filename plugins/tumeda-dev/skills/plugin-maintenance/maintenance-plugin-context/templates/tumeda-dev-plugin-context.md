@@ -51,6 +51,15 @@
      読み方と、何を論点にするかは `docs/development_standards/infrastructure/reference_implementation.md` が持つ。
      参考にする repository が無ければ「なし」と書く -->
 
+### 新しい物と比べる、既にある物の path
+
+<!-- 案が新しい物を作る・既にある物の使い方を変える時、書き手は、`docs/development_standards/development_flow/comparison_with_existing.md` のカタログに沿って、
+     種類ごとにここに書いた既にある物を読んで比べる。種類と比べる物の型はカタログが持ち、この repository での path だけをここに書く。
+     path が `/` で終わる時は、その下の file を指す。書く種類が無ければ「なし」と書く -->
+
+| 物の種類（カタログの種類の名前） | 比べる既にある物の path |
+| --- | --- |
+
 ### ドメイン駆動設計の採用
 
 <!-- この repository が `docs/development_standards/domain_driven_design/` の基本に従うかを書く。

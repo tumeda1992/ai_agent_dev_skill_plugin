@@ -392,6 +392,7 @@ directoryとfile名に加え、そのdiscussionで判断に必要な次の情報
 - 該当するWHY・WHAT・HOWと、完成後の姿を捉える観点
 - 調査・技術検証実装で確定した事実
 - 現在の対象成果物変更のrouting stateと、未決decisionへの依存関係
+- 案が新しい物を作る・既にある物の使い方を変える時に、カタログに沿って既にある同じ種類の物を読んで比べるための、[`comparison_with_existing.md`](../../../docs/development_standards/development_flow/comparison_with_existing.md)と、repository contextの`## task-design`の「新しい物と比べる、既にある物の path」
 - 子roadmap phaseの場合は、`design.md`の「上位roadmap制約」（親designのMUST、親phaseの目的・scope・scope外・DoD、親へ戻る条件）。提案がこれと食い違う時は、提案の中で食い違いを示し、親の文書を直すか提案を変えるかを利用者に問う
 
 - やってしまいがちな失敗: 上位roadmap制約を`design.md`の冒頭に記録しただけで、論点を渡す時の材料に入れない。例えば、子phaseで計算の基盤を変える提案に利用者が合意した後で、親designに、その基盤を計算に使わないというMUSTがあったと気づき、親の文書を直す論点を立て直した
