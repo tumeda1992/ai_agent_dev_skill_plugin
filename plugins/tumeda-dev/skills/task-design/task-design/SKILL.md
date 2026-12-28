@@ -392,6 +392,7 @@ directoryとfile名に加え、そのdiscussionで判断に必要な次の情報
 - 該当するWHY・WHAT・HOWと、完成後の姿を捉える観点
 - 調査・技術検証実装で確定した事実
 - 現在の対象成果物変更のrouting stateと、未決decisionへの依存関係
+- 案が新しい物を作る・既にある物の使い方を変える時に、カタログに沿って既にある同じ種類の物を読んで比べるための、[`comparison_with_existing.md`](../../../docs/development_standards/development_flow/comparison_with_existing.md)と、repository contextの`## task-design`の「新しい物と比べる、既にある物の path」
 - 子roadmap phaseの場合は、`design.md`の「上位roadmap制約」（親designのMUST、親phaseの目的・scope・scope外・DoD、親へ戻る条件）。提案がこれと食い違う時は、提案の中で食い違いを示し、親の文書を直すか提案を変えるかを利用者に問う
 
 - やってしまいがちな失敗: 上位roadmap制約を`design.md`の冒頭に記録しただけで、論点を渡す時の材料に入れない。例えば、子phaseで計算の基盤を変える提案に利用者が合意した後で、親designに、その基盤を計算に使わないというMUSTがあったと気づき、親の文書を直す論点を立て直した
@@ -519,7 +520,7 @@ task-designは確認済みのexactなactive topicと次の一問から既存work
    - 例外処理
    - test pattern
    - layer・責務境界
-   - 同じ主題を過去に決めた作業の決定と理由。同じrepositoryの`.design-records/`の議論記録の「決定」の節を、主題の語で探す（探し方は`facilitate-discussion/round-trip.md`の「根拠にする前例を探す」の3と同じ）。過去の決定を知らないまま骨格を書くと、利用者は同じ議論をもう一度することになる
+   - 同じ主題を過去に決めた作業の決定と理由。骨格を書く前に、前の決定を引くscript（`facilitate-discussion/scripts/search-past-decisions.mjs`）を依頼の題で走らせ、上位10件の決定を読む（scriptの形は`facilitate-discussion/round-trip.md`の「根拠にする前例を探す」の3と同じ）。骨格が前の決定に倣う時は、その決定を`design.md`の「前提と根拠」の根拠に名指す。過去の決定を知らないまま骨格を書くと、利用者は同じ議論をもう一度することになる
 3. 変更対象fileを説明している既存docsを、file種別を問わず先に探す。見つかった場合は、変更後に不正確になる記述がないかを確認し、不正確になる記述を`design.md`の変更対象へ含める。docsに答えがない場合だけ既存の関連実装へ進む。たとえばGraphQL mutationまたはCommandの変更・追加では、関連moduleのREADMEを先に読み、orchestration patternを把握する。確認する観点は「どのdomain aggregateが、どのlayerで、どのように組み合わされているか」である。
 4. codeを読んで初めて分かった永続性とレバレッジの高い知識は、次回codeを読まずに済むよう、contextが熱いうちに`doc-enricher`へ即座に渡す。codeを読むたびにcontextを消費するため、既存READMEまたは既存docsへessenceがあれば次回の調査を省ける。`doc-enricher`の提案とユーザーの承認・拒否判断までをその場で完了し、別taskへ先送りしない。書込みは承認された場合だけ行う。
 5. UI挙動・表示を変える場合は、pluginの`visual-inspector`をchildとして使い、現状の画面を実測する。codeからの推測を画面事実としてdesignへ書かない。確認例は、headerが固定されているか、scroll時の挙動、layout崩れである。Playwright toolを直接呼ばず、必ずpluginの`visual-inspector` skillを使う。

@@ -22,6 +22,7 @@
 | `detailed-options.md` | 独立した本文が必要な重い複数案から選ぶ | 各案の内部でcomplete stateや任意の内容patternを使える |
 | `process-flow.md` | 順序、分岐、戻り先、循環を持つ思考手順やworkflowを合わせる | 単独でも、complete stateや選択肢の内部でも使える |
 | `element-correspondence.md` | 少数の要素を短い共通観点で照合する | 単独でも、complete stateや選択肢の内部でも使える |
+| `stored-data-rows.md` | 保存されるデータが具体的な値でどう入るかを見る。利用者がデータの例を求めた時も使う | 処理の流れと組み合わせ、時点ごとに足される・変わる行を示せる |
 | `structure-tree.md` | 見出し、file、directory等の包含・所有・配置を合わせる | 単独でも、complete stateや選択肢の内部でも使える |
 | `document-heading-outline.md` | 新規documentの見出し階層と、各見出しが扱う内容へ合意してからdraftを書く | file配置も判断する時は`structure-tree.md`を併用し、合意後は作成された実fileをreviewする |
 | `existing-file-local-diff.md` | 既存fileの局所修正について、何を残し、変え、削るかへ合意する | 全追加・削除行と必要contextが読みやすい一つのunified diffに収まる時に使う |
@@ -40,3 +41,5 @@
 - pattern内の見出しや項目は、提案内容を理解しやすくする時だけ使う。不要な項目を空欄や`なし`として出さない。
 - patternの数、組み合わせ、適用順序は固定しない。patternの形を保つことより、一つの提案として理解できる順序を優先する。
 - 提案へ埋め込む内容（diff、fileの全体等）に `` ``` `` の行があるなら、埋め込みを囲むfenceを `` ```` `` のように内側より長くする。diffの文脈行のように先頭に空白がある `` ``` `` の行も、同じ長さのfenceを閉じる。閉じると残りの行が議論の本文として読まれ、`inspect-discussion.mjs check` は見出しを数え違えて、原因を名指ししない `索引の番号・題名・順序不整合` で落ちる。
+
+この決まりの file を、書き手が session の最後の要約の後に開いたかを、論点を示す chat の終わりに hook が照らす（[`hooks/validate-topic-presentation.md`](../../../../../hooks/validate-topic-presentation.md) の「既にある物との比べ方」）。

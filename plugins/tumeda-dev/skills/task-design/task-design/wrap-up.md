@@ -12,6 +12,8 @@ task-designがStep 6で`tasklist_ready | roadmap_ready | planless_complete`を�
 2. 下の「doc-enricherを提案modeで起動する」で、表を`doc-enricher`へ渡す。`doc-enricher`の提案を利用者が承認して適用した行は、その文書を「扱った先」に書き、揃え済みとして扱う。
 3. 「行ごとに原因と扱う先を決める」「行を並べて、再発防止の案の組を振り返る」「揃えていない行を、子論点にして揃える」を、この順に行う。
 
+あわせて、`task-design-discussion.md`の「案に出る名前と、比べた既にある物」の表に「（カタログに無い種類）」の行があれば、種類と比べる物の型をpluginへの改善の提案（`escalate-plugin-skill-fix`）に、repositoryでのpathをrepository context（`maintenance-plugin-context`）に足す（[`comparison_with_existing.md`](../../../docs/development_standards/development_flow/comparison_with_existing.md)の「種類に無い物」）。次の作業からは、カタログで引けるようにするためである。
+
 ### doc-enricherを提案modeで起動する
 
 次を渡してpluginの`doc-enricher` skillを提案modeで実行する。

@@ -96,7 +96,7 @@ const codexManifest = readJson(codexManifestPath);
 const claudeManifest = readJson(claudeManifestPath);
 const marketplace = readJson(".claude-plugin/marketplace.json");
 const codexMarketplace = readJson(".agents/plugins/marketplace.json");
-const expectedRelease = "10.5.0";
+const expectedRelease = "10.6.0";
 const claudePlugin = marketplace?.plugins?.find(
   (plugin) => plugin.name === "tumeda-dev",
 );
@@ -182,6 +182,57 @@ const skillPath = (relativePath) => {
   }
   for (const group of listed) {
     if (!skillGroupNames.includes(group)) failures.push(`${pluginRoot}/.claude-plugin/plugin.json: skillsの ./skills/${group}/ に対応する群が無い`);
+  }
+}
+// hook は Claude Code だけで動かす。設定は plugin.json の hooks が名指す file に置き、Codex が既定で読む hooks/hooks.json は置かない。
+{
+  const claudeManifest = JSON.parse(readFileSync(resolve(root, pluginRoot, ".claude-plugin/plugin.json"), "utf8"));
+  if (typeof claudeManifest.hooks !== "string") failures.push(`${pluginRoot}/.claude-plugin/plugin.json: hooks が hook の設定 file を名指していない`);
+  else if (!existsSync(resolve(root, pluginRoot, claudeManifest.hooks))) failures.push(`${pluginRoot}/.claude-plugin/plugin.json: hooks が名指す ${claudeManifest.hooks} が無い`);
+  if (existsSync(resolve(root, pluginRoot, "hooks/hooks.json"))) failures.push(`${pluginRoot}/hooks/hooks.json: Codex が既定で読むため置かない。hook の設定は plugin.json の hooks が名指す file に置く`);
+}
+// hook の説明の file と、hook の script と、決まりの file の対応（項目の一対一、link 先の file と見出し、決まりのそばの戻る一行）。
+{
+  const guidePath = `${pluginRoot}/hooks/validate-topic-presentation.md`;
+  const guideText = existsSync(resolve(root, guidePath)) ? readFileSync(resolve(root, guidePath), "utf8") : "";
+  const { CHECK_ITEM_NAMES } = await import(pathToFileURL(resolve(root, pluginRoot, "hooks/validate-topic-presentation.mjs")).href);
+  const guideLines = guideText.split(/\r?\n/u);
+  const tableStart = guideLines.findIndex((line, index) => index > guideLines.findIndex((l) => l.trim() === "## 項目の一覧") && line.startsWith("|"));
+  const tableRows = [];
+  for (let i = tableStart; i >= 0 && i < guideLines.length && guideLines[i].startsWith("|"); i++) {
+    const cells = guideLines[i].trim().replace(/^\||\|$/gu, "").split("|").map((cell) => cell.trim());
+    if (!cells.every((cell) => /^:?-{2,}:?$/u.test(cell))) tableRows.push(cells);
+  }
+  const guideItems = tableRows.slice(1).map((cells) => cells[0]);
+  if (JSON.stringify([...guideItems].sort()) !== JSON.stringify([...CHECK_ITEM_NAMES].sort())) {
+    failures.push(`${guidePath}: 「項目の一覧」の項目 [${guideItems.join("、")}] が、script の CHECK_ITEM_NAMES [${CHECK_ITEM_NAMES.join("、")}] と一対一でない`);
+  }
+  const githubAnchor = (title) => title.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, "").trim().replace(/\s/gu, "-");
+  for (const cells of tableRows.slice(1)) {
+    for (const match of (cells[2] ?? "").matchAll(/\]\(([^)#]+)(?:#([^)]*))?\)/gu)) {
+      const target = resolve(root, dirname(guidePath), match[1]);
+      const display = relative(root, target);
+      if (!existsSync(target)) { failures.push(`${guidePath}: 項目「${cells[0]}」の link 先 ${display} が無い`); continue; }
+      const targetText = readFileSync(target, "utf8");
+      let scope = targetText;
+      if (match[2]) {
+        let fence = false;
+        const sections = [];
+        const lines = targetText.split(/\r?\n/u);
+        lines.forEach((line, index) => {
+          if (/^\s*(```|~~~)/u.test(line)) fence = !fence;
+          const heading = !fence && /^(#{1,6})\s+(.*?)\s*$/u.exec(line);
+          if (heading) sections.push({ anchor: githubAnchor(heading[2]), depth: heading[1].length, index });
+        });
+        const wanted = decodeURIComponent(match[2]);
+        const at = sections.findIndex((section) => section.anchor === wanted);
+        if (at < 0) { failures.push(`${guidePath}: 項目「${cells[0]}」の link 先 ${display} に見出し #${match[2]} が無い`); continue; }
+        const next = sections.find((section, i) => i > at && section.depth <= sections[at].depth);
+        scope = lines.slice(sections[at].index, next ? next.index : lines.length).join("\n");
+      }
+      const back = scope.split(/\r?\n/u).some((line) => line.includes("validate-topic-presentation.md") && line.includes("hook"));
+      if (!back) failures.push(`${display}: ${match[2] ? `見出し #${match[2]} の節に、` : ""}hook の説明（hooks/validate-topic-presentation.md）へ戻る一行が無い（項目「${cells[0]}」の決まり）`);
+    }
   }
 }
 const docPath = (relativePath) => `${pluginRoot}/docs/${relativePath}`;
@@ -332,7 +383,7 @@ for (const expected of [
 requireText(discussionSkill, "提案に図・表・構成や変更の一覧を含める時は、その一行ずつに、その行を消すか別の値にしても論点の問いへの答えとして提案が成り立つかを問う。");
 requireText(discussionSkill, "一続きの例も同じである。例えば、問いの示し方、返事の読み方、記録の仕方を一つの例で通して見せると、例が一つなので問いも一つに見える。");
 requireText(discussionSkill, "利用者の発言から推して書いた行も同じである。");
-requireText(skillPath("task-design/SKILL.md"), "同じ主題を過去に決めた作業の決定と理由。同じrepositoryの`.design-records/`の議論記録の「決定」の節を、主題の語で探す");
+requireText(skillPath("task-design/SKILL.md"), "同じ主題を過去に決めた作業の決定と理由。骨格を書く前に、前の決定を引くscript（`facilitate-discussion/scripts/search-past-decisions.mjs`）を依頼の題で走らせ、上位10件の決定を読む");
 requireText(skillPath("task-design/SKILL.md"), "多くの対象に一つの書き方・手順を当てる作業（既にあるものの書き起こし、一括の移行、全件の置き換え等）では、書き方を論点にする前に、対象の全体を種類ごとに洗い出し、種類ごとの性質を確かめる。");
 requireText(skillPath("task-design/SKILL.md"), "洗い出しを、tasklistの実行へ回さない。");
 requireText(skillPath("facilitate-discussion/round-trip.md"), "設計の骨格と、骨格が立つ前提を問う論点（`task-design`のStep 2）は、波及を大にする。");
@@ -340,6 +391,7 @@ requireText(skillPath("facilitate-discussion/round-trip.md"), "正しい判断�
 requireText(skillPath("facilitate-discussion/round-trip.md"), "並べる順で前にある論点の案がまだ無い（調査中）時は、その論点の調査を進めて案を作り、その論点から示す。案のできた後ろの論点を先に示さない。");
 requireText(skillPath("facilitate-discussion/round-trip.md"), "論点を示す時は、まとめて示す時も一つの論点を示す時も、答え方を毎回一文で添える。");
 requireText(skillPath("facilitate-discussion/round-trip.md"), "一つの論点を示した時の「ok」は、推す案（仮決め）への合意として読む。");
+requireText(skillPath("facilitate-discussion/round-trip.md"), "repositoryのrootで、今の作業の設計の記録のdirectoryを除いて、論点の題で走らせる");
 requireText(skillPath("escalate-plugin-skill-fix/SKILL.md"), "実行環境が、作業directoryの外への移動を保たない時");
 requireText(skillPath("escalate-plugin-skill-fix/SKILL.md"), "plugin repositoryをsessionの作業directoryに加えてから移る。");
 
@@ -1681,7 +1733,11 @@ const temporaryOverrides = skillPath("maintenance-plugin-context/temporary-overr
 const overrideTemplate = skillPath("maintenance-plugin-context/templates/temporary-override.md");
 const discussionHelper = skillPath("facilitate-discussion/scripts/inspect-discussion.mjs");
 const discussionHelperTest = skillPath("facilitate-discussion/scripts/inspect-discussion.test.mjs");
-const newFunctionalFiles = [discussionResolve, discussionRead, discussionSplit, discussionRoundTrip, pendingEscalations, pendingTemplate, temporaryOverrides, overrideTemplate, discussionHelper, discussionHelperTest];
+for (const hookFile of ["claude-code.json", "validate-topic-presentation.mjs", "validate-topic-presentation.test.mjs", "validate-topic-presentation.md"]) requireExists(`${pluginRoot}/hooks/${hookFile}`);
+requireText(skillPath("facilitate-discussion/SKILL.md"), "論点を示すchatは、応答の終わりにpluginのhookが照らす。止められたら[`hooks/validate-topic-presentation.md`](../../../hooks/validate-topic-presentation.md)の「止められた時の直し方」を読み、答え直す。");
+const pastDecisionsScript = skillPath("facilitate-discussion/scripts/search-past-decisions.mjs");
+const pastDecisionsTest = skillPath("facilitate-discussion/scripts/search-past-decisions.test.mjs");
+const newFunctionalFiles = [pastDecisionsScript, pastDecisionsTest, discussionResolve, discussionRead, discussionSplit, discussionRoundTrip, pendingEscalations, pendingTemplate, temporaryOverrides, overrideTemplate, discussionHelper, discussionHelperTest];
 for (const path of newFunctionalFiles) requireExists(path);
 requireText(discussionResolve, "# 議論記録");
 requireText(discussionResolve, "### 解決の完了gate");
@@ -2073,8 +2129,12 @@ forbidText(escalateSkill, "次の三点を、利用先repository固有の情報�
 
 // 名前の付いたものへ中身を足す前に、名前が約束する範囲と照合する。
 const namingCoreDoc = docPath("development_standards/naming/core.md");
-const scopeCheckAnchor = "naming/core.md#中身を足す前に名前が約束する範囲に入るかを確かめる";
-requireText(namingCoreDoc, "## 中身を足す前に、名前が約束する範囲に入るかを確かめる");
+// 照らし方の本体は共通の規範の群に置き、名前の標準は節があった場所から link で指すだけにする。
+const contentPlacementPolicy = docPath("common_standard/content_placement_policy.md");
+const contentPlacementLink = "common_standard/content_placement_policy.md";
+requireText(contentPlacementPolicy, "## 中身を足す前に、名前が約束する範囲に入るかを確かめる");
+requireText(namingCoreDoc, "## 中身を足す前に、名前が約束する範囲に入るかを確かめる\n\n[`docs/common_standard/content_placement_policy.md`](../../common_standard/content_placement_policy.md)\n");
+forbidText(namingCoreDoc, "範囲に入れば、そのまま足す。", "共通の規範へ移した置き場の照らし方");
 // 名前へ内部の手段を出さない原則は、処理だけでなく data の名前（入力の項目、API の引数、table の列）にも当てる。
 requireText(namingCoreDoc, "### 具体例: data の名前（入力の項目、API の引数、table の列）");
 requireText(namingCoreDoc, "正しい判断のための問い: 「内部の手段を替えても、この項目に入る値は同じものか」。");
@@ -2082,22 +2142,23 @@ requireText(namingCoreDoc, "手段を名前に出してよいのは、手段を�
 // 前例の名前に揃える時は、相手が同じ種類かに加え、相手の語が何と何を区別しているかを確かめる。
 requireText(namingCoreDoc, "やってしまいがちな失敗: 相手が同じ種類のものだと確かめたことを理由に、相手の名前の語をそのまま写す。");
 requireText(namingCoreDoc, "「相手はその語で、何と何を区別しているか。今回にも、その区別する相手はいるか」");
-requireText(namingCoreDoc, "判断の問い: **「足そうとしている中身は、この名前・入口の説明・既に入っている中身が約束する範囲に入るか」**");
-requireText(namingCoreDoc, "やってしまいがちな失敗: 読まれる頻度や呼ばれる頻度で、足す先を選ぶ。");
-requireText(namingCoreDoc, "判断の問い: **「照合しているのは、元の依頼や具体例が指す中身か。足す先に合わせて言い直した中身か」**");
-requireText(namingCoreDoc, "範囲に入れば、そのまま足す。");
+requireText(contentPlacementPolicy, "判断の問い: **「足そうとしている中身は、この名前・入口の説明・既に入っている中身が約束する範囲に入るか」**");
+requireText(contentPlacementPolicy, "やってしまいがちな失敗: 読まれる頻度や呼ばれる頻度で、足す先を選ぶ。");
+requireText(contentPlacementPolicy, "判断の問い: **「照合しているのは、元の依頼や具体例が指す中身か。足す先に合わせて言い直した中身か」**");
+requireText(contentPlacementPolicy, "範囲に入れば、そのまま足す。");
 // 既に入っている中身を根拠に範囲を読み広げず、中身の一面だけを取り出して照合しない。
-requireText(namingCoreDoc, "三つのうち、範囲を決めるのは名前と入口の説明である。既に入っている中身は、名前と入口の説明をどう読むかを確かめる手掛かりに使い、名前と入口の説明より範囲を広げる根拠にしない。");
-requireText(namingCoreDoc, "判断の問い: **「範囲に入ると判断した根拠は、名前と入口の説明か。既に入っている中身の一つか」**");
-requireText(namingCoreDoc, "言い直しは、言葉を一般化する形だけではない。中身のうち足す先に合う一面だけを取り出し、中身を他と区別している性質を落とす形もある。");
-requireText(namingCoreDoc, "足す先の候補が複数あり得る時は、一つを選んでから入る理由を探さず、書き出した中身を候補ごとに照合してから選ぶ。");
-requireText(namingCoreDoc, "判断の問い: **「書き出した中身から、足す先に合わない性質を落としていないか」**");
+requireText(contentPlacementPolicy, "三つのうち、範囲を決めるのは名前と入口の説明である。既に入っている中身は、名前と入口の説明をどう読むかを確かめる手掛かりに使い、名前と入口の説明より範囲を広げる根拠にしない。");
+requireText(contentPlacementPolicy, "判断の問い: **「範囲に入ると判断した根拠は、名前と入口の説明か。既に入っている中身の一つか」**");
+requireText(contentPlacementPolicy, "言い直しは、言葉を一般化する形だけではない。中身のうち足す先に合う一面だけを取り出し、中身を他と区別している性質を落とす形もある。");
+requireText(contentPlacementPolicy, "足す先の候補が複数あり得る時は、一つを選んでから入る理由を探さず、書き出した中身を候補ごとに照合してから選ぶ。");
+requireText(contentPlacementPolicy, "判断の問い: **「書き出した中身から、足す先に合わない性質を落としていないか」**");
 const docsIndex = docPath("README.md");
 requireText(docsIndex, "一つのfileで足りる主題は、収まる既存群があれば、新しい群を作らずその群へ置く。収まる群が無い時は、既存群へ収めるために中身や群の範囲を言い直さず、群を作るかを決める。");
-requireText(docsIndex, `(./development_standards/${scopeCheckAnchor})`);
+requireText(docsIndex, `(./${contentPlacementLink})`);
+requireText(docsIndex, "- **[common_standard/](./common_standard/)** — 複数の群の作業に同じ形で効く共通の規範");
 forbidText(docsIndex, "一つのfileで足りる主題は、新しい群を作らず既存群へ置く。");
-requireText(docPath("development_standards/naming/README.md"), "名前は本質。名前を付けるあらゆる場面と、名前の付いたものへ中身を足す場面で守る標準。");
-requireText(docPath("development_standards/README.md"), "名前を付けるあらゆる場面と、名前の付いたものへ中身を足す場面で守る標準。");
+requireText(docPath("development_standards/naming/README.md"), "名前は本質。名前を付けるあらゆる場面で守る標準。");
+requireText(docPath("development_standards/README.md"), "名前を付けるあらゆる場面で守る標準。");
 requireText(docPath("development_standards/infrastructure/database_separation.md"), "個人用の service は、本番と開発で DB を共用してよい。特に、利用者が本当に自分しかいない service は共用する。");
 requireText(docPath("development_standards/infrastructure/database_separation.md"), "他の人が使う system と同じく、分けるかを利用者と検討する。");
 requireText(docPath("development_standards/README.md"), "[database_separation.md](./infrastructure/database_separation.md)");
@@ -2148,14 +2209,14 @@ for (const expected of [
 ]) requireText(decommissioningStandard, expected);
 requireText(docPath("development_standards/README.md"), "[decommissioning.md](./infrastructure/decommissioning.md)");
 requireText(skillPath("doc-enricher/SKILL.md"), "- 選んだ既存のドキュメントへ足す前に、足す知識がそのドキュメントの範囲に入るかを確かめる。");
-requireText(skillPath("doc-enricher/SKILL.md"), scopeCheckAnchor);
+requireText(skillPath("doc-enricher/SKILL.md"), contentPlacementLink);
 requireText(outcomeSectionPath("documentation.md"), "統合する時は、統合先の範囲に入ることを");
 requireText(outcomeSectionPath("documentation.md"), "統合するなら、統合先の名前・入口の説明・既存の見出しが約束する範囲に入ること");
-requireText(outcomeSectionPath("documentation.md"), scopeCheckAnchor);
+requireText(outcomeSectionPath("documentation.md"), contentPlacementLink);
 // templateの読者には、templateから書かれたものを後の工程で読む人を含め、読む人の無いsectionは残すかを判断する。
 requireText(outcomeSectionPath("file-deliverables.md"), "templateのsectionを変える時は、そのsectionに書かれたものを、後の工程の誰が読み、読んで何をするかを確かめる。読む人の無いsectionは、記入の手引きを直す前に、sectionを残すかを判断する。");
 requireText(preventRecurringCorrections, "既存の file へ書くなら、その file の範囲に入るかを");
-requireText(preventRecurringCorrections, scopeCheckAnchor);
+requireText(preventRecurringCorrections, contentPlacementLink);
 
 // 止めずに最後まで進むのが既定。止まるtaskは二つだけで、利用者の確認は利用者にしか確かめられないものだけを持つ。
 requireText(tasklistDesign, "### 止まるtaskの原則");
@@ -2257,7 +2318,7 @@ requireText(dddAdoption, "置こうとしている object の状態を、一つ�
 const moduleStandard = docPath("development_standards/module.md");
 requireText(moduleStandard, "## module は code を業務の概念でまとめる");
 requireText(moduleStandard, "## code を置く module は、概念が含まれるかで決める");
-requireText(moduleStandard, "#中身を足す前に名前が約束する範囲に入るかを確かめる");
+requireText(moduleStandard, "(../common_standard/content_placement_policy.md)");
 
 // object には、その object に必然性を持って属する値だけを持たせ、method の間の受け渡しに使わない。
 const objectFields = docPath("development_standards/object_fields.md");
@@ -2441,7 +2502,7 @@ for (const expected of [
   "覚えや、当時のフィードバックに書いた原因で答えない。",
   "## 行を並べて、再発防止の案の組を振り返る",
   "## 揃えていない行を、子論点にして揃える",
-  "表と提案を一度に示して「ok」を受けても、それは表の全体への返事で、行ごとの原因と手当てへの合意ではない。",
+  "表と提案を一度に示して「ok」を受けても、それは表の全体への返事で、行ごとの原因と再発防止の案への合意ではない。",
 ]) {
   requireText(preventRecurringCorrections, expected);
 }
@@ -2526,10 +2587,11 @@ requireText(skillPath("escalate-plugin-skill-fix/pending-escalations.md"), "新�
 // skillを読んでいない時に起きた誤りは、そのskillへ文を足す改善として挙げない。
 requireText(escalateSkill, "    - 判断の問い: 「誤りが起きた時、その決まりを書いたskillを、その場の文脈で読んでいたか」");
 requireText(discussionCauseOwner, "skillに書かれていたが、誤りが起きた時にそのskillを読んでいなかった時は、skillの不足にしない（`escalate-plugin-skill-fix`の起動gate）");
-// 再発防止の案は手元の仕組みからでなく件ごとの表から作り、読める状態で繰り返し外れた構造上の問題は反省として取り合わない。
-requireText(discussionCauseOwner, "具体案を作る前に、原因を分類し、再発防止の案を件ごとの表から作る");
-requireText(discussionCauseOwner, "## 再発防止の案を、件ごとの表から作る");
-requireText(discussionCauseOwner, "2. 案の各部分（足す文、仕組み、照らす物）に、それが効く件と原因を書く。どの件にも効かない部分は、案に入れない。");
+// 再発防止の案は手元の仕組みからでなく誤りが起きた場面の一つずつから作り、読める状態で繰り返し外れた構造上の問題は反省として取り合わない。
+requireText(discussionCauseOwner, "具体案を作る前に、原因を分類し、再発防止の案を、誤りが起きた場面の一つずつから作る");
+requireText(discussionCauseOwner, "## 再発防止の案を、誤りが起きた場面の一つずつから作る");
+requireText(discussionCauseOwner, "2. 案の各部分（足す文、仕組み、照らす物）は、1のどの場面で何を変えるかから作る。どの場面も変えない部分は、案に入れない。");
+requireText(discussionCauseOwner, "表は1〜4で考えたことの記録であり、表を作って行を埋めても、1〜4を行ったことにはならない。");
 requireText(discussionCauseOwner, "読める状態だったのに繰り返し外れた時も、skillの不足にしない（見分け方は`doc-enricher`の手順5の「指示で直せることと、構造上の問題を分ける」）");
 requireText(docEnricherSkill, "**指示で直せることと、構造上の問題を分ける。**");
 requireText(docEnricherSkill, "構造上の問題は、反省として取り合わない。導線も、記述へ足す失敗例も、注意書きも足さずに捨てる。");

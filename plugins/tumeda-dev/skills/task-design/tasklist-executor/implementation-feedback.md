@@ -14,7 +14,7 @@ discussion_directory=<呼出し元のworking directory>
 discussion_file_name=implementation_review.md
 ```
 
-feedback原文、関連する実装、`design.md`、排他的plan、原因、採用方針、決定を渡す。既に修正済みのfeedbackでも記録を省略しない。`implementation_review.md`はfeedback議論の正本だけを担い、designまたはplanの正本を複製しない。
+feedback原文、関連する実装、`design.md`、排他的plan、原因、採用方針、決定を渡す。案が新しい物を作る・既にある物の使い方を変える時に、カタログに沿って既にある同じ種類の物を読んで比べるため、[`comparison_with_existing.md`](../../../docs/development_standards/development_flow/comparison_with_existing.md)も渡す。既に修正済みのfeedbackでも記録を省略しない。`implementation_review.md`はfeedback議論の正本だけを担い、designまたはplanの正本を複製しない。
 
 各feedbackについて、次の三問を順に扱う。
 

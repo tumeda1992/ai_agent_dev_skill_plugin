@@ -21,6 +21,8 @@ tumedaが、リポジトリ横断でよく使うskill集としてのplugin。
 - このrepositoryは `node scripts/verification/validate-plugin.mjs`、`node scripts/verification/test-task-design-handoff.mjs`、
   `node --test plugins/tumeda-dev/skills/task-design/facilitate-discussion/scripts/inspect-discussion.test.mjs`、
   `node --test plugins/tumeda-dev/skills/task-design/task-design/scripts/validate-wrap-up-review.test.mjs`、
+  `node --test plugins/tumeda-dev/skills/task-design/facilitate-discussion/scripts/search-past-decisions.test.mjs`、
+  `node --test plugins/tumeda-dev/hooks/validate-topic-presentation.test.mjs`、
   `node --test scripts/verification/test-cloud-environment-recovery.mjs` で検証する。
   新scriptは `node --check` も実行する。
   Codexからこのrepositoryのskillが見えるかは、repository rootで `codex debug prompt-input` を実行し、出力の「Skill roots」に `.agents/skills` が出て、確かめたいskillが一覧に出ることで確かめる。
