@@ -9,5 +9,6 @@
     "./skills/task-design/",
     "./skills/plugin-maintenance/",
     "./skills/git/"
-  ]
+  ],
+  "hooks": "./hooks/claude-code.json"
 }

@@ -184,6 +184,13 @@ const skillPath = (relativePath) => {
     if (!skillGroupNames.includes(group)) failures.push(`${pluginRoot}/.claude-plugin/plugin.json: skillsの ./skills/${group}/ に対応する群が無い`);
   }
 }
+// hook は Claude Code だけで動かす。設定は plugin.json の hooks が名指す file に置き、Codex が既定で読む hooks/hooks.json は置かない。
+{
+  const claudeManifest = JSON.parse(readFileSync(resolve(root, pluginRoot, ".claude-plugin/plugin.json"), "utf8"));
+  if (typeof claudeManifest.hooks !== "string") failures.push(`${pluginRoot}/.claude-plugin/plugin.json: hooks が hook の設定 file を名指していない`);
+  else if (!existsSync(resolve(root, pluginRoot, claudeManifest.hooks))) failures.push(`${pluginRoot}/.claude-plugin/plugin.json: hooks が名指す ${claudeManifest.hooks} が無い`);
+  if (existsSync(resolve(root, pluginRoot, "hooks/hooks.json"))) failures.push(`${pluginRoot}/hooks/hooks.json: Codex が既定で読むため置かない。hook の設定は plugin.json の hooks が名指す file に置く`);
+}
 const docPath = (relativePath) => `${pluginRoot}/docs/${relativePath}`;
 // file から file への相対 link。skill の群を組み直しても、検査の文字列を直さずに済む。
 const relativeLink = (from, to) => relative(dirname(from), to);
@@ -1682,6 +1689,7 @@ const temporaryOverrides = skillPath("maintenance-plugin-context/temporary-overr
 const overrideTemplate = skillPath("maintenance-plugin-context/templates/temporary-override.md");
 const discussionHelper = skillPath("facilitate-discussion/scripts/inspect-discussion.mjs");
 const discussionHelperTest = skillPath("facilitate-discussion/scripts/inspect-discussion.test.mjs");
+for (const hookFile of ["claude-code.json", "validate-topic-presentation.mjs", "validate-topic-presentation.test.mjs", "validate-topic-presentation.md"]) requireExists(`${pluginRoot}/hooks/${hookFile}`);
 const pastDecisionsScript = skillPath("facilitate-discussion/scripts/search-past-decisions.mjs");
 const pastDecisionsTest = skillPath("facilitate-discussion/scripts/search-past-decisions.test.mjs");
 const newFunctionalFiles = [pastDecisionsScript, pastDecisionsTest, discussionResolve, discussionRead, discussionSplit, discussionRoundTrip, pendingEscalations, pendingTemplate, temporaryOverrides, overrideTemplate, discussionHelper, discussionHelperTest];
