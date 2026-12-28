@@ -332,7 +332,7 @@ for (const expected of [
 requireText(discussionSkill, "提案に図・表・構成や変更の一覧を含める時は、その一行ずつに、その行を消すか別の値にしても論点の問いへの答えとして提案が成り立つかを問う。");
 requireText(discussionSkill, "一続きの例も同じである。例えば、問いの示し方、返事の読み方、記録の仕方を一つの例で通して見せると、例が一つなので問いも一つに見える。");
 requireText(discussionSkill, "利用者の発言から推して書いた行も同じである。");
-requireText(skillPath("task-design/SKILL.md"), "同じ主題を過去に決めた作業の決定と理由。同じrepositoryの`.design-records/`の議論記録の「決定」の節を、主題の語で探す");
+requireText(skillPath("task-design/SKILL.md"), "同じ主題を過去に決めた作業の決定と理由。骨格を書く前に、前の決定を引くscript（`facilitate-discussion/scripts/search-past-decisions.mjs`）を依頼の題で走らせ、上位10件の決定を読む");
 requireText(skillPath("task-design/SKILL.md"), "多くの対象に一つの書き方・手順を当てる作業（既にあるものの書き起こし、一括の移行、全件の置き換え等）では、書き方を論点にする前に、対象の全体を種類ごとに洗い出し、種類ごとの性質を確かめる。");
 requireText(skillPath("task-design/SKILL.md"), "洗い出しを、tasklistの実行へ回さない。");
 requireText(skillPath("facilitate-discussion/round-trip.md"), "設計の骨格と、骨格が立つ前提を問う論点（`task-design`のStep 2）は、波及を大にする。");
@@ -340,6 +340,7 @@ requireText(skillPath("facilitate-discussion/round-trip.md"), "正しい判断�
 requireText(skillPath("facilitate-discussion/round-trip.md"), "並べる順で前にある論点の案がまだ無い（調査中）時は、その論点の調査を進めて案を作り、その論点から示す。案のできた後ろの論点を先に示さない。");
 requireText(skillPath("facilitate-discussion/round-trip.md"), "論点を示す時は、まとめて示す時も一つの論点を示す時も、答え方を毎回一文で添える。");
 requireText(skillPath("facilitate-discussion/round-trip.md"), "一つの論点を示した時の「ok」は、推す案（仮決め）への合意として読む。");
+requireText(skillPath("facilitate-discussion/round-trip.md"), "repositoryのrootで、今の作業の設計の記録のdirectoryを除いて、論点の題で走らせる");
 requireText(skillPath("escalate-plugin-skill-fix/SKILL.md"), "実行環境が、作業directoryの外への移動を保たない時");
 requireText(skillPath("escalate-plugin-skill-fix/SKILL.md"), "plugin repositoryをsessionの作業directoryに加えてから移る。");
 
@@ -1681,7 +1682,9 @@ const temporaryOverrides = skillPath("maintenance-plugin-context/temporary-overr
 const overrideTemplate = skillPath("maintenance-plugin-context/templates/temporary-override.md");
 const discussionHelper = skillPath("facilitate-discussion/scripts/inspect-discussion.mjs");
 const discussionHelperTest = skillPath("facilitate-discussion/scripts/inspect-discussion.test.mjs");
-const newFunctionalFiles = [discussionResolve, discussionRead, discussionSplit, discussionRoundTrip, pendingEscalations, pendingTemplate, temporaryOverrides, overrideTemplate, discussionHelper, discussionHelperTest];
+const pastDecisionsScript = skillPath("facilitate-discussion/scripts/search-past-decisions.mjs");
+const pastDecisionsTest = skillPath("facilitate-discussion/scripts/search-past-decisions.test.mjs");
+const newFunctionalFiles = [pastDecisionsScript, pastDecisionsTest, discussionResolve, discussionRead, discussionSplit, discussionRoundTrip, pendingEscalations, pendingTemplate, temporaryOverrides, overrideTemplate, discussionHelper, discussionHelperTest];
 for (const path of newFunctionalFiles) requireExists(path);
 requireText(discussionResolve, "# 議論記録");
 requireText(discussionResolve, "### 解決の完了gate");

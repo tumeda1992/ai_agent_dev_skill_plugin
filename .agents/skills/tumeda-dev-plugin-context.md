@@ -163,6 +163,8 @@
   - repository rootで実行する。Node標準のtest runnerで、`facilitate-discussion` の読取helperを自己testする。
 - `node --test plugins/tumeda-dev/skills/task-design/task-design/scripts/validate-wrap-up-review.test.mjs`
   - repository rootで実行する。Node標準のtest runnerで、締めくくりの表と議論の記録の応答を照らす `validate-wrap-up-review.mjs` を自己testする。成功時は全testが `pass` になる。
+- `node --test plugins/tumeda-dev/skills/task-design/facilitate-discussion/scripts/search-past-decisions.test.mjs`
+  - repository rootで実行する。Node標準のtest runnerで、前の決定を引く `search-past-decisions.mjs` を自己testする。成功時は全testが `pass` になる。
 - `node --test scripts/verification/test-cloud-environment-recovery.mjs`
   - 環境外の監視・待機通知・復帰probeを、状態APIのmockと一時Git repositoryで検証する。実環境の停止は行わない。
 

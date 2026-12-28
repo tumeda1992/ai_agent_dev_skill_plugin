@@ -75,7 +75,7 @@
 
 1. この作業の議論記録の決定と`design.md`
 2. 既存の規範（repository contextが返す文書、pluginのskillとdocs）。設計前調査で読んだ範囲を使い、論点に関わる節を読み直す
-3. 同じrepositoryの`.design-records/`配下の議論記録の「決定」の節。論点の語で検索し、当たった決定だけを読む。全記録は読まない
+3. 同じrepositoryの`.design-records/`配下の議論記録の「決定」の節。論点を立てた時に、前の決定を引くscript（[`scripts/search-past-decisions.mjs`](scripts/search-past-decisions.mjs)）を、repositoryのrootで、今の作業の設計の記録のdirectoryを除いて、論点の題で走らせる（`node <このfileのdirectory>/scripts/search-past-decisions.mjs --root <repositoryのroot> --exclude <今の作業の設計の記録のdirectory> "<論点の題>"`）。scriptは題から語を取り、珍しい語ほど重く数えて決定を並べ、上位10件の決定の全文を出す。その論点の最初の回の検討記録に「過去の作業の決定（scriptで探した結果）」の節を置き、探した語、当たった件数、上位10件の一つずつに「使う（何に）」か「関係しない（理由）」を一行で書く。語は`--term <語>`で足してよいが、題から取った語は外さない。
 
 見つかった決定や規範は、仮決めや推す案の根拠として名指す。過去の決定どうし、または過去の決定と今の規範が食い違う時は、新しい方と規範を使い、食い違いを根拠に書く。
 
