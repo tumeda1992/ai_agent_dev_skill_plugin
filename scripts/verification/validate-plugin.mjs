@@ -2441,7 +2441,7 @@ for (const expected of [
   "覚えや、当時のフィードバックに書いた原因で答えない。",
   "## 行を並べて、再発防止の案の組を振り返る",
   "## 揃えていない行を、子論点にして揃える",
-  "表と提案を一度に示して「ok」を受けても、それは表の全体への返事で、行ごとの原因と手当てへの合意ではない。",
+  "表と提案を一度に示して「ok」を受けても、それは表の全体への返事で、行ごとの原因と再発防止の案への合意ではない。",
 ]) {
   requireText(preventRecurringCorrections, expected);
 }
@@ -2526,10 +2526,11 @@ requireText(skillPath("escalate-plugin-skill-fix/pending-escalations.md"), "新�
 // skillを読んでいない時に起きた誤りは、そのskillへ文を足す改善として挙げない。
 requireText(escalateSkill, "    - 判断の問い: 「誤りが起きた時、その決まりを書いたskillを、その場の文脈で読んでいたか」");
 requireText(discussionCauseOwner, "skillに書かれていたが、誤りが起きた時にそのskillを読んでいなかった時は、skillの不足にしない（`escalate-plugin-skill-fix`の起動gate）");
-// 再発防止の案は手元の仕組みからでなく件ごとの表から作り、読める状態で繰り返し外れた構造上の問題は反省として取り合わない。
-requireText(discussionCauseOwner, "具体案を作る前に、原因を分類し、再発防止の案を件ごとの表から作る");
-requireText(discussionCauseOwner, "## 再発防止の案を、件ごとの表から作る");
-requireText(discussionCauseOwner, "2. 案の各部分（足す文、仕組み、照らす物）に、それが効く件と原因を書く。どの件にも効かない部分は、案に入れない。");
+// 再発防止の案は手元の仕組みからでなく誤りが起きた場面の一つずつから作り、読める状態で繰り返し外れた構造上の問題は反省として取り合わない。
+requireText(discussionCauseOwner, "具体案を作る前に、原因を分類し、再発防止の案を、誤りが起きた場面の一つずつから作る");
+requireText(discussionCauseOwner, "## 再発防止の案を、誤りが起きた場面の一つずつから作る");
+requireText(discussionCauseOwner, "2. 案の各部分（足す文、仕組み、照らす物）は、1のどの場面で何を変えるかから作る。どの場面も変えない部分は、案に入れない。");
+requireText(discussionCauseOwner, "表は1〜4で考えたことの記録であり、表を作って行を埋めても、1〜4を行ったことにはならない。");
 requireText(discussionCauseOwner, "読める状態だったのに繰り返し外れた時も、skillの不足にしない（見分け方は`doc-enricher`の手順5の「指示で直せることと、構造上の問題を分ける」）");
 requireText(docEnricherSkill, "**指示で直せることと、構造上の問題を分ける。**");
 requireText(docEnricherSkill, "構造上の問題は、反省として取り合わない。導線も、記述へ足す失敗例も、注意書きも足さずに捨てる。");
