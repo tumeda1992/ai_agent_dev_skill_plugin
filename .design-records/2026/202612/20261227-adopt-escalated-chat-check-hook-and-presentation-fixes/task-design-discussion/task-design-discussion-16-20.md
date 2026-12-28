@@ -2,19 +2,51 @@
 
 ## 論点16: 配布 version の上げ方
 
-**ステータス:** 調査中
+**ステータス:** 決定
 
 **種別:** TBDヒアリング
 
-**重さ:** 確かめるだけ（全部小: 決め方は `maintenance-plugin-context/plugin-version.md` が定める）
+**重さ:** 確かめるだけ（全部小: 決め方は `maintenance-plugin-context/plugin-version.md` が定める。判定した回: イテレーション0）
 
 ### イテレーション0（論点16）: 上げ方を問う
+
+#### 提案0（論点16）
+
+問い: この作業で、配布 version をどう上げるか。
+
+a. （仮決め）MINOR を上げ、`10.5.0` から `10.6.0` にする。
+
+- 上げる所: `plugins/tumeda-dev/.codex-plugin/plugin.json`、`plugins/tumeda-dev/.claude-plugin/plugin.json`、root の `.claude-plugin/marketplace.json` の `version` と `plugins[]` の `tumeda-dev` の `version`、`scripts/verification/validate-plugin.mjs` の `expectedRelease`。
+- `breaking_changes/` の記録は作らない。この作業は、以前の版の skill が作った成果物を今の版で読めなくする変更（見出し・label の名前、置き場の path）を含まない。`route-to-cause-owner.md` の節の名前の変更（論点33）は skill の内部指示の見出しで、成果物の見出しではない。
+- 根拠: `plugin-version.md` の「MINORとPATCHの境界は「consumerが新たに呼べるものが増えたか」で判定する」。この作業で、利用側が新しく使える物（Stop の hook、前の決定を引く script、提案の型 `stored-data-rows.md`）が増える。
+
+b. PATCH を上げ、`10.5.1` にする。hook と script を、既にある skill の中身の修正と見る。
 
 #### 検討記録（論点16・イテレーション0）
 
 - 決める範囲: この作業で配布 version をどう上げるか。
 - 既決: `plugin-version.md` は、利用側が新しく呼べる物（command、export）が増えたら MINOR を上げるとする。今の version は `10.5.0` である。
 - 残る不足: 新しく呼べる物の一覧（hook、script）が、論点17 等で決まる。
+- 新しく使える物は、論点17（hook）、論点10・論点38（前の決定を引く script）、論点14（提案の型）で決まった。
+- 過去の作業の決定（手で探した。前の決定を引く script はまだ無い）: `.design-records/` で「version」「MINOR」を探した。群 1 の作業は、締めくくりの新しい内部指示と script を足して `10.4.9` から `10.5.0` へ MINOR を上げた。
+
+#### 提案0へのフィードバック（論点16）
+
+**結果:** 仮決めの案 a で合意（論点38・論点21・論点18・論点16 を一緒に示した返事の「OK」）
+
+> OK
+
+### 決定（論点16）
+
+配布 version の MINOR を上げ、`10.5.0` から `10.6.0` にする。
+
+- 上げる所: `plugins/tumeda-dev/.codex-plugin/plugin.json`、`plugins/tumeda-dev/.claude-plugin/plugin.json`、root の `.claude-plugin/marketplace.json` の `version` と `plugins[]` の `tumeda-dev` の `version`、`scripts/verification/validate-plugin.mjs` の `expectedRelease`。
+- `breaking_changes/` の記録は作らない。この作業は、以前の版の skill が作った成果物を、見出し・label の名前や置き場の path で読めなくする変更を含まない。`route-to-cause-owner.md` の節の名前の変更（論点33）は skill の内部指示の見出しで、成果物の見出しではない。
+
+選んだ理由: `maintenance-plugin-context/plugin-version.md` の「MINORとPATCHの境界は「consumerが新たに呼べるものが増えたか」で判定する」。この作業で、利用側が新しく使える物（Stop の hook、前の決定を引く script、提案の型 `stored-data-rows.md`）が増える。
+
+採らなかった案と理由: PATCH（`10.5.1`）。新しく使える物が増えるため、規約の PATCH（既存 skill の内容修正、docs の追加・変更）に当たらない。
+
 
 ## 論点17: hook の設定と script の置き場と名前
 
@@ -167,13 +199,86 @@ plugins/tumeda-dev/
 
 ## 論点18: 止めた理由の文の形
 
-**ステータス:** 調査中
+**ステータス:** 決定
 
 **種別:** TBDヒアリング
 
-**重さ:** 確かめるだけ（全部小: 理由の文に載せる物は、照らす項目と決まりの在りかから決まる）
+**重さ:** 確かめるだけ（全部小: 理由の文に載せる物は、照らす項目（論点9・論点13・論点14・論点15・論点25・論点26・論点34）と、決まりの在りかと直し方の置き場（論点2・論点17・論点20）から決まる。判定した回: イテレーション0）
 
-**依存先:** 論点2（理由の文が指す、決まりの在りかと直し方の置き場が決まれば、文の形を決められる）
+### イテレーション0（論点18）: 理由の文の形を問う
+
+#### 提案0（論点18）
+
+問い: hook が止めた時の理由の文（Stop の hook の `reason`。答え直す assistant が読む）と、利用者へ知らせる一行（`systemMessage`）を、どの形にするか。
+
+a. （仮決め）次の形にする。
+
+止めた時の理由の文:
+
+```text
+[tumeda-dev: 論点の示し方の照らし] 論点を示す chat が、次の決まりから外れた。
+- 論点26 の提案1: 比べる基準の節が無い（決まり: <docs の絶対 path>/think_standards/making_and_choosing_options.md の「補助: 提案には、相手が答えるのに要る情報を全て載せる」）
+- 最後の要約の後に開いていない: <docs の絶対 path>/documentation_standards/everyday_wording.md（項目: カタログ）
+直し方: <hooks の絶対 path>/validate-topic-presentation.md の「止められた時の直し方」を読み、外れた項目の決まりを開いて読み直し、議論の記録と chat を直して答え直す。
+```
+
+- 一行目は決まった書き出しにする。この書き出しで、最後の利用者の発言の後に一度止めたかを見分ける（論点5）。
+- 外れた項目ごとに一行で、外れた論点と提示（論点番号と提案番号）、外れた中身、決まりの在りか（file と見出し）を書く。在りかは、説明の file の項目が指す link と同じにする（論点20）。
+- path は、`${CLAUDE_PLUGIN_ROOT}` を解いた絶対 path で書く。答え直す assistant が、そのまま開けるようにするためである。
+
+利用者へ知らせる一行（`systemMessage`）:
+
+```text
+tumeda-dev の hook: 答え直した後も、次の項目が外れたまま残った: 論点26 の提案1（比べる基準の節が無い）
+tumeda-dev の hook: 次の項目を照らせなかった: その往復で開いたか（session の記録の最後の返答が、応答と一致しない）
+```
+
+- 外れたまま通した時（論点5）と、照らせなかった時（論点6）で、書き出しを分ける。外れた項目と照らせなかった項目は、項目の名前と論点番号を括弧で添える。
+
+b. 理由の文に、決まりの文そのものを写す。説明の file に決まりの文を写さない（論点2）のと食い違い、決まりを直すと理由の文も直す所が増える。
+
+#### 検討記録（論点18・イテレーション0）
+
+- 確かめた所: 論点2 の決定（直し方は説明の file に置き、決まりの文は写さない）、論点5 の決定（決まった書き出しで、一度止めたかを見分ける）、論点6 の決定（照らせない時の知らせ方）、論点17 の決定（説明の file は `hooks/validate-topic-presentation.md`）、論点20 の決定（説明の file を項目の一覧の正にし、項目ごとに決まりの在りかへ link する）。
+- 書き出しの「論点の示し方の照らし」は、hook の名前 `validate-topic-presentation`（論点の示し方を照らす）を日本語にした。
+- 過去の作業の決定（手で探した。前の決定を引く script はまだ無い）: `.design-records/` で「reason」「理由の文」「systemMessage」を探した。この作業の論点2・論点5・論点6・論点17・論点20 の外に、前の作業の決定は無い。
+
+#### 提案0へのフィードバック（論点18）
+
+**結果:** 仮決めの案 a で合意（論点38・論点21・論点18・論点16 を一緒に示した返事の「OK」）
+
+> OK
+
+### 決定（論点18）
+
+hook が止めた時の理由の文（Stop の hook の `reason`）と、利用者へ知らせる一行（`systemMessage`）を、次の形にする。
+
+止めた時の理由の文:
+
+```text
+[tumeda-dev: 論点の示し方の照らし] 論点を示す chat が、次の決まりから外れた。
+- 論点26 の提案1: 比べる基準の節が無い（決まり: <docs の絶対 path>/think_standards/making_and_choosing_options.md の「補助: 提案には、相手が答えるのに要る情報を全て載せる」）
+- 最後の要約の後に開いていない: <docs の絶対 path>/documentation_standards/everyday_wording.md（項目: カタログ）
+直し方: <hooks の絶対 path>/validate-topic-presentation.md の「止められた時の直し方」を読み、外れた項目の決まりを開いて読み直し、議論の記録と chat を直して答え直す。
+```
+
+- 一行目は決まった書き出しにし、この書き出しで、最後の利用者の発言の後に一度止めたかを見分ける（論点5）。
+- 外れた項目ごとに一行で、外れた論点と提示（論点番号と提案番号）、外れた中身、決まりの在りか（file と見出し）を書く。在りかは、説明の file の項目が指す link と同じにする（論点20）。
+- path は、`${CLAUDE_PLUGIN_ROOT}` を解いた絶対 path で書く。
+
+利用者へ知らせる一行:
+
+```text
+tumeda-dev の hook: 答え直した後も、次の項目が外れたまま残った: 論点26 の提案1（比べる基準の節が無い）
+tumeda-dev の hook: 次の項目を照らせなかった: その往復で開いたか（session の記録の最後の返答が、応答と一致しない）
+```
+
+- 外れたまま通した時（論点5）と、照らせなかった時（論点6）で書き出しを分け、項目の名前と論点番号を括弧で添える。
+
+選んだ理由: 論点2（直し方は説明の file に置き、決まりの文は写さない）、論点5（決まった書き出しで一度止めたかを見分ける）、論点6（照らせない時の知らせ方）、論点17（説明の file の置き場と名前）、論点20（項目ごとに決まりの在りかへ link する）から決まる。絶対 path にするのは、答え直す assistant がそのまま開けるようにするためである。
+
+採らなかった案と理由: 理由の文に決まりの文そのものを写す。決まりの文を写さない（論点2）のと食い違い、決まりを直すと理由の文も直す所が増える。
+
 
 ## 論点19: hook が、暗黙の婉曲表現の語をどう見分け、同じ文に何があれば通すか
 

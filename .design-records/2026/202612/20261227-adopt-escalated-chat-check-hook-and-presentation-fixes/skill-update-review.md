@@ -86,3 +86,11 @@ task-design の `SKILL.md` は、汎用 skill の内部指示を増やす決定�
 - hook の script を `facilitate-discussion` の `scripts/` 以外に置くと決まった時は、置いた先の skill について設計時の review を行う。
 
 返却先: この作業の task-design（設計の記録 `.design-records/2026/202612/20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/`）。候補を今の作業で切り出すかは、task-design が `work_scope.md` で判定し、推奨として議論で合意する。
+
+## 設計時（論点26 の決定の後、2026-12-28）
+
+- 論点26 の決定は、`maintenance-plugin-context/templates/tumeda-dev-plugin-context.md` の `## task-design` に節を一つ足す。雛形の節の追加で、汎用 skill の内部指示の file を増やす・移す・分ける決定ではないため、構造案の採用前の review の条件に当たらない。
+- 論点27・論点28・論点29 の決定は、docs の新しい file の名前、カタログの表の一行、tasklist の雛形の「実装の終わりの見直し」への task の一行で、汎用 skill の内部指示の file を増やす・移す・分ける決定ではないため、構造案の採用前の review の条件に当たらない。
+- 論点12・論点15 の決定は、既にある docs の節の書き換えと、既にある提案の型・`route-to-cause-owner.md` への節と表の形の追加で、汎用 skill の内部指示の file を増やす・移す・分ける決定ではないため、構造案の採用前の review の条件に当たらない。論点34 は hook の照らす項目の決定で、skill の内部指示を変えない。
+- 論点33 の決定は、`route-to-cause-owner.md` の既にある節を書き直す決定で、汎用 skill の内部指示の file を増やす・移す・分ける決定ではないため、構造案の採用前の review の条件に当たらない。論点35・論点37 は取り下げた。
+- 論点14 の決定は、facilitate-discussion の提案の型（`templates/proposal-sections/`）に file を一つ足す。型の一覧に並ぶ表示の型の追加で、内部指示の工程を増やす・移す・分ける決定ではないため、構造案の採用前の review の条件に当たらない。論点13・論点36 は既にある docs と内部指示の文の追加と書き直しである。
