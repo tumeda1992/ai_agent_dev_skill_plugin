@@ -1,0 +1,88 @@
+# skill-update-review の結果
+
+## 設計時（構造案の採用前、2026-12-27）
+
+- 対象（どれも既存 skill の更新）:
+  - `plugins/tumeda-dev/skills/task-design/facilitate-discussion/`
+    - 変える所: `round-trip.md` の「根拠にする前例を探す」と答え方、`iteration.md` の「提案または認識合わせを形にする」、`templates/discussion_entry.md` の `**重さ:**`
+    - 足す物: `templates/proposal-sections/` の型、`scripts/` の前の決定を引く script
+    - 置き場が未決の物: hook が何を照らし、止められた時にどう直すかの説明、案が作る物の種類ごとのカタログ
+  - `plugins/tumeda-dev/skills/task-design/task-design/`（`SKILL.md` の PrepareStep 3 の手順2）
+- 構造案（未合意の初稿、[`design.md`](design.md)）:
+  - plugin に Stop の hook を足し、論点を示す chat を照らす。
+  - 照らす決まりは、既にある内部指示と docs に置く。
+  - 前の決定を引く script を足す。
+  - 案が作る物の種類ごとのカタログは、専用の skill にするか内部指示にするかが未決である。
+- 読んだ file:
+  - `facilitate-discussion`:
+    - 全文: `SKILL.md`（この session で起動した時に読み込んだ版と、10.5.0 の file が同じことを確かめた）、`iteration.md`、`round-trip.md`、`read-discussion.md`、`record-recovery.md`、`resolve-discussion.md`、`split-discussion.md`、`route-to-cause-owner.md`、`templates/discussion_entry.md`、`templates/internal_record.md`、`templates/proposal-sections/README.md`、`templates/consideration-records/README.md`
+    - 一覧と見出しだけ: 他の `proposal-sections/` と `consideration-records/` の file
+  - `task-design`:
+    - 全文: `SKILL.md`（この session で起動した時に読み込んだ全文、10.5.0）
+    - file の一覧だけ: 他の内部指示（`wrap-up.md`、`prevent-recurring-corrections.md`、`tasklist-design.md`、`roadmap-design.md`、`work-handoff-contracts.md`、`codex-design-process.md`）。この作業で変えず、変える PrepareStep 3 の手順2 はこれらを読まないため
+
+### 候補: hook に止められた時に直す工程と、hook が照らす項目の一覧
+
+- 工程: hook が応答を止めた時、止めた理由（外れた項目）を読み、当たる決まりを読み直し、議論の記録と chat を直して答え直す。hook が照らす項目の一覧と、各項目が照らす決まりの在りかも持つ。
+- 持つ判断: 外れた項目ごとに、議論の記録を直すか（重さの判定した回等）、chat だけを直すか（file 名、番号、答え方の文、記号）。二回目も外れた時の扱い。
+- 持つ状態: 止められた応答と、答え直した応答。
+- 完了条件: 答え直した応答を hook が照らし直して通ること。または、二回目の扱いで利用者に知らせて通すこと。
+- 改訂の理由: hook に照らす項目を足す・変える時。群 3 の保留メモの多くは、この理由で改訂する（[`handoff-input.md`](handoff-input.md) の「合意の範囲」）。`round-trip.md` の一往復の組み方や `iteration.md` の提示の準備は、これと別の理由で改訂される。
+- 当てた変更 case: 群 3 で「既定と同じ選択は論点にしない」を照らす項目を足す。
+  - `round-trip.md` か `iteration.md` に置いた場合: 一往復の組み方や提示の準備の節の間に、照らす項目の行と直し方を足すことになり、関係しない節と同じ file を直す。
+  - 分けた場合: 項目の一覧の file と hook の script だけを直す。
+- 分ける先: 同じ skill（`facilitate-discussion`）の内部指示。
+  - 読む条件: hook が応答を止めた時（止めた理由の文がこの file を指す）。hook に項目を足す作業の時。
+  - 所有する判断と状態: 上の判断と、照らす項目と決まりの在りかの対応。
+  - 親への返却: 答え直した後、handler の通常同期へ戻る。
+  - 別 skill にはしない。止められるのは facilitate-discussion の論点を示す chat だけで、単独で起動する具体の要求は今は無い。
+
+- 扱い（[論点2](task-design-discussion/task-design-discussion-1-5.md) の決定）: この作業で分ける。分ける先は facilitate-discussion の内部指示でなく、facilitate-discussion の外の、hook の側の説明の file にする。照らす項目の決まりが四つの持ち主に分かれ、facilitate-discussion の中に置くと開発の標準のカタログの行を抱えるためである。置き場と名前は論点17 で決める。facilitate-discussion には一行の導線だけを足す。
+
+### 候補: 案が作る・変える物の種類ごとのカタログを当てる工程
+
+- 工程: 案に、repository に無い名前や既にある列の名前が出た時、または論点が操作フローを変える時、当たる種類を選び、その種類の照らす既にある物と当たる標準をその往復で開き、対応の表を案に書く。カタログに無い種類なら、照らす物をその場で挙げて検討記録に書く。作業の後、その一覧をカタログへ足す。
+- 持つ判断: 当たる種類、照らす物の一覧（カタログに無い時はその場の一覧）、対応の表の中身。
+- 持つ状態: 検討記録に書く、照らした物の一覧と対応の表。作業の後にカタログへ足す一覧。
+- 完了条件: 当たる種類の物を、その往復で全部開き、案に対応の表があること（hook が照らす）。
+- 改訂の理由: 種類と照らす物の型を足す・直す時（作業ごとに、カタログに無い種類が出るたびに足す）。`iteration.md` の「判断材料を確かめ、検討記録を育てる」の他の決まりや、task-design の PrepareStep 3 の他の手順は、これと別の理由で改訂される。
+- 当てた変更 case: 新しい外部 service を足す作業で、カタログに無い種類「外部 service」が出て、作業の後にカタログへ足す。
+  - `iteration.md` か task-design の `SKILL.md` に置いた場合: 提示の準備の段か設計前調査の段の間に、種類の行を一つ足す。足すたびに、関係しない段と同じ file を直す。
+  - 分けた場合: カタログの file だけを直す。
+- 分ける先: 内部指示。どの skill に置くか（`facilitate-discussion` か `task-design` か）は、置き場の議論で決める。
+  - 読む条件: 案を形にする時（`iteration.md` から）。設計前調査で類似実装を探す時（task-design の PrepareStep 3 から）。
+  - 所有する判断と状態: 上の判断と状態。
+  - 親への返却: 照らした物と対応の表を検討記録と案に書いた後、案を形にする段へ戻る。
+  - 別 skill にするかは、[`handoff-input.md`](handoff-input.md) の 2 で plugin repository の議論で決めるとされた。今わかっている呼ぶ側は二つ（facilitate-discussion の案を形にする段、task-design の設計前調査）で、どちらも task-design の流れの中にある。利用者が単独で起動する具体の要求は、今は無い。
+
+- 扱い（[論点3](task-design-discussion/task-design-discussion-1-5.md) の決定）: この作業で分ける。分ける先は内部指示でなく、plugin の開発の標準（`docs/development_standards/development_flow/` の新しい file）にする。facilitate-discussion は議論を進めて記録する skill で開発に閉じておらず、task-design だけに置くと、実装の後の feedback の議論で使う分が task-design の受け持つ範囲から外れるためである。file の名前と中身、各所からの指し方は論点22 で決める。
+
+### 候補なし
+
+- `round-trip.md` の「根拠にする前例を探す」: 前の決定を script が引く形に変えても、推す案の根拠を探し、重さ（利用者の前提への依存）を決める同じ段である。持つ状態（論点の回の検討記録）と完了条件（最初の案を示す時）も、同じ file の論点の扱いと同じである。当てた変更 case「探す語の取り方を変える」では、script とこの節だけを直す。
+- `iteration.md` の「提案または認識合わせを形にする」: 仮の名前の決まりを足すのは、提案を形にする時の判断の一つで、新しい工程ではない。
+- `templates/discussion_entry.md`: `**重さ:**` に判定した回を足すのは、保存形の一欄の形を変えるだけである。
+- `templates/proposal-sections/`: データの例の型は、既にある型と同じく一つの file に置き、`README.md` の一覧に一行足す。今の構成のとおりである。
+- task-design の `SKILL.md`: PrepareStep 3 の手順2 は、`round-trip.md` の節を指す一文を直すだけで、新しい工程ではない。
+
+## 設計時（論点22 の決定の後、2026-12-28）
+
+[論点22](task-design-discussion/task-design-discussion-21-25.md) の決定が、task-design の内部指示 `wrap-up.md` に締めくくりの一段を足し、tasklist-executor の内部指示 `implementation-feedback.md` と task-design の `SKILL.md` に渡す物を一つずつ足す。上の「この結果を見直す時」の一つ目（他の skill に内部指示を増やす決定が出た時）に当たると読み、設計時の review を行った。
+
+task-design の `SKILL.md` は、汎用 skill の内部指示を増やす決定を合意する前に review を行うと定める。この review は論点22 に合意した後に行った。論点22 の案を示す前に、上の条件に照らしていなかった。結果が候補なしのため、論点22 の決定は変えない。
+
+- 読んだ file:
+  - 全文: task-design の `wrap-up.md`、`SKILL.md`（10.5.0）。tasklist-executor の `implementation-feedback.md`。
+  - 見出しだけ: tasklist-executor の `SKILL.md`。変える `implementation-feedback.md` の、facilitate-discussion へ渡す物の一行は、`SKILL.md` の他の節を読まないため。
+- 候補なし:
+  - `wrap-up.md`: 足すのは、カタログに無い種類の一覧を、種類と照らす物の型は `escalate-plugin-skill-fix` へ、repository の path は `maintenance-plugin-context` へ渡す一段である。持つ状態（検討記録の一覧）と完了条件（締めくくりの確認を終える時）は、同じ節の `doc-enricher` の段と同じである。当てた変更 case「カタログへ足す時期を、論点の決定の時に早める」では、この一段だけを直し、他の節を直さない。
+  - `implementation-feedback.md`: facilitate-discussion へ渡す物の一覧に、カタログを一つ足すだけで、新しい工程ではない。
+  - task-design の `SKILL.md`: 「`facilitate-discussion`へ渡す設計context」の一覧に、カタログと repository の文脈の節を一つ足すだけで、新しい工程ではない。
+- 候補の扱いの更新: 上の「案が作る・変える物の種類ごとのカタログを当てる工程」の、作業の後にカタログへ足す担当は、論点22 で task-design の締めくくりに置くと決めた。実装の後の feedback の議論で出た種類は、論点29 で決める。
+
+### この結果を見直す時
+
+- 置き場の議論で、上の他の skill（`task-design` の内部指示、`doc-enricher` 等）に、内部指示を増やす・移す・分ける決定が出た時は、その skill について設計時の review を行う。
+- hook の script を `facilitate-discussion` の `scripts/` 以外に置くと決まった時は、置いた先の skill について設計時の review を行う。
+
+返却先: この作業の task-design（設計の記録 `.design-records/2026/202612/20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/`）。候補を今の作業で切り出すかは、task-design が `work_scope.md` で判定し、推奨として議論で合意する。
