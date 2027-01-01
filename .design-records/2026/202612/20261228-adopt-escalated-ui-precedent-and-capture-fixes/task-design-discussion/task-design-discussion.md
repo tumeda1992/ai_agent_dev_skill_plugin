@@ -49,3 +49,5 @@
 - [論点39: 実行環境に止められた command の決まりを、禁止と一時止めで分けるか](task-design-discussion-36-40.md)
 - [論点40: 会話の要約の後に、起動済みの skill が古い版の本文のまま「背景として示す」扱いになり、手順が守られなくなるのを、どう防ぐか](task-design-discussion-36-40.md)
 - [論点41: facilitate-discussion が扱う物・扱わない物と、扱わない物を扱いたくなった時の対処を、どこに、どう書くか](task-design-discussion-41-45.md)
+- [論点42: facilitate-discussion が扱う物・扱わない物を書いた file の名前（今は `scope.md`）を、どうするか](task-design-discussion-41-45.md)
+- [論点43: 要約の後に起動済みの skill を起動し直させる hook の file の名前](task-design-discussion-41-45.md)

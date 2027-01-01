@@ -175,3 +175,51 @@ facilitate-discussion が扱う物・扱わない物と、扱わない物を扱�
 理由: 利用者の出した形（この skill の directory の file）で、扱わない物の名前（特に「議論の中身に固有の手順」）を、会話の要約の後も文脈に残る `SKILL.md` に置き、対処と失敗例の詳しい所を file に置く。
 
 制約: `scope.md` を開く時点は、書き手が `SKILL.md` の案内に従うかに任される。論点36 の提案4 で外れた形を案として並べた誤り（`iteration.md` の「弱い対抗馬は作らない」を当てなかった）は、この file では止まらない。要約の後に `SKILL.md` が古い版のまま示される件は論点40 で扱う。
+
+名前の問い直し: 適用の後の document-review で、file の名前 `scope.md` が、同じ skill の中で「議論の範囲」の意味に使う scope（`SKILL.md` の「scopeと親子関係」「scope外の既存論点を取り下げる」等）とぶつかると分かった。名前は論点42 で問い直す。決まるまで、file は `scope.md` のまま置く。
+
+## 論点42: facilitate-discussion が扱う物・扱わない物を書いた file の名前（今は `scope.md`）を、どうするか
+
+**ステータス:** 調査中
+
+**親論点:** 論点41
+
+**種別:** レビュー指摘
+
+**重さ:** まとめて考える（利用者の前提への依存 中: 名前の候補から選ぶのは、利用者の読み方で変わりうる。他は小: 名前を変えても、直すのは file の名前と `SKILL.md` の案内の一行である。判定した回: イテレーション0）
+
+### イテレーション0（論点42）: 名前がぶつかる所を確かめ、名前の案を作る
+
+#### 検討記録（論点42・イテレーション0）
+
+##### 起点
+
+論点41 の決定を適用した後（commit `69e7690`）、作った `facilitate-discussion/scope.md` に document-review の作成時の観点を当てた。
+命名の観点（`naming/core.md` の「表現が同じでも、名前空間が違えば別の意味を持つ」）で、指摘が一つ出た。
+他の観点（濃さ、記法、指示対象、普段の言葉、機密、暫定性）では、指摘は無かった。
+
+facilitate-discussion の中では、scope を「議論の範囲（その論点が今の議論の目的に入るか）」の意味で使っている。
+
+- `SKILL.md`: 見出し「scopeと親子関係」、「discussion scope内」「discussion scope外」、見出し「scope外の既存論点を取り下げる」、「委託scope」
+- `iteration.md`: 「discussion scopeへ属する理由」「scope外」「decision scope」
+- `round-trip.md`: 「（SKILL.md「scopeと親子関係」）」
+- `record-recovery.md`: 一か所
+
+`scope.md` は、この skill が受け持つ範囲（扱う物・扱わない物）を書く file である。
+同じ skill の中で、一つの語が「議論の範囲」と「skill が受け持つ範囲」の二つを指すことになる。
+読み手は、`SKILL.md` の「scope外」と `scope.md` を、同じ意味で読みうる。
+
+名前の案は次の回で作る。
+控えておく候補は、`SKILL.md` の見出しに合わせた `responsibility-boundary.md` と、使う側との境を名指す `boundary-with-consumers.md` である。
+
+## 論点43: 要約の後に起動済みの skill を起動し直させる hook の file の名前
+
+**ステータス:** 依存先待ち
+
+**親論点:** 論点40
+
+**種別:** TBDヒアリング
+
+**重さ:** 確かめるだけ（論点を立てた時に判定。案を作る時に判定し直す。消した hook の名前の並び（動きを表す英語の kebab-case）に倣え、名前を変えても直すのは hook の 4 file と、設定・validator・README・context の参照である）
+
+**依存先:** 論点40（hook を作る案（提案0 の a か c）に決まれば、名前の案を作る。hook を作らない案（b）に決まれば取り下げる）

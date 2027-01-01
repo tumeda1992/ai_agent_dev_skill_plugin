@@ -1192,15 +1192,233 @@ m の扱いだけを書く。n・o・p の手順では、push の承認の取り
 
 ## 論点40: 会話の要約の後に、起動済みの skill が古い版の本文のまま「背景として示す」扱いになり、手順が守られなくなるのを、どう防ぐか
 
-**ステータス:** 調査中
+**ステータス:** 応答待ち
 
 **親論点:** 論点30
 
 **種別:** 修正要求
 
-**重さ:** 一つずつ考える（波及 中: 要約の後に手順を戻す所（facilitate-discussion の「実行経路」の論点21 の工程、repository が毎ターン入れる think-through の要約、task-design の再開）が変わる。利用者の前提への依存 中: どこまで仕組みで戻すかは、利用者の好みで変わりうる。確かめる手間 中: 要約の後の動きは、要約を起こして見ないと確かめられない。判定した回: イテレーション0）
+**重さ:** 一つずつ考える（波及 中: plugin に hook 一式を足し、`plugin.json`・validator・root の `README.md`・context を直し、design.md の MUST を書き換える。利用者の前提への依存 中: hook を使うか、止める形を採るかは、論点20 で hook を消した経緯から、利用者の判断で変わりうる。確かめる手間 中: 入れた後の動きは、実際の要約を起こして数えないと確かめられない。戻しにくさ 小: hook 一式を外せば戻る。判定した回: イテレーション0）
 
 ### イテレーション0（論点40）: 要約の後に skill の手順が背景に下がる仕組みを調べる
+
+#### 提案0（論点40）
+
+##### 何が困るか
+
+会話の要約の後、書き手は skill の手順を読み直さずに作業へ戻り、手順にある決まりを外す。
+この session では、要約の後の往復で、利用者に次のように正された。
+
+> なんでokって言ったのに適用がまだなの。早くやれよ
+
+> あの、いらんところでこちらに許可を求めるものが増えてるな。多分skillが抜け落ちてるな。スキル起動し直して
+
+外れる理由は三つ重なっている（この回の検討記録の「調べた結果」）。
+
+1. 要約の後、実行環境（Claude Code）は、起動済みの skill の本文を「背景として示すだけ」の扱いで入れ直し、起動し直さないよう添える。
+2. 要約の終わりに、実行環境は「前の作業にそのまま戻る」よう添える。書き手は要約の「次の一歩」から作業へ戻る。
+3. 今ある二つの決まりは、どちらも「次の一歩」の外にある。facilitate-discussion の `SKILL.md` にある、要約の後に手順の file を読み直す工程（論点21）と、利用先の repository の hook が会話の開始ごとに入れる「`.design-records/` を読み書きする前に task-design を起動する」である。
+
+この session の 39 回の要約で、要約の後に skill を起動し直してから設計の記録（`.design-records/`）に触ったかを数えた（数え方は検討記録の「この session の 39 回の要約で数えたこと」）。
+
+| 要約の「次の一歩」と本文 | 回数 | 起動し直してから触った回 |
+| --- | --- | --- |
+| 次の一歩に起動し直しが無く、本文にも利用者の指示が無い | 34 | 0（この他に、新しい作業を始める skill を先に呼んだ回と、要約の後に利用者が「スキル起動し直して」と言った回が一回ずつ） |
+| 本文に利用者の「スキル起動し直して」が有るが、次の一歩は作業から始まる | 3 | 1 |
+| 次の一歩の最初に起動し直しが有る | 2 | 2 |
+
+会話の開始ごとの注入は、39 回とも要約の後に入っていた。
+次の一歩に無い起動し直しは、ほとんど行われていない。
+
+直さない場合、要約のたびに（この session では 5 日で 39 回）手順が背景に下がり、利用者が「スキル起動し直して」と言うまで外れが続く。
+論点36 で入れた「提案を書く前に読む物」も、`iteration.md` の工程から読むため、要約の後に `iteration.md` を読み直さなければ効かない。
+
+##### 比べる基準
+
+1. 要約の後、要る手順を読んでから作業に入るか（「スキル起動し直して」「コンテキスト圧縮しまくってる最中に忘れたんじゃないか？」「元々改善したかったことはどう改善する？」）
+2. ヒットさせたい場面で働き、ヒットさせたくない場面でノイズにならないか（「ヒットさせたいやつにヒットさせられる？ヒットさせたくないやつに引っ掛けてノイズにならない？」「偽陽性ばかり高くて、陽性でヒットしても効果があったことよりもノイズに辟易してる」）
+3. 今より前進するか（「まず前進してくれる案があれば採用したい」）
+4. 入れた後の挙動を確かめられるか（「修正後の挙動を確認したいからbeta.xでの適用を検討して」）
+5. 作る物と、保つ手間（書き手が足した）
+
+##### a. （推奨）要約を作る直前に動く hook で、要約の「次の一歩」の最初に、skill の起動し直しと手順の読み直しを書かせる
+
+###### 何をするか
+
+Claude Code の PreCompact の hook は、要約を作る直前に動く。
+hook が止めずに終わると、hook が出した文は、要約を作る時の指示として使われる（公式の文書: "When a PreCompact hook exits 0 and doesn't block, Claude Code uses its stdout as instructions for the compaction summary."）。
+
+plugin に PreCompact の hook を一つ置く。
+hook は session の記録（hook に渡る `transcript_path` の file）を読み、起動し直させる skill が、この会話で Skill の tool か slash command で起動されていたかを見る。
+
+- 起動されていた: 下の「出す文」を出す。
+- 起動されていない、記録を読めない: 何も出さない。
+- どちらの時も、要約を止めない。利用者の chat には何も出さない。
+
+起動し直させる skill は、次の二つに限る。
+
+- `tumeda-dev:task-design`
+- `tumeda-dev:facilitate-discussion`
+
+どちらも作業の間ずっと決まりが効く skill で、検討記録の場面1〜8 は、全てこの二つの手順の外れである。
+一度で終わる skill（visual-inspector、plan-commits 等）は入れない。
+要約の後に決まりが外れた場面が出た skill だけを、後から足す（足し方は hook の説明に書く）。
+
+###### 出す文
+
+技術検証の下書きが、二つの skill の起動を含む記録から出した文である（1,517 byte）。
+
+```text
+要約を書く時の追加の指示（tumeda-dev plugin の hook が出した）
+
+この会話では、要約の前に、次の skill が Skill の tool で起動されていた。
+- tumeda-dev:task-design
+- tumeda-dev:facilitate-discussion
+
+要約の後、実行環境はこれらの skill の本文を、起動されたものとしてではなく、背景として示すだけにする。
+要約の後も続ける作業がこれらの skill の手順に従うなら、要約の「次の一歩」（Next Step の節）の最初に、次の二つをこの順で書く。他の次の一歩より前に置く。
+
+1. 続ける作業で使う skill を、Skill の tool で起動し直す。引数には、再開であること、作業の directory（設計の記録なら、その directory の path）、要約の後に起動し直すことを書き、directory や branch を作る等の一度だけの準備はやり直さないと書き添える。要約の前に起動し直していても、要約の後にもう一度起動し直す。
+2. 起動し直した後、作業に入る前に、要約の前に従っていた手順の file と、その file が読むと定める標準の file を、全文読み直す。file は path で名指す。
+
+続ける作業がこれらの skill を使わないなら、この二つは書かない。
+
+理由: 要約の後は、要約の「次の一歩」から作業へ戻るため、次の一歩に無い起動し直しと読み直しは、行われないことが多い。
+```
+
+文の各部分が受け持つこと:
+
+| 部分 | 受け持つこと |
+| --- | --- |
+| 起動されていた skill の名前 | 要約を作る側が、起動し直す skill を名前で書けるようにする |
+| 「背景として示すだけにする」 | 実行環境の「起動し直さない」の添え書きと食い違って見えないよう、起動し直す理由を渡す |
+| 「次の一歩」の最初に、他より前に | 要約の後、書き手は次の一歩から戻るため、最初の動きにする（上の表の三行目） |
+| 一度だけの準備はやり直さない | 実行環境の添え書きが防ぎたいこと（directory や branch の作り直し）は、そのまま防ぐ |
+| 要約の前に起動し直していても | 要約が、要約の前の状態（起動し直した）を書き写すのを防ぐ（場面7） |
+| 手順の file を path で名指して読み直す | Skill で起動し直しても文脈に入らない手順の file（`iteration.md`、`round-trip.md` 等）を読ませる（場面3・4） |
+| 使わないなら書かない | 二つの skill を使い終えた後の要約で、要らない起動し直しをさせない |
+
+###### 要約の後の流れ
+
+```text
+要約を作る直前
+  → hook が session の記録を読み、task-design・facilitate-discussion の起動を見つける
+  → hook が「出す文」を出す（要約を作る時の指示になる）
+  → 要約の「次の一歩」の最初に、次が書かれる
+       1. task-design と facilitate-discussion を Skill で起動し直す（再開。作業の directory）
+       2. iteration.md と、それが読む標準の file を読み直す
+  → 要約の後、書き手は次の一歩から戻り、起動し直し、読み直してから記録を書く
+```
+
+要約の後の二つの動きは、上の表の三行目（#38・#39 の要約）で起きた形である。
+この 2 回の次の一歩に起動し直しが書かれたのは、書き手がこの論点を調べていたためで、hook は無かった。
+
+###### 作る物・直す物（hook の file の名前は仮。論点43 で決める）
+
+| 物 | 中身 |
+| --- | --- |
+| `plugins/tumeda-dev/hooks/reinvoke-skills-after-compaction.mjs`（新しい） | hook の script。標準入力の JSON から `transcript_path` を取り、記録を一行ずつ読む。`"name":"Skill"` か `<command-name>` を含む行だけを JSON として読み、起動し直させる skill の起動を探す。二つとも見つけたら読むのをやめる。見つけた skill があれば「出す文」を出す。読めない・見つからない時は何も出さずに終わる（終了 code 0） |
+| `plugins/tumeda-dev/hooks/reinvoke-skills-after-compaction.md`（新しい） | hook の説明。見出しの構成は下 |
+| `plugins/tumeda-dev/hooks/reinvoke-skills-after-compaction.test.mjs`（新しい） | Node 標準の test。一時 directory に作った session の記録で、次の五つを確かめる。二つの skill の起動がある → 二つを名指した文が出る。一つだけ → その一つ。slash command だけ → その skill。一度で終わる skill の起動だけ → 何も出ない。記録が無い → 何も出ず、終了 code 0 |
+| `plugins/tumeda-dev/hooks/claude-code.json`（新しい） | hook の設定。下の JSON |
+| `plugins/tumeda-dev/.claude-plugin/plugin.json` | `"hooks": "./hooks/claude-code.json"` を足す（論点20 で消した欄を、この設定 file を名指して戻す） |
+| `scripts/verification/validate-plugin.mjs` | 論点20 で消した照らしのうち、次を戻す。`plugin.json` の `hooks` が在る file を名指す。Codex が既定で読む `hooks/hooks.json` を置かない。hook の 4 file が在る。加えて、script の起動し直させる skill の一覧と、説明の一覧が一対一である |
+| root の `README.md` | test の command に `node --test plugins/tumeda-dev/hooks/reinvoke-skills-after-compaction.test.mjs` を足す |
+| `.agents/skills/tumeda-dev-plugin-context.md` | 文書の一覧に hook の説明の行を、全体の test の command に同じ test を足す |
+
+hook の設定（`claude-code.json`）:
+
+```json
+{
+  "hooks": {
+    "PreCompact": [
+      {
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/reinvoke-skills-after-compaction.mjs"], "timeout": 30 }
+        ]
+      }
+    ]
+  }
+}
+```
+
+matcher を付けないため、自動の要約と、利用者が `/compact` で起こす要約の両方で動く。
+
+###### hook の説明の見出しの構成
+
+```text
+# 要約の後に、起動済みの skill を起動し直させる hook
+├── ## 何をするか
+│   └── 要約を作る直前に動き、起動し直させる skill の起動を session の記録に見つけたら、要約の「次の一歩」の最初に起動し直しと手順の読み直しを書くよう指示する文を出す。見つからなければ何も出さない。止めない
+├── ## なぜ要るか
+│   └── 要約の後に実行環境が skill の本文を背景に下げ、前の作業へそのまま戻るよう添える仕組みと、この作業で数えた 39 回の要約の結果（次の一歩に無い起動し直しは、ほとんど行われない）
+├── ## 出す文
+│   └── 出す文の全文と、各部分が受け持つこと
+├── ## 起動し直させる skill
+│   └── 一覧と、入れた理由（作業の間ずっと決まりが効く）。一度で終わる skill を入れない理由（要約のたびに要らない起動し直しが増える）
+├── ## 確かめ方
+│   └── test の command と、要約の後に session の記録で数える三つのこと（下の「入れ方と確かめ方」）と数え方
+└── ## 起動し直させる skill を足す時
+    └── 足す条件（要約の後に、その skill の決まりが外れた場面があること）と、一緒に直す所（script の一覧、この文書の一覧、test）
+```
+
+###### 入れ方と確かめ方
+
+- 版を `10.6.1-beta.4` にして手元の marketplace から入れ、利用者が `/reload-plugins` する（版の宣言は commit しない）。
+- この後の自然な要約の 2〜3 回で、上の表と同じ数え方で、次の三つを数える。
+  1. 要約の「次の一歩」の最初に、起動し直しと読み直しが書かれたか
+  2. 要約の後の最初の呼び出しが、skill の起動し直しか
+  3. 設計の記録に書く前に、手順の file を読み直したか
+- 1 が外れたら、出す文を直す。要約を裏で前もって作る設定（既定で有効）の下で文が使われていないと分かったら、利用者の設定の `precomputeCompactionEnabled` を切ることを候補にする。
+- 1 が書かれても 2・3 が外れたら、この案では足りない。c を次に試す候補にする。
+
+###### 利用者の三つの問いへの答え
+
+- ヒットさせたいやつにヒットさせられるか: 二つの skill を起動した session の要約の全部で、文が出る。場面1〜8 は全てここに入る。要約の後の動きは、要約を作る側が次の一歩に書いた時に変わる。書かれた 2 回は 2 回とも起動し直した（ただし 2 回は書き手がこの論点を調べていた時で、hook の文で書かれた回ではない）。
+- ヒットさせたくないやつに引っ掛けないか: 二つの skill を使っていない session では何も出さない。使い終えた後の要約では、文の最後の条件で、要約を作る側が起動し直しを書かない。
+- ノイズにならないか: 止めず、chat に何も出さない。出た時の手間は、要約の後に二つの skill を起動し直し、手順の file を読み直すことだけである。
+
+###### 限界
+
+- 要約の外で、手順を読まずに書く誤り（論点30 の元の問題）は直さない。それは論点36 の「提案を書く前に読む物」が受け持つ。
+- 要約を作る側が文に従わなければ効かない。確かめ方の 1 で数える。
+- plugin repository で skill を直している間は、Skill で起動し直した本文が、最後に `/reload-plugins` した時の版になる。手順の file は repository の path から読むため、今の版になる。
+- 起動し直した本文と読み直した file の分だけ、要約の後の文脈が増え、次の要約が少し早く来る。
+- 要約の直前に、記録を読む時間がかかる。この session の記録（143MB）を全部読むと約 6 秒だった。二つとも見つけたら読むのをやめるため、ふつうはもっと短い。
+
+##### b. 今のままにする
+
+- 今ある物は二つである。facilitate-discussion の `SKILL.md` の、要約の後に手順の file と標準を読み直す工程（論点21）と、利用先の repository の hook が会話の開始ごとに入れる「`.design-records/` を読み書きする前に task-design を起動する」（この plugin の物ではない）。
+- 後者は 39 回の要約で毎回入っていたが、次の一歩にも本文にも起動し直しが無い 34 回で、自分から起動し直してから触った回は無かった。
+- 前者は、入れ直された本文が古い版だと入っておらず、今の版でも守られない回があった（場面4・6）。
+- 作る物は無い。
+
+##### c. 設計の記録に触る呼び出しを、要約の後に起動し直すまで止める hook を置く
+
+- PreToolUse の hook を置く。道具の呼び出しが設計の記録（`.design-records/`）を指す時、session の記録から最後の要約を探す。その後に二つの skill の起動が無ければ、呼び出しを止め、「要約の後、task-design と facilitate-discussion を Skill で起動し直してから扱う」と返す。
+- ヒットさせたい場面: 要約の後に起動し直さずに触った時を、必ず止める。39 回の要約なら 34 回止めた（起動し直す前に触った回）。
+- ヒットさせたくない場面: 設計の記録の path を含むだけの command（commit の `git add` 等）も止める。起動し直した直後の呼び出しは、session の記録が書かれる前に照らすと止めうる（公式の文書: "written asynchronously and may lag"。確かめていない）。
+- ノイズ: 止めるたびに、利用者の画面に hook が止めた旨が出る。
+- 手順の file の読み直しは、止めた時の文で求めるだけで、読んだかは照らさない。
+- 作る物は a と同じ並び（script、説明、test、設定、validator・README・context の行）。
+
+##### 案ごとの違い
+
+| 比べる基準 | a | b | c |
+| --- | --- | --- | --- |
+| 1. 要る手順を読んでから入るか | 次の一歩の最初に、起動し直しと読み直しが来る | 34 回中 0 回 | 設計の記録に触る時に、必ず起動し直しへ戻る。読み直しは求めるだけ |
+| 2. ヒットとノイズ | 二つの skill を使った session の要約で働く。止めず、chat に出ない | 変わらない | 触った時に必ず働く。path を含むだけの command や、記録の書き込みの遅れでも止めうる。止めるたびに画面に出る |
+| 3. 前進するか | する | しない | する |
+| 4. 確かめられるか | beta.4 で、上の表と同じ数え方で数える | 上の表 | beta で、止めた回と止めすぎた回を数える |
+| 5. 作る物と手間 | hook 一式と、validator・README・context の行 | 無し | a と同じ並び。止める条件の保守が要る |
+
+##### 推す理由
+
+基準 1 と 2 で a を推す。
+上の表のとおり、要約の後の最初の動きは「次の一歩」で決まり、a はそこへ起動し直しと読み直しを置く。
+c は確実に止めるが、止める所は設計の記録に触る時で、それまでの動きは変えない。止めるたびに画面に出る点は、論点20 で消した hook と同じ形の負担になる。
+a と c は一緒にも置けるが、同時に入れると、どちらが効いたかを数えられない（基準 4）。
+a を入れ、確かめ方の 2・3 が外れたら c を試す。
 
 #### 検討記録（論点40・イテレーション0）
 
@@ -1243,3 +1461,229 @@ facilitate-discussion の「変更の権限から経路を選ぶ」は、合意�
 - Claude Code が、要約の後に skill の本文を入れ直す仕組みと、その前置きを変える設定があるか（公式の文書）。
 - 要約の後に一度だけ動く仕組み（SessionStart の hook の、要約から始まる時の区別等）があるか。あるなら、何を入れられるか。
 - hook を使わずに、起動し直しへ辿り着く形があるか。
+
+##### 調べる前に書く、調べで変わる案の部分（2027-01-01、論点41 の決定の後）
+
+論点36・41 の決定の後、この論点を次に示す論点に選んだ（論点32〜34 より前。一つずつ考える段で、中の観点が三つあるため）。
+案を作る前に、失敗の記録（`unsolved_problems/rules-not-applied-when-writing.md`）の案 2〜4 を読み、次を確かめた。
+
+- 案 2（毎ターン要点を注入する）は、要点が目の前にあっても当てなかった。
+- 案 3（要約の直後に読み直させる）は、読み直しても当てない例があり、hook は作らず、論点21 で `SKILL.md` に読み直しの工程を置いた。効いたかは数えていなかった。
+- 案 4（決まりを `SKILL.md` へ移す）は、`SKILL.md` に残った決まりも守られなかったため採らなかった。
+
+この session の事実を一つ足す。
+最後の要約（論点36 の提案2 を作る直前）の後、書き手は、要約の前に Skill で起動し直していた facilitate-discussion の、今の版の本文を「背景として示す」扱いで受け取った。
+本文には論点21 の読み直しの工程があったが、`iteration.md` を読み直さずに提案2 を書いた。
+同じ要約の後、repository の SessionStart の hook は「.design-records/ 配下を読み書きする前に、Skill で tumeda-dev:task-design を起動する」を入れていたが、起動し直さずに `.design-records/` へ書いた。
+要約の後に、起動済みの skill を起動し直させる注入は、今の文のままでは効かなかった。
+
+調べることと、結果で変わる案の部分:
+
+| 調べること | 結果で変わる案の部分 |
+| --- | --- |
+| Claude Code が、要約を作る時に、repository の指示（`CLAUDE.md`）や hook から、要約に書く事を足させる口を持つか | 要約の「次の一歩」に「起動済みの skill を起動し直す」を書かせる案を立てるか |
+| SessionStart の hook が、要約から始まる時だけを見分けられるか（matcher や入力の source） | 要約の後だけに入れる注入の案を、全ての開始に入れる今の注入と分けて立てられるか |
+| 要約の後に動く別の hook（PostCompact 等）が、文脈に文を入れられるか | 要約の後の注入を、どの hook で入れるか |
+
+調べる先は Claude Code の公式の文書（hooks、要約の扱い）に限る。
+
+##### 調べた結果（2027-01-01）
+
+調べる前に書いた三つの問い（上の表）に答える。
+
+###### Claude Code の公式の文書（hooks、skills、費用の文書）
+
+- PreCompact の hook は、要約を作る直前に動く。matcher は `manual` と `auto`。入力に `trigger` と `custom_instructions`（自動の時は null）が渡る。
+  - "When a PreCompact hook exits 0 and doesn't block, Claude Code uses its stdout as instructions for the compaction summary. Keep that stdout under 10,000 characters per hook. Claude Code cuts longer output at the cap and appends a marker."
+  - 要約を止めることもできる（終了 code 2 か `"decision":"block"`）。
+- SessionStart の hook の matcher には `startup`、`resume`、`clear`、`compact`、`fork` がある。hook が出した文は文脈に足される。
+- PostCompact の hook は、入力に `trigger` と `compact_summary` を受ける。"PostCompact hooks have no decision control" とあり、文脈に文を足す口は書かれていない。
+- どの hook にも渡る `transcript_path` は "written asynchronously and may lag"。
+- plugin の hook の設定は既定で `hooks/hooks.json`。`${CLAUDE_PLUGIN_ROOT}` で plugin の root を指せる。
+- 要約の後の skill の扱い:
+  - "Auto-compaction carries invoked skills forward within a token budget… re-attaches the most recent invocation of each skill after the summary, keeping the first 5,000 tokens of each. Re-attached skills share a combined budget of 25,000 tokens…"
+  - "The conversation was compacted: invoke the skill again to restore its full content… put the most important instructions near the top of SKILL.md."
+  - "Claude Code does not re-read the skill file on later turns."
+- 費用の文書は、`/compact Focus on…` と、`CLAUDE.md` の「# Compact instructions」の節で、要約に残す物を指示できると書いている。
+
+###### CLI 本体（2.1.358）の文字列
+
+公式の文書に無い二点を、CLI の実行 file の文字列で確かめた。
+
+- "That does not hold on PreCompact and WorktreeCreate, where plain text is the hook's answer"。PreCompact の hook が出した文は、そのまま hook の答えになる。
+- 要約を裏で前もって作る設定がある。"Precompute the compaction summary in the background before it is needed. Only applies when auto-compact is on. Defaults to true, or to false on an Enterprise plan."
+  - "Precomputed compact blocked by PreCompact hook: aborted before the summary ran"。前もって作る要約でも、PreCompact の hook は要約の前に動く。
+  - 要約の後に直近の往復がそのまま残るのは、前もって作った要約がその後の往復を含まないためと読める（解釈）。要約の「次の一歩」が、残った往復より古い状態を書くことがある（場面7）。
+
+###### 要約の後に実行環境が添える文
+
+この session の要約の後、実行環境は、起動済みの skill の本文を入れ直す前置き（上の「調べたこと」）に加え、要約の終わりに次を添えていた。
+
+> Continue the conversation from where it left off without asking the user any further questions. Resume directly — do not acknowledge the summary, do not recap what was happening, do not preface with "I'll continue" or similar. Pick up the last task as if the break never happened.
+
+前置きは起動し直さないよう添え、この文は前の作業へそのまま戻るよう添える。
+書き手が要約の「次の一歩」から作業へ戻るのは、この二つに沿った動きである。
+
+###### この session の 39 回の要約で数えたこと
+
+数え方:
+
+- 対象: session の記録（`~/.claude/projects/<project>/<session>.jsonl`）の `compact_boundary` の全 39 件。
+- 「設計の記録に触った」: 要約の後の道具の呼び出しのうち、Skill・Agent・ToolSearch・SendMessage・SendUserFile を除き、入力に `.design-records` を含む最初の呼び出し。最初の 40 回の中で探し、39 回とも見つかった。
+- 「起動し直してから触った」: その呼び出しより前に Skill の呼び出しがある。
+- 「次の一歩」: 要約の「Next Step」の節の冒頭。
+- 「本文に利用者の指示」: 要約に利用者の原文「多分skillが抜け落ちてるな」があるか。初めに「スキル起動し直して」の語で数えたところ、利用先の作業の引用「スキル起動し直してよ」にも当たったため、原文の語で数え直した。
+
+結果:
+
+| 要約 | 回数 | 起動し直してから触った回 |
+| --- | --- | --- |
+| #1〜#34: 次の一歩に起動し直しが無く、本文にも利用者の指示が無い | 34 | 2（#5 は新しい作業を始める `prepare-design-record` を先に呼んだ回で、起動し直しではない。#34 は要約の後に利用者が「スキル起動し直して」と言った回） |
+| #35〜#37: 本文に利用者の指示が有るが、次の一歩は作業から始まる | 3 | 1（#36） |
+| #38・#39: 次の一歩の最初に起動し直しが有る | 2 | 2 |
+
+- 会話の開始ごとの注入（「.design-records/ 配下を読み書きする前に、Skill で tumeda-dev:task-design を起動する。」）は、39 回とも要約の後に入っていた。
+- #38・#39 の次の一歩に起動し直しが書かれたのは、書き手がこの論点を調べていたためである。#39 は、この回の記録を書く直前の要約である。
+- #1〜#33 の多くは、要約の後の最初の 40 回の呼び出しで、skill を一度も起動していなかった。
+
+###### 前の記録の誤りを正す
+
+上の「調べたこと」の「Skill で起動し直すと、この repository の作業中の file から読まれた（Skill の base directory がこの repository の path だった）。論点21 の工程も入っていた。」は誤りだった。
+Skill で起動し直して返る `SKILL.md` の本文は、最後に `/reload-plugins` した時の版である。
+論点21 の工程が入っていたのは、論点21 を適用した後に読み込み直していたためである。
+base directory はこの repository の path なので、起動し直した後に base directory から読む手順の file は、今の版になる。
+この回の起動し直しでも、返った facilitate-discussion の本文には、論点36 で足した「入力」の段落と、論点41 で変えた「責務境界」が無かった。
+
+###### 解釈と、案への影響
+
+| 調べたこと | 分かったこと | 案への影響 |
+| --- | --- | --- |
+| 要約に書く事を足させる口 | PreCompact の hook の出した文が、要約を作る時の指示になる。`CLAUDE.md` の「# Compact instructions」も同じ働き | 要約の「次の一歩」に起動し直しを書かせる案を立てる（a）。`CLAUDE.md` の形は採らない（下の「採らなかった形と理由」） |
+| 要約から始まる時だけを見分ける口 | SessionStart の matcher `compact` がある | 要約の後だけに入れる注入は、今の注入（matcher が無く、要約の後にも入っていた）と働きが同じで、39 回の結果から効かないと見込む。案にしない |
+| 要約の後に動く hook | PostCompact は文脈に文を足せない | 案にしない |
+
+##### 過去の作業の決定（script で探した結果）
+
+論点40 を立てた時に、前の決定を引く script を論点の題で走らせた結果である。
+
+- 探した語: 会話、要約、起動済、skill、古い版、本文、背景、手順
+- 当たった件数: 312 件
+- `.design-records/2026/202610/20261018-escalate-pending-plugin-improvements/task-design-discussion/task-design-discussion-6-10.md` の論点7「分割後の通常進行と設計引き継ぎで何を読むか」: 関係しない（議論の記録をどこまで読むかの決定で、要約の後に skill を戻す話ではない）
+- `.design-records/2026/202611/20261129-show-infrastructure-and-cost-difference-in-design/task-design-discussion.md` の論点8「plugin repository へ移った時に、版の食い違いを先に確かめる（締めくくりの doc-enricher の提案）」: 使う（古い版の本文のまま進む問題が同じ。a の限界に、plugin repository で起動し直した本文が古い版になることを書く根拠）
+- `.design-records/2026/202612/20261227-adopt-escalated-wrap-up-and-remedy-fixes/task-design-discussion/task-design-discussion-6-10.md` の論点7「改善3 のうち、締めくくりの 2 の二問目に足す分け方の文面」: 使う（構造上の問題の見分けに、session の記録を使う決定。場面を session の記録で数える根拠）
+- `.design-records/2026/202610/20261018-escalate-pending-plugin-improvements/task-design-discussion/task-design-discussion-26-30.md` の論点28「暫定指示は起動・再開・変更時に読むか、会話の各ターンでも読み直すか」: 使う（起動・再開・変更の時に読み直し、毎ターンは読み直さない決定。要約を再開に当たる時点として、そこで起動し直す形にする根拠）
+- `.design-records/2026/202611/20261122-redefine-steering-role-and-naming/task-design-discussion/task-design-discussion-6-10.md` の論点7「実装後のfeedbackの共通手順（`steering/implementation-feedback.md`）の置き場所」: 関係しない（置き場所の決定）
+- `.design-records/2026/202612/20261227-adopt-escalated-wrap-up-and-remedy-fixes/task-design-discussion/task-design-discussion-1-5.md` の論点5「改善2（構造上の問題を反省として取り合わない）を、doc-enricher のどこに置き、近い文とどう繋ぐか」: 使う（要約で skill の本文が落ちるような構造上の問題は、文を足して直さず、機械で直す案を「文書以外で直せるもの」として扱う決定。a はその形）
+- `.design-records/2026/202612/20261202-incorporate-escalated-improvements-from-repository-role-design/task-design-discussion/task-design-discussion-6-10.md` の論点7「`AGENTS.md` の見本の見出しと内容」: 関係しない（見本の中身の決定。repository ごとの think-through の注入は別の仕組み）
+- `.design-records/2026/202612/20261227-adopt-escalated-state-refetch-and-ui-scene-fixes/task-design-discussion.md` の論点5「改善2 の文面」: 関係しない（別の改善の文面）
+- `.design-records/2026/202610/20261018-escalate-pending-plugin-improvements/task-design-discussion/task-design-discussion-41-45.md` の論点41「skill構造reviewの開始に必要な入力と、不足時の扱いを定める」: 関係しない（skill-update-review の入力の決定）
+- `.design-records/2026/202612/20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/task-design-discussion/task-design-discussion-46-50.md` の論点46「移した節の元に、要約の一文を残す案を作った原因と、再発防止の案」: 使う（消した hook は、最後の要約の後に file を開いたかを照らし、chat を止めた。a は止めず、要約を作る時に働く、と比べる根拠）
+
+##### 誤りが起きた場面と、a があったら何が起きたか
+
+`route-to-cause-owner.md` の「再発防止の案を、誤りが起きた場面の一つずつから作る」の 1・2・4 である。
+各場面の「a があったら」は、要約の「次の一歩」の最初に次の二つが書かれた前提で書く。
+「1. task-design と facilitate-discussion を Skill で起動し直す（再開。作業の directory）。2. 起動し直した後、{その時の手順の file} と、それが読む標準の file を読み直す。」
+
+###### 場面1: 決定への「aで」の後、適用を止めて確かめを求めた
+
+- 起きていたこと: 要約の後の往復で、論点38・39 の決定への「aで」を受け、適用せずに「記録を読んで違う所があれば言って」と返した。facilitate-discussion の「変更の権限から経路を選ぶ」（合意した決定を書き留める後続は、別の往復で問わずに適用する）は、入れ直された本文にあったが、背景として示されていた。
+- 要った物: 返事を処理する前に、facilitate-discussion が起動されていること。
+- a があったら: 要約の直後に facilitate-discussion が起動し直され、返事を処理する時、その本文は起動された skill として文脈にある。当てるかは書き手に任されるが、背景の扱いからは外れる。
+
+###### 場面2: 「いらんところでこちらに許可を求めるものが増えてるな。多分skillが抜け落ちてるな。スキル起動し直して」
+
+- 起きていたこと: 場面1 と同じ形の確かめが続き、利用者が skill が抜けたと見立てた。起動し直した後は、決定を問わずに適用した（弱い証拠）。
+- 要った物: 利用者が言う前の起動し直し。
+- a があったら: 要約のたびに起動し直すため、利用者が言わずに済む。
+
+###### 場面3: 利用先の作業の「まとめて扱えるかは判定していなかったって、スキルにそのまま書いてあることだぞ。スキル起動し直してよ。というか、コンテキスト圧縮しまくってる最中に忘れたんじゃないか？」
+
+- 起きていたこと: 論点をまとめて示せるかの判定（`round-trip.md`）をしなかった。`round-trip.md` は skill の中の手順の file で、要約の後に入れ直されない。
+- 要った物: 論点を組む前の `round-trip.md` の読み直し。
+- a があったら: 要約の前に論点を組んでいたなら、次の一歩の 2 で `round-trip.md` が名指され、組む前に読み直される。
+
+###### 場面4: 要約の後、`iteration.md` を読み直さずに論点36 の提案2 を書いた
+
+- 起きていたこと: 入れ直された facilitate-discussion の本文には論点21 の読み直しの工程があったが、背景として示され、読み直さずに書いた。論点36 の「提案を書く前に読む物」は `iteration.md` の工程から読むため、この形では効かない。
+- 要った物: 提案を書く前の `iteration.md` の読み直し。
+- a があったら: 次の一歩の 2 で `iteration.md` が名指され、書く前に読み直される。読み直せば、`iteration.md` の「提案を書く前に読む物」の工程も通る。提案2 の中身の誤り（渡すことに寄った）まで防げたかは分からない。
+
+###### 場面5: 会話の開始ごとの注入があったのに、起動し直さずに `.design-records/` へ書いた
+
+- 起きていたこと: 場面4 と同じ要約の後。注入は入っていたが、次の一歩の作業から始めた。
+- 要った物: 次の一歩の中の起動し直し。
+- a があったら: 次の一歩の 1 が起動し直しになり、書く前に起動される。
+
+###### 場面6: #37 の要約の後、起動し直す前に設計の記録を読んだ
+
+- 起きていたこと: 次の一歩は「Continue exactly where I left off」から始まった。手順の file は読み直したが、最初の呼び出しは設計の記録の読み取りで、task-design の起動は 11 回目の呼び出しだった。
+- 要った物: 次の一歩の最初の起動し直し。
+- a があったら: 最初の呼び出しが起動し直しになる。
+
+###### 場面7: #38 の要約の「both skills are now re-invoked」
+
+- 起きていたこと: 要約は、要約の前の状態（起動し直した）を書き写した。要約の後の状態としては誤りである。書き手は、次の一歩の「起動し直す」に従い、先に起動し直した。
+- 要った物: 要約の前に起動し直していても、要約の後にもう一度起動し直すという指示。
+- a があったら: 出す文の「要約の前に起動し直していても、要約の後にもう一度起動し直す」で、要約は書き写さない。
+
+###### 場面8: #39 の要約（この回の記録を書く直前）
+
+- 起きていたこと: 次の一歩の最初に起動し直しと読み直しが書かれ、書き手は最初に task-design と facilitate-discussion を起動し直し、手順の file を読み直してから記録を書いた。
+- a があったら: 同じ形が、書き手がこの論点を調べていない時にも起きる。
+
+##### 技術検証: hook の下書きで、session の記録を読む時間と出す文
+
+- 問い: PreCompact の hook が、長い session の記録から起動済みの skill を見つけて要約への指示を出すまでが、hook の制限時間（30 秒）に収まるか。出す文は上限（10,000 文字）に収まるか。
+- 方法: 使い捨ての下書きの script（scratchpad に置き、repository には置かない）を、この session の記録（143,394,637 byte、31,087 行）に当てた。標準入力に `{"transcript_path": …, "trigger": "auto"}` を渡した。
+- 結果:
+  - 記録を全部読んで、5.7〜6.6 秒（三回）。下書きは二つを見つけた後も最後まで読んだ。
+  - 出した文は 1,495 byte。「次の一歩」を要約のどの節かが分かるよう「（Next Step の節）」を足した後は 1,517 byte（提案0 の「出す文」）。
+  - 一度で終わる skill の起動だけの記録: 何も出さない。
+  - 無い file: 何も出さず、終了 code 0。
+  - slash command（`<command-name>/tumeda-dev:task-design</command-name>`）だけの記録: task-design を名指した文を出す。
+- 限界: 要約を作る側が、この文で「次の一歩」を書くかは、実際の要約を起こさないと確かめられない（提案0 の a の「入れ方と確かめ方」で数える）。
+
+##### 採らなかった形と理由
+
+| 形 | 採らない理由 |
+| --- | --- |
+| 要約の後だけに注入する（SessionStart の matcher `compact`） | 今の注入は matcher が無く、要約の後にも毎回入っていた。39 回の結果から、次の一歩の外の注入は効かないと見込む |
+| `CLAUDE.md` の「# Compact instructions」に書く | 働きは a と同じだが、利用先の repository ごとに書く必要があり、plugin から配れない。`AGENTS.md` の見本に足すと、全ての利用先の `AGENTS.md` が太る（利用者の「AGENTS.mdが太ってしょうがないだろ」） |
+| 決まりを `SKILL.md` の上の方へ移す | 入れ直された本文は切られておらず（facilitate-discussion の論点21 の工程は入っていた）、それでも守られなかった。失敗の記録の案 4 と同じ形 |
+| PostCompact の hook | 文脈に文を足す口が無い |
+| 書き手でない agent に照らさせる | 往復ごとの応答の時間が延びる（論点30 で退けた） |
+
+止める hook（提案0 の c）は、強い代わりの案なので提案に並べた。
+
+##### 案に出る名前と、比べた既にある物
+
+| 名前 | 何の名前か | 比べるために読んだ既にある物 | 読んだ回 |
+| --- | --- | --- | --- |
+| `hooks/reinvoke-skills-after-compaction.mjs`・`.md`・`.test.mjs`（仮。論点43） | 〔plugin の hook〕（カタログに無い種類） | 論点20 で消した `hooks/validate-topic-presentation.mjs`・`.md`・`.test.mjs` の置き方と名前（commit `e9a9fb1` の削除の差分） | 今回 |
+| `hooks/claude-code.json` | 〔plugin の hook の設定〕（カタログに無い種類） | 論点20 で消した同じ名前の file（`e9a9fb1` の一つ前の版） | 今回 |
+| `plugin.json` の `hooks` | 既にある置き場（使い方を変える） | 今の `plugin.json`、`e9a9fb1` の一つ前の版 | 今回 |
+| `scripts/verification/validate-plugin.mjs` | 既にある置き場（使い方を変える） | `e9a9fb1` で消した hook の照らし | 今回 |
+| root の `README.md` の test の行 | 既にある置き場（使い方を変える） | `e9a9fb1` で消した行 | 今回 |
+| `.agents/skills/tumeda-dev-plugin-context.md` の文書の行と test の command | 既にある置き場（使い方を変える） | `e9a9fb1` で消した二つの行 | 今回 |
+
+置き場の照らし（`content_placement_policy.md`）: どれも、論点20 で消した hook が同じ目的で使っていた置き場で、名前と入口の説明（plugin の hook の設定、plugin の構造の照らし、test の command の一覧、文書の一覧）の範囲に入る。
+hook の file の名前は、論点43 で `naming/` の標準と比べて決める。
+
+##### 既にある同じ種類の物と比べた結果
+
+| 新しい物 | 比べた既にある物 | 名前 | やめ方 | 置いた理由 |
+| --- | --- | --- | --- | --- |
+| `hooks/` の hook 一式 | 論点20 で消した `validate-topic-presentation` の一式 | 同じ並び（動きを表す英語の kebab-case で、`.mjs`・`.md`・`.test.mjs` の三つ。名前は論点43） | 同じ（`plugin.json` の `hooks` と設定 file から外し、4 file を消す） | 違う（前は Stop で論点を示す chat を照らし、止めた。今回は要約を作る直前に要約への指示を出すだけで、止めない） |
+
+##### その論点の決定で変わる design.md の節
+
+a に決まった時に変わる節である。
+
+- 「完成後の姿」の「文書以外に作るfileの中身」: hook 一式と設定を足す。
+- 「要件」の「MUST」: 「plugin に hook が無い（`plugins/tumeda-dev/hooks/` が無く、`plugin.json` に `hooks` の欄が無い）」を「論点を示す chat を照らす hook（`validate-topic-presentation`）が無い」に直し、a の hook の MUST を足す。
+- 「受け入れ基準」: beta.4 で要約を 2〜3 回数えた結果を足す。
+- 「リスクと対策」: 要約を作る側が指示に従わない時と、前もって作る要約で指示が使われない時を足す。
+- 「（付録）変更の実行区分」: hook 一式の行を足す。
+
+#### 提案0へのフィードバック（論点40）
