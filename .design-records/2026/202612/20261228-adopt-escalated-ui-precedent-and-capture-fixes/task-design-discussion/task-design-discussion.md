@@ -39,7 +39,7 @@
 - [論点29: hook が、Bash の入力にある見出しを、その往復で書き込んだ提示と数えるか](task-design-discussion-26-30.md)
 - [論点30: hook を作った元の問題（各場面で要る決まりや資料を当てずに書く）を、hook の代わりに何で直すか](task-design-discussion-26-30.md)
 - [論点31: 案がすることの種類ごとの表の行と、各行の問いの文面](task-design-discussion-31-35.md)
-- [論点32: 表の置き場と、議論の記録を照らす check が表を書き手に出す形](task-design-discussion-31-35.md)
+- [論点32: 案がすることの種類ごとの表の置き場と名前](task-design-discussion-31-35.md)
 - [論点33: 論点を示すまでに当てうる 15 file の失敗例 42 個を、表の行へ振り分ける形](task-design-discussion-31-35.md)
 - [論点34: 訂正から決まりを足す四つの手順の文面と、外れた手の記録への案内](task-design-discussion-31-35.md)
 - [論点35: hook と照らし役が外れた記録を、task-design の側のどこに、どの形で残すか](task-design-discussion-31-35.md)
@@ -51,3 +51,4 @@
 - [論点41: facilitate-discussion が扱う物・扱わない物と、扱わない物を扱いたくなった時の対処を、どこに、どう書くか](task-design-discussion-41-45.md)
 - [論点42: facilitate-discussion が扱う物・扱わない物を書いた file の名前（今は `scope.md`）を、どうするか](task-design-discussion-41-45.md)
 - [論点43: 要約の後に起動済みの skill を起動し直させる hook の file の名前](task-design-discussion-41-45.md)
+- [論点44: 議論の記録を照らす check が表を書き手に出す形](task-design-discussion-41-45.md)

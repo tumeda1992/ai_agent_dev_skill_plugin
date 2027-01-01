@@ -333,3 +333,199 @@ facilitate-discussion が扱う物・扱わない物と、扱わない物を扱�
 ### 決定（論点43）
 
 取り下げる。依存先の論点40 が、hook を作らない形（提案0 の b）に決まったため（依存先の行のとおり）。
+
+## 論点44: 議論の記録を照らす check が表を書き手に出す形
+
+**ステータス:** 応答待ち
+
+**親論点:** 論点30
+
+**種別:** TBDヒアリング
+
+**重さ:** 一つずつ考える（波及 中: facilitate-discussion の「入力」・`iteration.md`・`read-discussion.md`・check の script と test、task-design の §4 が変わる。確かめる手間 中: check の出力の見本と、beta 版で入れた後の出方を見る必要がある。利用者の前提への依存 中: 出なくてよい時にも表が出ることを、利用者がノイズとみるかで推す案が変わる。戻しにくさは小。判定した回: イテレーション0）
+
+### イテレーション0（論点44）: check が表を出す時点と、表を見つける形
+
+#### 提案0（論点44）
+
+##### 何が困るか
+
+論点30 で、案がすることの種類ごとの表（中身は論点31 で決めた）を、議論の記録を照らす check（facilitate-discussion の script `inspect-discussion.mjs` の `check`）が、答えを待つ提案がある時に書き手に出すと決めた。
+そのまま作ると、二つの所で困る。
+
+- check は表の path を持てない。
+  表の行は、開発の決まり（`work_scope.md`、`comparison_with_existing.md`）や、文書を直す手順（`doc-enricher`）を指す。
+  論点41 で、facilitate-discussion は議論の進め方だけを持ち、どの標準を当てるかは使う側（task-design）の文書に書いて渡すと決めた。
+  表は task-design の側に置く（置き場と名前は論点32）。check が表の path を直に持つと、facilitate-discussion が task-design の file を知ることになる。
+- 「答えを待つ提案がある時」は、ほぼいつもになる。
+  この作業の議論の記録では、論点1・4・15・16 が、何往復も前から答えを待っている。
+  check は、利用者の返事を読み始める時（`read-discussion.md` の手順2）と、提案を保存した後に走る。どちらの時も答えを待つ論点があるため、表は check のたびに出る。
+
+##### 表の渡し方（a・b で同じ）
+
+論点36 で決めた「提案を書く前に読む物」と同じ形で渡す。
+
+- task-design は、表の file を「提案を示す前に当てる物」として facilitate-discussion へ渡す。
+- facilitate-discussion は、渡された file を、議論の記録の冒頭の節 `## 提案を示す前に当てる物` に書く。書き方は節 `## 提案を書く前に読む物` と同じにする（plugin の file は plugin の root からの path で書く）。
+- check は、この節に書かれた file を読んで出す。何が書かれているかは問わない。
+
+##### 案: check が表を出す時点
+
+- a. （推奨）状態が応答待ちの論点が一つでもあれば、check のたびに表を出す。止めない
+- b. check に `--before-presenting` を付けて走らせた時だけ表を出す。書き手は、提案を保存した後、示す前に、付けて走らせる
+
+| 比べる基準 | a | b |
+| --- | --- | --- |
+| 示す直前に、表が書き手の前にあるか | ある。提案を保存した後の check で必ず出る | 書き手が `--before-presenting` を付けた時だけある |
+| 出なくてよい時に出るか | 出る。利用者の返事を読み始める時の check にも出る。答えを待つ論点が残る間は、check のたびに表の約 20 行が出る | 出ない |
+| facilitate-discussion が開発の中身を持たないか | 持たない。節に書かれた file を出すだけ | 同じ |
+
+- 一行目と二行目は、消した hook に向けた利用者の問い（「ヒットさせたいやつにヒットさせられる？ヒットさせたくないやつに引っ掛けてノイズにならない？」）から引いた。
+- 三行目は、論点41 の起点にした利用者の言葉（「faciliate-disscussionは汎用議論スキルだからそれにゴリゴリの開発のものを入れるのはセンス悪いと退けた。だけど、使う側から注入する形なら開発べったりじゃなくなる」）から引いた。
+
+a を推すのは、b では書き手が `--before-presenting` を付け忘れると表が出ないためである。
+付け忘れは、要る時に要る物を開かないという元の問題と同じ形で、b はそれを塞がない。
+a で余計に出る表は、止めず、利用者の画面にも出ない。check の出力は、書き手の tool の結果にだけ出る。
+出なくてよい時にも出る代わりに、示す前には必ず出る。
+
+##### check の出力（a の見本）
+
+```json
+{
+  "action": "check",
+  "problems": [],
+  "topic_count": 44,
+  "next_topic": 45,
+  "split_required": true,
+  "apply_before_presenting": [
+    {
+      "path": "docs/development_standards/development_flow/proposal_self_review.md",
+      "lines": [
+        "# 提案を示す前の自己レビュー",
+        "",
+        "答えを待つ提案ごとに、案がすることに当たる行を選び、その行の問いに答えてから示す。答えで案が変わる所だけを直し、問いに答えたことを示すための文や比べは足さない。",
+        "",
+        "| 案がすること | 当てる問い（既にある file の文のまま） | 問いのある所 |",
+        "| --- | --- | --- |",
+        "| 1. 別の作業・後の段・利用者の判断へ回す | 「この作業の本懐は何か。回そうとしているものは、本懐に入らないか」… | `docs/development_standards/development_flow/work_scope.md` |",
+        "…"
+      ]
+    }
+  ]
+}
+```
+
+- 表の file の path と名前は仮である（論点32 で決める）。
+- 節に書かれた file が読めない時は、その file の欄に読めなかったことを書き、止めない。exit code は変えない。
+- 応答待ちの論点が無い時と、節が無い時は、`apply_before_presenting` を出さない。
+
+##### a で変わる物
+
+| file | 変えること |
+| --- | --- |
+| `skills/task-design/facilitate-discussion/SKILL.md` の「入力」 | 使う側は「提案を示す前に当てる物」も渡せる、と足す。節 `## 提案を示す前に当てる物` の置き方と、check がその file を出すことを書く |
+| `skills/task-design/facilitate-discussion/iteration.md` の「保存した回を提示可能にする」 | 保存した後に check を走らせ、節の file が出たら、その file の当て方で、これから示す提案に当ててから示す、と足す |
+| `skills/task-design/facilitate-discussion/read-discussion.md` の手順2 | check は、応答待ちの論点があれば、節の file も出す、と足す |
+| `skills/task-design/facilitate-discussion/responsibility-boundary.md` の「議論の中身に固有の手順」の行 | 渡し方に「提案を示す前に当てる物」を足す |
+| `skills/task-design/facilitate-discussion/scripts/inspect-discussion.mjs` と `inspect-discussion.test.mjs` | check の出力に `apply_before_presenting` を足す。節が無い時、応答待ちの論点が無い時、file が読めない時の case を test に足す |
+| `skills/task-design/task-design/SKILL.md` の §4（`facilitate-discussion`へ渡す設計context） | 表の file を「提案を示す前に当てる物」として渡す、と足す |
+| この作業の議論の記録の索引 | 節 `## 提案を示す前に当てる物` を置く |
+
+- check の振る舞いを変えるため、beta 版で入れ、この作業の残りの論点で出方を確かめる（論点30 の決定の「版」）。
+- b では、`iteration.md` に足す文が「`--before-presenting` を付けて走らせる」になり、`read-discussion.md` は変えない。
+
+##### 既にある同じ種類の物と比べた結果
+
+| 新しい物 | 比べた既にある物 | 名前 | 消し方 | 置いた理由 |
+| --- | --- | --- | --- | --- |
+| 節 `## 提案を示す前に当てる物` | 節 `## 提案を書く前に読む物`（論点36） | 同じ形（「提案を〜前に〜物」） | 同じ（使う側が一覧を変えたら書き換える） | 違う（読む物は、書く前に書き手が全文を読む。当てる物は、示す前に check が出す） |
+| check の出力の `apply_before_presenting` | check の出力の `topic_count`・`next_topic`・`split_required`、read の出力の `needs_full_read` | 同じ（snake_case の英語の句） | — | 違う（ほかの欄は構造を確かめた結果で、この欄は書き手に渡す物） |
+
+#### 検討記録（論点44・イテレーション0）
+
+##### 論点32 から分けた理由
+
+論点32 の題「表の置き場と、議論の記録を照らす check が表を書き手に出す形」には、対象が二つ並んでいた。
+示す直前に、`SKILL.md` の「decisionの境界を判定する」の問い（タイトルに並べた対象の一つを外しても、残りへの答えは成り立つか）を当てた。
+
+- 表の置き場を外しても、check が表を出す時点への答えは成り立つ。check は節に書かれた file を出すだけで、file がどこにあるかを問わない。
+- 出す時点を外しても、表の置き場への答えは成り立つ。
+- 重さが違う。置き場は、前の作業の決定（下の「過去の作業の決定」の 6 と 8）と論点41 から推す案を導け、まとめて考える。出す時点は、出なくてよい時に出るのを利用者が許すかで推す案が変わり、一つずつ考える。
+
+そこで、check が表を出す形をこの論点44 に分け、論点32 の題を「案がすることの種類ごとの表の置き場と名前」に改めた。
+論点33・34 は表の file の path を指すため、依存先に論点32 を足した。
+論点30 の決定の子論点の行と、`design.md` の TBD の行も、二つの論点を指すように直した。
+
+##### 起点
+
+- 論点30 の決定: 「議論の記録を保存した後に走らせる `inspect-discussion.mjs check` が、答えを待つ提案がある時に、この表を書き手に出す。止めない。」「版: check の振る舞いを変える分は、beta 版で入れて確かめる」
+- 論点41 の決定（`responsibility-boundary.md` の「扱わない物」の表）: 議論の中身に固有の手順（どの標準を当てるか等）は、使う側の文書に書き、入力の「提案を書く前に読む物」で渡す。facilitate-discussion の file には、渡された物を読む所だけを置く。
+- 論点36 の決定: 使う側が渡した file を、議論の記録の冒頭の節 `## 提案を書く前に読む物` に書き、提案のたびに全文読む。
+
+##### check が走る時と、答えを待つ論点の数
+
+- 知りたいこと: 論点30 の「答えを待つ提案がある時」に出すと、表はいつ出るか。
+- 方法: facilitate-discussion と task-design の md から、`check` を名指す文を探した。この作業の議論の記録で、状態が応答待ちの論点を数えた。
+- 結果:
+  - 手順が check を名指すのは、`read-discussion.md` の手順2（読む前に構造を確かめる）だけである。読むのは、利用者の返事を扱い始める時と、書く前に読み直す時である。保存した後に check を走らせると書いた手順は無い。この作業では、保存した後に構造を確かめるため、書き手が check を走らせてきた。
+  - 応答待ちの論点は四つ（論点1・4・15・16）で、どれも何往復も前に示したまま、答えを待っている。
+- 解釈: 「答えを待つ提案がある時」は、この作業では check のたびになる。示す直前に表を出すには、保存した後に check を走らせる文を手順に足す必要がある（a・b とも）。
+
+##### check の出力を読む物
+
+- 知りたいこと: check の出力に欄を足すと、壊れる物があるか。
+- 方法: plugin と `scripts/` の下で、md の外の file から `inspect-discussion` を名指す物を探した。`inspect-discussion.mjs` の出力の書き方を読んだ。
+- 結果: 名指すのは `validate-wrap-up-review.mjs`、`scripts/verification/test-task-design-handoff.mjs`、`scripts/verification/validate-plugin.mjs`、`inspect-discussion.test.mjs`、`search-past-decisions.test.mjs` である。出力は JSON（`JSON.stringify(result, null, 2)`）で、欄を足しても JSON として読む側は読める。
+- 未確認: 出力の全体を比べる test があるか。あれば実装の時に test を直す。どちらでも案は変わらない。
+
+##### 過去の作業の決定（script で探した結果）
+
+- 探した語: 議論、記録、check、書き手
+- 当たった件数: 214 件
+- `.design-records/2026/202612/20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/implementation_review.md` の論点1「前の決定を引く script を、書き手がどう走らせるか（今の作業を除く渡し方）」: 関係しない（前の決定を引く script の `--exclude` の渡し方の問いで、check が表を出す時点とは別の問い）
+- `.design-records/2026/202611/20261122-redefine-steering-role-and-naming/task-design-discussion/task-design-discussion-6-10.md` の論点9「記録をcommitへ載せる順序の規則の置き場所」: 使う（汎用の skill に特定の作業の記録の決まりを置かない前例。表を facilitate-discussion に持たせず、使う側から渡す根拠にした）
+- `.design-records/2026/202611/20261121-exempt-infrastructure-work-from-external-action-stops/task-design-discussion.md` の論点1「基盤の変更を停止・確認 task の対象から外す条件を、どこにどう書くか」: 関係しない（tasklist の止まる task の条件の問いで、check の出し方とは別の問い）
+- `.design-records/2026/202612/20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/task-design-discussion/task-design-discussion-41-45.md` の論点43「受け入れ基準」: 使う（hook の振る舞いを、実際の session で確かめた前例。check の出力も beta 版で入れ、この作業の残りの論点で確かめる）
+- `.design-records/2026/202612/20261227-adopt-escalated-wrap-up-and-remedy-fixes/task-design-discussion/task-design-discussion-16-20.md` の論点17「照らす script の名前」: 使う（`validate` は満たさなければ失敗する検査の語と決めた前例。止めない出力の欄の名前に、失敗を表す語を使わない根拠にした）
+- `.design-records/2026/202612/20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/task-design-discussion/task-design-discussion-1-5.md` の論点2「hook に止められた時の直し方と、hook が照らす項目の一覧を、facilitate-discussion の新しい内部指示に分けるか」: 使う（hook が照らす項目の一覧は、四つの持ち主の決まりを指すため facilitate-discussion の外に置いた前例。表も持ち主が分かれるため、check は使う側が渡した file を出すだけにする）
+- `.design-records/2026/202612/20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/task-design-discussion/task-design-discussion-1-5.md` の論点4「照らす項目を当てる応答の範囲」: 使う（当てる範囲を、記録から見分けられる物に限った前例。示したかどうかは記録から見分けられないため、「まだ示していない提案だけに出す」形を案にしなかった）
+- `.design-records/2026/202612/20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/task-design-discussion/task-design-discussion-21-25.md` の論点22「カタログの中身と、hook の照らし方」: 使う（task-design がカタログを facilitate-discussion へ渡す設計の文脈に入れた前例。表も task-design が渡す）
+- `.design-records/2026/202612/20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/task-design-discussion/task-design-discussion-6-10.md` の論点6「hook が照らせない時の扱い」: 使う（照らせない時は止めずに通し、照らせなかったことを知らせる前例。節の file が読めない時も止めず、出力に読めなかったことを書く）
+- `.design-records/2026/202612/20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/task-design-discussion/task-design-discussion-6-10.md` の論点10「前の決定を引く script の形と、hook の照らし方」: 使う（facilitate-discussion の script は node の標準の module だけで書く、と決めた前例。check の変更も同じにする）
+
+##### 案に出る名前と、比べた既にある物
+
+| 名前 | 何の名前か | 比べるために読んだ既にある物 | 読んだ回 |
+| --- | --- | --- | --- |
+| `## 提案を示す前に当てる物` | 議論の記録の節（カタログに無い種類）。新しい名前 | この作業の索引の節 `## 提案を書く前に読む物`、`facilitate-discussion/SKILL.md` の「入力」 | 今回 |
+| 「提案を示す前に当てる物」 | facilitate-discussion の入力の項目（カタログに無い種類）。新しい名前 | 入力の「提案を書く前に読む物」（`facilitate-discussion/SKILL.md` の「入力」） | 今回 |
+| `apply_before_presenting` | check の出力の欄（カタログに無い種類）。新しい名前 | `inspect-discussion.mjs` の check と read の出力（300〜335 行） | 今回 |
+| `proposal_self_review.md` | 表の file（仮の名前。論点32 で決める） | 比べるのは論点32 | — |
+| `inspect-discussion.mjs` の `check` | 既にある置き場（使い方を変える） | `inspect-discussion.mjs` の 300〜335 行、`read-discussion.md` の手順2 | 今回 |
+| `facilitate-discussion/SKILL.md` の「入力」 | 既にある置き場（使い方を変える） | 同じ節（論点36 で足した段落） | 今回 |
+| `facilitate-discussion/iteration.md` の「保存した回を提示可能にする」 | 既にある置き場（使い方を変える） | 同じ節 | 今回 |
+| `facilitate-discussion/read-discussion.md` の手順2 | 既にある置き場（使い方を変える） | 同じ節 | 今回 |
+| `facilitate-discussion/responsibility-boundary.md` の「扱わない物」の表 | 既にある置き場（使い方を変える） | 同じ file の全文 | 今回 |
+| `task-design/SKILL.md` の §4 | 既にある置き場（使い方を変える） | §4 の「提案を書く前に読む物」の行 | 今回 |
+
+読んだ plugin の標準は、`naming/core.md`・`naming/file.md`（新しい名前）、`content_placement_policy.md`・`content_density.md`（既にある置き場）である。どれも、最後のコンテキストの圧縮の後に、今回開いた。
+
+##### 名前の候補を、命名の標準に当てる
+
+- 節 `## 提案を示す前に当てる物`: 並びの節 `## 提案を書く前に読む物` と形を揃えた（`naming/file.md` の「同階層の存在と足並みを揃える」を、同じ記録の節の並びに当てた）。初めて読む人は「提案を示す前に当てる file の一覧」と読み、中身と合う（`naming/core.md` の「初見でも自明にわかる名前にする」）。「読む」でなく「当てる」にしたのは、表は読むだけでなく、案に当てて直す物だからである。
+- `apply_before_presenting`: check と read の出力の欄は、snake_case の英語の句で揃っている（`split_required`、`needs_full_read`）。欄の中身（示す前に当てる file の path と行）を名指す。止めない出力のため、失敗を表す語（`validate`、`error` 等）は使わない（過去の決定の 5）。
+- check の受け持つ範囲: `read-discussion.md` の手順2 は、check を構造の確認として書いている。表を出すのは構造の確認の外で、`content_placement_policy.md` の「範囲を広げると決め、名前と入口の説明を改める」に当たる。論点30 が check で出すと決めているため、手順2 の説明に「応答待ちの論点があれば、節の file も出す」を足して広げる。広げた後も、check は議論の記録を読んで書き手に返す action で、名前と中身は食い違わない。
+
+##### その論点の決定で変わる design.md の節
+
+- 「完成後の姿」の「完成後の内容と構造」の、hook を作った元の問題への手当て（論点30）の項の、「check が表を出す時点と、表を見つける形は TBD（論点44）」。
+- 「（付録）変更の実行区分」の「分類保留」の、自己レビューの表と check の行。
+- 操作フローではないため、カタログの「処理の流れ」には当たらない。
+
+##### 案にしなかった形
+
+- 表を「提案を書く前に読む物」に入れ、check では出さない: 論点30 が check で出すと決めており、論点30 を開き直すことになる。
+- check に表の path を直に書く: 論点41 の決定に反する。
+- 応答待ちの論点のうち、まだ示していない提案がある時だけ出す: 示しても議論の記録は変わらないため、示したかどうかを記録から見分けられない。見分けるために記録へ印を足すと、論点30 の決定の「答えたことを示すためだけの跡は作らない」と同じ種類の跡が増える（過去の決定の 7）。
+
+#### 提案0へのフィードバック（論点44）
