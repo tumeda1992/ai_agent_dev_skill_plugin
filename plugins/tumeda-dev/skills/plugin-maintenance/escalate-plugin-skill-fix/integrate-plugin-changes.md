@@ -6,6 +6,7 @@ escalate経由の作業で、plugin repositoryでの作業が完了した時（p
 ## mainへ取り込む
 
 PRを記録として作り、mergeは手元で行う。次の5stepで`main`へ取り込む。
+このPRは[push と PR を作る場面の型](../../../docs/development_standards/development_flow/branch_pr_issue.md#push-と-pr-を作る場面の型)のnに当たる。pushの承認は、取り込みを始める時の一回の確認に含め、stepごとに問い直さない。
 
 1. 作業branchをpushする。
 2. PRを作る。`Closes`は[`branch_pr_issue.md`](../../../docs/development_standards/development_flow/branch_pr_issue.md)に従い、このPRのmergeでissueの作業が終わる時だけ付ける。

@@ -55,6 +55,9 @@ current branchがremoteのdefault branchである場合、運用形態を推定�
 
 ## 実行workflow
 
+始めに、[push と PR を作る場面の型](../../../docs/development_standards/development_flow/branch_pr_issue.md#push-と-pr-を作る場面の型)の m-a か m-b かを決め、その型に従う。
+commitの計画へのokは、pushとPRの作成までへの承認である。pushを別に問い直さない。
+
 1. current branch、remoteの有無、default branch名を確認する。detached HEADまたはremote不在なら[停止条件](#停止条件)に従い停止する。
 2. current branchがdefault branchなら、[確認を取る条件](#確認を取る条件)に従い、commitする前に利用者へ確認を取る。承認されなければ停止する。
 3. 未commitの変更があれば、`plan-commits`で意味の単位のcommitに計画し、計画を依頼者へ示してokを受ける。okを受けたら、計画どおりにcommitする。okが無ければ、commitせずに停止する（[失敗の扱い](#失敗の扱い)）。

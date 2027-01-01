@@ -1045,7 +1045,9 @@ const blockedCommandsStandard = docPath("agent_execution_standards/blocked_comma
 for (const expected of [
   "# 実行環境に止められた command",
   "agentがcommandを実行してよいとtask levelで判定したことは、実行環境がそのcommandを通すことを意味しない。",
-  "実行環境に止められた場合、agentは迂回せず停止し、利用者へ返す。別のcommandで同じ結果を得ようとしない。",
+  "実行環境に止められた時は、止められた理由で分ける。",
+  "- 禁止（利用者や組織の決まりに書かれた操作、利用者が拒んだ操作、実行環境が拒んだ操作）: 迂回せず停止し、利用者へ返す。別のcommandで同じ結果を得ようとしない。",
+  "送り直しても拒まれたら、禁止として扱う。",
   "特定の実行基盤（infrastructure-as-code toolなど）に依存する手順はこのfileへ書かない。",
 ]) {
   requireText(blockedCommandsStandard, expected);

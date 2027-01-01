@@ -141,6 +141,7 @@ document-review、機能・安全・独立した動作検証、利用者確認�
 
 ### 実装後feedbackと公開action
 
+- 完了後のactionのpush・PRは、[push と PR を作る場面の型](../../../docs/development_standards/development_flow/branch_pr_issue.md#push-と-pr-を作る場面の型)のn（検証のためのmergeならo）に当たる。pushの承認はcommitの計画へのokに含めて一度だけ問い、pushを別に問い直さない。
 - code readingまたは実装で得た永続的知識は、contextが熱いうちに`doc-enricher`へ提案modeで渡す。tasklist末尾へ単に先送りせず、提案と承認判断をその場で完了させる。書込みはユーザー承認後だけ行う。
 - 実装、review、validation、ユーザー動作確認から生じたfeedbackは、直接受領したworkflow ownerがpluginの`facilitate-discussion`を`discussion_directory=<working_dir>`、`discussion_file_name=implementation_review.md`で適用するtaskにする。特定caller名へ固定しない。
 - 各feedbackについて次の三問を順に扱う。

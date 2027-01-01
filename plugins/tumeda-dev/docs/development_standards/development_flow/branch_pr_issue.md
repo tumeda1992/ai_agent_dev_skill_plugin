@@ -1,6 +1,6 @@
 # branch・PR・issue の対応
 
-開発の進め方のうち、branch・PR・issue の対応と、merge が何を終わらせるかを扱う。
+開発の進め方のうち、branch・PR・issue の対応と、merge が何を終わらせるか、push と PR を作る場面の型を扱う。
 
 **前提: branch は issue に属する。** branch 名から issue 番号を一意に引ける。一つの issue に複数の branch があってよい。**issue の終わりは、`Closes` を持つ PR の merge が宣言する。**
 
@@ -38,6 +38,34 @@ merge 後    既定 branch を本線へ取り込み、作業を続ける
 **差分を最小限に絞らない。** 検証したい仕組みが CI や deploy である場合、それを意図どおり動かすには本線の修正が既定 branch に入っている必要がある。最小差分に制限すると、検証したい仕組みそのものが動かない。
 
 **merge 後に既定 branch を本線へ取り込む。** 検証のための merge は既定 branch を進める。本線がそのままだと、以降の作業が古い既定 branch の上に乗る。
+
+## push と PR を作る場面の型
+
+push と PR を作る場面は、目的で次の型に分かれる。
+PR を作る手順（作業中の共有、締めくくりの公開、tasklist の完了後の action、plugin の取り込み）は、始めに型を決めて従う。
+
+| 型 | 目的 | 未 commit の変更と、push 前の自分の commit |
+| --- | --- | --- |
+| m-a | branch を作ったばかりで、これからの file を確かめる箱として PR を作る | 未 commit があれば m-b と同じ。無ければ空の commit で push する |
+| m-b | 見たい file があり、それまでの file と一緒に commit して PR で見る | 見たい file とそれまでの変更を漏れなく載せる。push 前に見つけた直しは、自分の commit へ入れてから push し、報告する |
+| n | 作業が終わり、merge してもらうために PR を作る（経路 1） | 作業の手順（締めくくりの公開、tasklist の commit）の中で commit 済み |
+| o | 既定 branch へ merge しないと動かない仕組み（GitHub Actions 等）のために、作業の一環として PR を作る（経路 2） | 作業の手順の中で commit 済み |
+| p | 未 commit が溜まり、節目として commit を積んで push する。PR は作らない | 節目までの変更を commit する |
+
+commit の漏れを気にするのは m だけである。
+m は file を見るための PR なので、見たい file が載っていることが要り、commit の単位の厳密さは要らない。
+n と o では、commit は作業の手順の中で済んでいる。
+
+### push の承認は、前の一回に含める
+
+どの型でも、PR を作る場面では push が要る。
+push の承認は、その前に取る一回の承認（PR を作る依頼、commit の計画への ok、公開の確認）に含め、その問いに「push して PR を作る」と書く。
+push を別に問い直さない。
+実行環境が push を一時止めした時は、この承認を添えて送り直す（[`blocked_commands.md`](../../agent_execution_standards/blocked_commands.md)）。
+
+- やってしまいがちな行動: commit の計画に ok を受けた後、push の前に見つけた直し（記録から利用先 repository の名前を消す）の入れ方を、二択で問い直す
+- それをやると何が起きるか: PR で file を読みたいだけの利用者が、同じ確認に何度も答える。利用者は「PR作りたいって言ってんだからちんたらしたうるせぇこと言ってねぇで早くpushしろよ。目的わかってんだろ」と正した
+- 正しい判断のための問い: 「この PR はどの型か。push の承認を、前の一回の問いに含めたか」
 
 ## `Closes` は issue の終わりを宣言する
 
