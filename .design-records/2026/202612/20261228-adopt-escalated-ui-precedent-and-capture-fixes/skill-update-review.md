@@ -1,0 +1,44 @@
+# skill-update-review の結果
+
+## 設計時（構造案の採用前、2026-12-29）
+
+置き場を論点ごとに決める前に、置き場の候補になる四つの skill に当てた。どの構造案も、既にある file の既にある節に文か節を足すもので、内部指示を移す・分ける案は無い。
+
+読んだ file（plugin 10.6.0 の install 先の写し。plugin repository の `main` と同じ版）:
+
+- `application-ui-design-screens`: `SKILL.md`、`draw-and-check-mockups.md`（この skill の内部指示の全て）
+- `facilitate-discussion`: `SKILL.md`、`round-trip.md`、`iteration.md`、`route-to-cause-owner.md`、`resolve-discussion.md`、`read-discussion.md`、`record-recovery.md`、`split-discussion.md`、`templates/discussion_entry.md`、`templates/consideration-records/` の `README.md`・`judgment.md`・`diagnosis.md`、`templates/proposal-sections/README.md`。`templates/` の残りの雛形（提案の型ごとの file、検討記録の他の型）と `scripts/` は読んでいない
+- `visual-inspector`: `SKILL.md`、`example/inspect.mjs`。`example/result.md` は読んでいない
+- `maintenance-plugin-context`: `SKILL.md`、`templates/tumeda-dev-plugin-context.md`。`temporary-overrides.md`・`plugin-version.md` は見出しの構成だけを読んだ
+
+結果: 四つとも候補なし。
+
+- `application-ui-design-screens`
+  - `SKILL.md` は、方針（七つの節）と段1〜3・5・6 の対話を持つ。見本を描いて確かめる段4 は、既に `draw-and-check-mockups.md` へ分かれている。
+  - 当てた変更 case「操作の近道を足す時の問いを足す」（提案1）で直すのは、段2 の「画面からする操作」の箇条か、方針の新しい節だけ。「操作の印の形を慣習で確かめる問いを足す」（提案3）で直すのは、方針の新しい節、段4 の本文、`draw-and-check-mockups.md` の「描く」のどれか一か所。他の段と方針の節は直さない。
+- `facilitate-discussion`
+  - `SKILL.md` は、論点の選び方、scope と親子、原因の振り分け、変更の権限、決定の確定、reparent、取り下げ、記録の同期を持つ。一往復の組み方は `round-trip.md`、提示と応答は `iteration.md`、原因の分類と決定の後の review は `route-to-cause-owner.md` へ既に分かれている。
+  - 当てた変更 case「前例を根拠にする時の確かめを足す」（提案2）で直すのは、`round-trip.md` の「根拠にする前例を探す」だけ。重さの付け方、組の数、返事の振り分けは直さない。
+  - `SKILL.md` の reparent の手順は、固有の確かめ（一親、循環の禁止）と、親の status の同期を持つ。ただ、確かめの決まりは「scopeと親子関係」の節と共有しており、reparent の手順を直す変更は、親子の決まりの節も一緒に直す。分けると親子の決まりが二か所に分かれるため、候補にしない。
+- `visual-inspector`
+  - `SKILL.md` は、入力、repository 固有入力、実行手順、設計の見本を撮る依頼、Codex の受け渡し、禁止事項、手本の例を持つ。
+  - 当てた変更 case「撮影で押す操作が外へ書き込む時に差し替える工程を足す」（提案4）で直すのは、repository 固有入力の必要な節の一覧、実行手順の一段、手本の例への添え書きである。設計の見本を撮る依頼（app を起動しない）と Codex の受け渡しは直さない。直す三か所は、どれも動いている app を撮る一つの流れの部分であり、別の判断・状態・完了を持つ工程ではない。
+- `maintenance-plugin-context`（雛形）
+  - 当てた変更 case「`visual-inspector` の節に欄を一つ足す」で直すのは、雛形の `## visual-inspector` の下だけ。`SKILL.md` の「選択的読取」の表は `共通` の項目の表であり、consumer の節の中の欄を足しても直さない。
+
+## 設計時（論点21 の採用前、2026-12-31）
+
+論点21 の提案0 で、`facilitate-discussion` の `SKILL.md` の「実行経路」に、会話の要約の後に手順の file を読み直す時点を足す案（a）を推す前に当てた。比べる案には、`SKILL.md` に開く標準の一覧も書く案（b）がある。
+
+読んだ file（plugin repository の branch の写し。`SKILL.md` は 10.6.0 の install 先の写しと同じ）:
+
+- `SKILL.md`、`round-trip.md`、`iteration.md`、`route-to-cause-owner.md`、`resolve-discussion.md`、`read-discussion.md`、`record-recovery.md`、`templates/discussion_entry.md`、`templates/consideration-records/README.md`、`templates/proposal-sections/README.md`。`split-discussion.md` は一部だけを読んだ。
+- このうち `resolve-discussion.md`、`read-discussion.md`、`record-recovery.md`、`split-discussion.md`、`templates/consideration-records/README.md` は、2026-12-31 の会話の要約の前に読んだ。要約の後には、`SKILL.md`、`iteration.md`、`round-trip.md`（1〜205 行）、`route-to-cause-owner.md`、`templates/discussion_entry.md`、`templates/proposal-sections/README.md` を読み直した。
+
+結果: 候補なし。
+
+- 当てた変更 case「要約の後に手順の file を読み直す時点を足す」で直すのは、`SKILL.md` の「実行経路」の 136〜138 行の段落だけ。手順の file（`iteration.md`、`round-trip.md`）と、論点の選び方・決定の確定・記録の同期は直さない。
+- この時点を内部指示へ分けると、要約の後に、読み直す時点そのものが読めなくなる。要約の後も文脈に付くのは `SKILL.md` の本文だけである。分ければ入口の読む時点が欠けるため、候補にしない。
+- b の一覧は、手順の file が名指す標準の写しで、独立した判断・状態・完了を持つ工程ではない。切り出しの候補ではなく、論点21 の比べる基準2（一か所に書くか）で比べる。
+
+返却先: この作業の task-design（設計の記録 `.design-records/2026/202612/20261228-adopt-escalated-ui-precedent-and-capture-fixes/`）。
