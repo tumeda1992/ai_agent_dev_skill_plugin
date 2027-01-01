@@ -38,3 +38,6 @@
 - [論点34: 訂正から決まりを足す四つの手順の文面と、外れた手の記録への案内](task-design-discussion-31-35.md)
 - [論点35: hook と照らし役が外れた記録を、task-design の側のどこに、どの形で残すか](task-design-discussion-31-35.md)
 - [論点36: hook を作った元の問題（要る資料を開かずに書く）の次の版に、何を、どう確かめてから試すか](task-design-discussion-36-40.md)
+- [論点37: plan-commits の「既にある commit を書き換えない」を、push した commit に限るか](task-design-discussion-36-40.md)
+- [論点38: push と PR を作る場面の型と、push の承認を取る時点を、どこにどう書くか](task-design-discussion-36-40.md)
+- [論点39: 実行環境に止められた command の決まりを、禁止と一時止めで分けるか](task-design-discussion-36-40.md)
