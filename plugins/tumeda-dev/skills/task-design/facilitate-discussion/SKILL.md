@@ -45,28 +45,9 @@ consumer向けの固定result schemaは設けない。一つの論点でdecision
 
 ## 責務境界
 
-### このskillが所有するもの
-
-- discussion fileの解決、作成、継続利用
-- 論点の開始、提案、必要な認識合わせ、検証、feedback routing、決定
-- 論点の重さの判定、一往復で示す論点の組、まとめた返事の振り分け
-- 各proposalと決定のself-containedな保存
-- 議論履歴と現在状態の更新
-- 論点採番と親子validation
-- 委託されたテーマ内で前回保存後に生じた議論の検出と同期
-- chat上で合意済みになった議論の再合意なしでの保存
-- 記録漏れを事後検出した場合の議論の再構成
-- 認識齟齬または修正要求を、具体案の前に原因ownerへroutingすること
-- discussion decisionの即時反映後に行う、一回限りの`doc-enricher`提案review
-
-### consumerが所有するもの
-
-- 議論の起動条件
-- 議論対象とconsumer固有制約のcontext
-- discussion directoryの用意
-- 一つの論点ごとに返されたdecisionの適用先、適用方法、適用後の再評価と後続workflow
-
-consumerの適用先を `design.md` や `tasklist.md` に固定しない。
+このskillは議論の進め方だけを扱う。discussion fileの解決と記録、論点の開始・提案・応答・決定、論点の重さと一往復の組、採番と親子、記録の同期と回復、原因ownerへのrouting、決定の後のreviewである。
+議論を始める条件、議論の対象とconsumerの制約、議論の中身に固有の手順（提案の前に何を読むか、何と比べるか、どの標準を当てるか）、discussion directoryの用意、決定の適用、作業の範囲の判断は、consumerが持つ。
+扱う物・扱わない物の一覧と、扱わない物を扱いたくなった時の対処は[scope.md](scope.md)が持つ。このskillのfileへ中身を足す・直す前と、議論の中で扱わない物を使いたくなった時に、全文読む。
 
 ## 入力
 

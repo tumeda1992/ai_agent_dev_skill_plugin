@@ -75,3 +75,11 @@
 - 扱わない物の名前まで内部の file へ移すと、要約の後に `SKILL.md` の本文からそれが消える（論点21 の review と同じ理由）。a は名前を `SKILL.md` に残す形で、この点を満たす。
 
 返却先: この作業の task-design（設計の記録 `.design-records/2026/202612/20261228-adopt-escalated-ui-precedent-and-capture-fixes/`）。
+
+## 編集後（論点41 の適用、2027-01-01）
+
+対象: `facilitate-discussion/SKILL.md`（「責務境界」を要点と案内の三文にした）、`facilitate-discussion/scope.md`（新しい内部の file）。
+
+結果: 候補なし。設計時の review と同じく、`scope.md` は扱う物・扱わない物と対処を書く参照で、独立した判断・状態・完了条件を持つ工程ではない。扱わない物の名前は `SKILL.md` に残した。
+
+返却先: この作業の task-design（設計の記録 `.design-records/2026/202612/20261228-adopt-escalated-ui-precedent-and-capture-fixes/`）。
