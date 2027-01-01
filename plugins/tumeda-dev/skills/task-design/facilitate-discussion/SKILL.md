@@ -16,7 +16,6 @@ none/endedでは既存処理へ進む。
 通常の返信・内部file再読・think-throughの毎turn適用を定期取得へ変えない。
 同一sessionの登録・改訂結果は返却された更新を使い、通知されていない編集を常時検知できるとは扱わない。
 
-
 元作業directoryが未確定なら、取得不能をnoneにせず管理担当へ不足を返す。
 既存ownerによる命名・directory確定に必要な処理は続け、影響する暫定動作だけを待ちにする。
 元作業が確定した直後に取得し、先に対象の暫定動作を実行しない。
@@ -114,7 +113,6 @@ consumerの適用先を `design.md` や `tasklist.md` に固定しない。
 - 記録漏れへ事後に気づいた場合は、最終結論だけを追記しない。確認できる履歴から議論の変遷を再構成し、事後記録であることと確認不能な範囲を明示する。
 - 事後記述は書込み順序の修復であり、decisionの生成または合意の代替ではない。会話履歴から明示的な合意を確認できない提案は`決定`にせず、未決proposalとして保存する。変更済みの成果物を、合意があったことの証拠に使わない。
 
-
 ## 実行経路
 
 同じ実行者がこのhandler、本体、回復を実行する。別skill・agent・state正本へ委譲しない。
@@ -136,6 +134,9 @@ skill起動、論点選択、iterationを無前提な兄弟分岐として扱わ
 論点を立てた時、次に示す論点を選ぶ時、まとめた返事を受けた時に [round-trip.md](round-trip.md) 全文を読む。本体へ入る直前に [iteration.md](iteration.md) 全文を読む。回復対象を検出した時だけ [record-recovery.md](record-recovery.md) 全文を読む。入口を選ぶために回復fileの読取を要求しない。
 選んだdecisionが認識齟齬または修正要求を扱うと判定した時と、consumerが決定を即時反映した後に [route-to-cause-owner.md](route-to-cause-owner.md) 全文を読む。
 本体内の応答から次準備ではこの起動をやり直さない。必須fileが読めなければ対象・理由・未同期範囲を示して停止し、記憶や要約で代行しない。
+会話が要約された後に作業を続ける時は、その前に、続ける所の手順のfile（論点を選ぶ・組む所なら [round-trip.md](round-trip.md)、本体なら [iteration.md](iteration.md)）を全文読み直す。
+読み直した手順のうち、要約の前に通った工程が読む標準は、最後の要約の後に開いていなければ開き、作っている提案・記録・chatに当て直してから続ける。標準には、手順のfileが名指す標準と、consumerが渡したcontextが名指す標準を含む。
+要約の前に読んだ中身は、要約で文脈から落ちるためである。最後の要約の後に開いた標準は、開き直さない。
 
 ### 書込対象を範囲限定する
 
@@ -211,7 +212,6 @@ Dは解決済みdiscussion basename全体（拡張子も保持）、Nはdiscussi
 読むだけでは移行しない。
 既に分割済みなら同fileの「分割済み記録を更新する」へ進み、単一からの移行を再試行しない。
 同じownerが全工程を実行し、helperへ意味判断・正本選択・修復を委ねない。
-
 
 ## 対象論点を選ぶ
 
@@ -401,7 +401,6 @@ templateの`再開条件`は、[再開条件](templates/discussion_entry.md#再�
 1. scope外であることを確定したeventまたはevidenceと理由を、評価対象proposalのfeedback欄が空ならその欄へ保存する。すでにfeedback確定済みなら上書きせず、`templates/discussion_entry.md`のiteration以下と`templates/discussion_entry.md#提案本文`の骨子の新しいiterationへ取下げ判断とその背景・結果を保存する。
 2. 現在の`決定`を、取下げと終了が分かる内容へ局所更新する。
 3. 未決child集合が変わる場合だけparent statusを同期し、chatで取下げ理由を具体的に示す。
-
 
 ## 返却前に記録を同期する
 
