@@ -61,3 +61,17 @@
 - facilitate-discussion に足したのは、渡された文書を読む時点と、記録の冒頭の節に書く入力だけで、独立した判断・状態・完了条件を持つ工程ではない。
 
 返却先: この作業の task-design（設計の記録 `.design-records/2026/202612/20261228-adopt-escalated-ui-precedent-and-capture-fixes/`）。
+
+## 設計時（論点41 の採用前、2027-01-01）
+
+論点41 の提案0 で、`facilitate-discussion` の `SKILL.md` の「責務境界」の一覧を新しい内部の file（`scope.md`、仮の名前）へ移し、扱わない物と対処を足す案（a）を推す前に当てた。比べる案には、file を作らず `SKILL.md` の節を書き換える案（b）がある。
+
+読んだ file: `SKILL.md`、`iteration.md`、`route-to-cause-owner.md`、`templates/discussion_entry.md`（いずれも 2027-01-01 の会話の要約の後に読んだ）。`read-discussion.md`、`resolve-discussion.md`、`split-discussion.md`（一部）、`record-recovery.md` は、前の回の review（2026-12-31）の後に変わっていないことを git の履歴で確かめ、その時の読み取りを使った。`round-trip.md` は、その後に論点20・22・24 の commit（`e9a9fb1`、`32b821b`、`427f7d0`）で変わったため、その差分（hook を指す三文の削除、示す論点の名指し方の四文、前の決定の節の一文の書き換え）を読んだ。どれも既にある節の中の文で、工程を足していない。
+
+結果: 候補なし。
+
+- 扱う物・扱わない物の一覧は、独立した判断・状態・完了条件を持つ工程ではなく、この skill の範囲を書く参照である。分けても、入口の gate・状態・返却は欠けない。
+- 当てた変更 case「使う側が持つ物を一つ足す」で直すのは、`scope.md` の表の一行と、`SKILL.md` の「責務境界」の要点の一語である。手順の file は直さない。
+- 扱わない物の名前まで内部の file へ移すと、要約の後に `SKILL.md` の本文からそれが消える（論点21 の review と同じ理由）。a は名前を `SKILL.md` に残す形で、この点を満たす。
+
+返却先: この作業の task-design（設計の記録 `.design-records/2026/202612/20261228-adopt-escalated-ui-precedent-and-capture-fixes/`）。
