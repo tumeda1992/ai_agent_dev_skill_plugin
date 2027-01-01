@@ -184,57 +184,6 @@ const skillPath = (relativePath) => {
     if (!skillGroupNames.includes(group)) failures.push(`${pluginRoot}/.claude-plugin/plugin.json: skillsの ./skills/${group}/ に対応する群が無い`);
   }
 }
-// hook は Claude Code だけで動かす。設定は plugin.json の hooks が名指す file に置き、Codex が既定で読む hooks/hooks.json は置かない。
-{
-  const claudeManifest = JSON.parse(readFileSync(resolve(root, pluginRoot, ".claude-plugin/plugin.json"), "utf8"));
-  if (typeof claudeManifest.hooks !== "string") failures.push(`${pluginRoot}/.claude-plugin/plugin.json: hooks が hook の設定 file を名指していない`);
-  else if (!existsSync(resolve(root, pluginRoot, claudeManifest.hooks))) failures.push(`${pluginRoot}/.claude-plugin/plugin.json: hooks が名指す ${claudeManifest.hooks} が無い`);
-  if (existsSync(resolve(root, pluginRoot, "hooks/hooks.json"))) failures.push(`${pluginRoot}/hooks/hooks.json: Codex が既定で読むため置かない。hook の設定は plugin.json の hooks が名指す file に置く`);
-}
-// hook の説明の file と、hook の script と、決まりの file の対応（項目の一対一、link 先の file と見出し、決まりのそばの戻る一行）。
-{
-  const guidePath = `${pluginRoot}/hooks/validate-topic-presentation.md`;
-  const guideText = existsSync(resolve(root, guidePath)) ? readFileSync(resolve(root, guidePath), "utf8") : "";
-  const { CHECK_ITEM_NAMES } = await import(pathToFileURL(resolve(root, pluginRoot, "hooks/validate-topic-presentation.mjs")).href);
-  const guideLines = guideText.split(/\r?\n/u);
-  const tableStart = guideLines.findIndex((line, index) => index > guideLines.findIndex((l) => l.trim() === "## 項目の一覧") && line.startsWith("|"));
-  const tableRows = [];
-  for (let i = tableStart; i >= 0 && i < guideLines.length && guideLines[i].startsWith("|"); i++) {
-    const cells = guideLines[i].trim().replace(/^\||\|$/gu, "").split("|").map((cell) => cell.trim());
-    if (!cells.every((cell) => /^:?-{2,}:?$/u.test(cell))) tableRows.push(cells);
-  }
-  const guideItems = tableRows.slice(1).map((cells) => cells[0]);
-  if (JSON.stringify([...guideItems].sort()) !== JSON.stringify([...CHECK_ITEM_NAMES].sort())) {
-    failures.push(`${guidePath}: 「項目の一覧」の項目 [${guideItems.join("、")}] が、script の CHECK_ITEM_NAMES [${CHECK_ITEM_NAMES.join("、")}] と一対一でない`);
-  }
-  const githubAnchor = (title) => title.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, "").trim().replace(/\s/gu, "-");
-  for (const cells of tableRows.slice(1)) {
-    for (const match of (cells[2] ?? "").matchAll(/\]\(([^)#]+)(?:#([^)]*))?\)/gu)) {
-      const target = resolve(root, dirname(guidePath), match[1]);
-      const display = relative(root, target);
-      if (!existsSync(target)) { failures.push(`${guidePath}: 項目「${cells[0]}」の link 先 ${display} が無い`); continue; }
-      const targetText = readFileSync(target, "utf8");
-      let scope = targetText;
-      if (match[2]) {
-        let fence = false;
-        const sections = [];
-        const lines = targetText.split(/\r?\n/u);
-        lines.forEach((line, index) => {
-          if (/^\s*(```|~~~)/u.test(line)) fence = !fence;
-          const heading = !fence && /^(#{1,6})\s+(.*?)\s*$/u.exec(line);
-          if (heading) sections.push({ anchor: githubAnchor(heading[2]), depth: heading[1].length, index });
-        });
-        const wanted = decodeURIComponent(match[2]);
-        const at = sections.findIndex((section) => section.anchor === wanted);
-        if (at < 0) { failures.push(`${guidePath}: 項目「${cells[0]}」の link 先 ${display} に見出し #${match[2]} が無い`); continue; }
-        const next = sections.find((section, i) => i > at && section.depth <= sections[at].depth);
-        scope = lines.slice(sections[at].index, next ? next.index : lines.length).join("\n");
-      }
-      const back = scope.split(/\r?\n/u).some((line) => line.includes("validate-topic-presentation.md") && line.includes("hook"));
-      if (!back) failures.push(`${display}: ${match[2] ? `見出し #${match[2]} の節に、` : ""}hook の説明（hooks/validate-topic-presentation.md）へ戻る一行が無い（項目「${cells[0]}」の決まり）`);
-    }
-  }
-}
 const docPath = (relativePath) => `${pluginRoot}/docs/${relativePath}`;
 // file から file への相対 link。skill の群を組み直しても、検査の文字列を直さずに済む。
 const relativeLink = (from, to) => relative(dirname(from), to);
@@ -1733,8 +1682,6 @@ const temporaryOverrides = skillPath("maintenance-plugin-context/temporary-overr
 const overrideTemplate = skillPath("maintenance-plugin-context/templates/temporary-override.md");
 const discussionHelper = skillPath("facilitate-discussion/scripts/inspect-discussion.mjs");
 const discussionHelperTest = skillPath("facilitate-discussion/scripts/inspect-discussion.test.mjs");
-for (const hookFile of ["claude-code.json", "validate-topic-presentation.mjs", "validate-topic-presentation.test.mjs", "validate-topic-presentation.md"]) requireExists(`${pluginRoot}/hooks/${hookFile}`);
-requireText(skillPath("facilitate-discussion/SKILL.md"), "論点を示すchatは、応答の終わりにpluginのhookが照らす。止められたら[`hooks/validate-topic-presentation.md`](../../../hooks/validate-topic-presentation.md)の「止められた時の直し方」を読み、答え直す。");
 const pastDecisionsScript = skillPath("facilitate-discussion/scripts/search-past-decisions.mjs");
 const pastDecisionsTest = skillPath("facilitate-discussion/scripts/search-past-decisions.test.mjs");
 const newFunctionalFiles = [pastDecisionsScript, pastDecisionsTest, discussionResolve, discussionRead, discussionSplit, discussionRoundTrip, pendingEscalations, pendingTemplate, temporaryOverrides, overrideTemplate, discussionHelper, discussionHelperTest];

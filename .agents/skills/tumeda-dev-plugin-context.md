@@ -27,7 +27,6 @@
 | `plugins/tumeda-dev/docs/common_standard/function_migration_policy.md` | 機能・仕様の移行で意味を全量保存する、複数の群に効く規範 | file分割、owner変更、skill間・plugin間移植の時 |
 | `plugins/tumeda-dev/docs/common_standard/content_placement_policy.md` | 名前の付いたもの（file、module、skill、文書の見出し）へ中身を足す時と、中身の置き場を選ぶ時に、足す中身が置き場の範囲に入るかを確かめる、複数の群に効く規範 | 既存の文書・module・skillへ中身を足す時、置き場所を選ぶ時（`doc-enricher`の手順6を含む） |
 | `plugins/tumeda-dev/docs/agent_execution_standards/` | AI agentに特有の詰まり方への対処 | 実行許可でcommandを止められた時、クラウド環境への接続が失われた時 |
-| `plugins/tumeda-dev/hooks/validate-topic-presentation.md` | 論点を示す chat を照らす Stop の hook の、照らす項目、止められた時の直し方、項目を足す時の手順 | hook に止められた時。hook の項目や設定を足す・直す時 |
 | `plugins/tumeda-dev/skills/plugin-maintenance/import-into-plugin/SKILL.md` | 他repositoryとの移植・追随・逆輸入の規約 | 他repositoryから移植してpluginを育てる時に、`import-into-plugin` skillとして起動する（`AGENTS.md` も指す） |
 | 各skill directoryの `SKILL.md` | そのskillの実行手順とownership | そのskillを起動した時 |
 | 各skill directoryの内部指示（`SKILL.md` から辿る `*.md`） | `SKILL.md` がそのfileへ割り当てた工程 | `SKILL.md` の実行経路がそのfileを読むよう指示した時 |
@@ -166,8 +165,6 @@
   - repository rootで実行する。Node標準のtest runnerで、締めくくりの表と議論の記録の応答を照らす `validate-wrap-up-review.mjs` を自己testする。成功時は全testが `pass` になる。
 - `node --test plugins/tumeda-dev/skills/task-design/facilitate-discussion/scripts/search-past-decisions.test.mjs`
   - repository rootで実行する。Node標準のtest runnerで、前の決定を引く `search-past-decisions.mjs` を自己testする。成功時は全testが `pass` になる。
-- `node --test plugins/tumeda-dev/hooks/validate-topic-presentation.test.mjs`
-  - repository rootで実行する。Node標準のtest runnerで、論点を示すchatを照らすStop hookの `validate-topic-presentation.mjs` を、一時directoryの議論の記録とsessionの記録で自己testする。成功時は全testが `pass` になる。
 - `node --test scripts/verification/test-cloud-environment-recovery.mjs`
   - 環境外の監視・待機通知・復帰probeを、状態APIのmockと一時Git repositoryで検証する。実環境の停止は行わない。
 
