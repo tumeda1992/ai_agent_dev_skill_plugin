@@ -6,6 +6,12 @@
 
 - plugin（tumeda-dev）の `docs/development_standards/development_flow/comparison_with_existing.md`
 
+## 提案を示す前に当てる物
+
+渡したconsumer: task-design
+
+- plugin（tumeda-dev）の `docs/development_standards/development_flow/proposal_self_review.md`
+
 ## 論点一覧
 
 - [論点1: 提案1（操作の近道が別の意図で押される場面を数える問い）を足すか、どこに足すか](task-design-discussion-1-5.md)

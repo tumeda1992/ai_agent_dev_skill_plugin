@@ -168,7 +168,7 @@ c は重くする恐れの一番大きい行を外すが、この作業で利用
 
 ## 論点32: 案がすることの種類ごとの表の置き場と名前
 
-**ステータス:** 応答待ち
+**ステータス:** 決定
 
 **親論点:** 論点30
 
@@ -331,6 +331,43 @@ task-design は、この file を「提案を示す前に当てる物」とし�
 - 操作フローではないため、カタログの「処理の流れ」には当たらない。
 
 #### 提案0へのフィードバック（論点32）
+
+**結果:** 合意（a）。論点32 提案0 と論点4 提案0 をまとめて示した往復で、全部への合意として「ok」と答えられた
+
+> ok
+
+### 決定（論点32）
+
+案がすることの種類ごとの表（論点31）の file は、plugin の `docs/development_standards/development_flow/proposal_self_review.md` に置く。
+file の一行目の見出しは「提案を示す前の自己レビュー」にする。
+
+変更集合:
+
+- `docs/development_standards/development_flow/proposal_self_review.md` を新しく作る。
+  中身は、論点31 の決定の行の名前・指す所・当て方の二文と、論点44 の決定の渡し方のとおりに書く。
+  表の中の path は、この file からの相対の link にする。
+- `docs/development_standards/README.md` の `development_flow/` の一覧に、「[proposal_self_review.md](./development_flow/proposal_self_review.md) — 答えを待つ提案を示す前に、書き手が当てる問いを、案がすることの種類ごとに並べた表。」を足す。
+  同じ README の、配下の file の数と量の段落を 41 file に直し、`development_flow/` の並びに `proposal_self_review` を足す。
+- task-design の `SKILL.md` の §4 の「`facilitate-discussion`へ渡す設計context」に、「提案を書く前に読む物」の行の後へ、この file を「提案を示す前に当てる物」として渡す行を足す（論点44 で場所を待っていた変更）。
+- この作業の議論の記録の索引に、節 `## 提案を示す前に当てる物` を置き、この file を書く（同じく論点44 で待っていた変更）。
+
+選んだ理由:
+
+- 置き場は、前の作業（20261227-adopt-escalated-chat-check-hook-and-presentation-fixes）の論点3 の決定に倣う。
+  その作業は、task-design が facilitate-discussion へ渡し、実装の後の feedback の議論でも使うカタログを、開発の標準の `development_flow/` に置いた。
+  表も同じ使われ方をし、開発の file（`work_scope.md`、`comparison_with_existing.md`）を指す行を持つ。
+- 名前は、前の作業の論点27 の決定に倣う。並びの file と同じく、受け持つ判断を snake_case の名詞句で名指す。
+- 採らなかった置き場:
+  - task-design の中: task-design の外の議論（実装の後の feedback の議論）で渡す分が、task-design の受け持つ範囲から外れる。
+  - facilitate-discussion の中: 論点41 の決定（facilitate-discussion は議論の進め方だけを持つ）に反する。
+  - 思考の標準: 表は開発の file を指す行を持つ。
+- 採らなかった名前:
+  - `proposal_checklist.md`: 全ての行を順に確かめる一覧と読める。表は、案がすることに当たる行だけを選んで当てる。
+  - `self_review.md`: 何を見直すかが読めない。
+
+判断の材料として示したもの。合意していない: 提案0 に載せた file の中身の下書き（冒頭の説明、当て方、二つの表）。
+行の名前・指す所・当て方は論点31 の決定、渡し方は論点44 の決定が持つ。
+下書きの表は行の名前を縮めて書いていたため、作る file には論点31 の決定の行の名前をそのまま書く。
 
 ## 論点33: 論点を示すまでに当てうる 15 file の失敗例 42 個を、表の行へ振り分ける形
 

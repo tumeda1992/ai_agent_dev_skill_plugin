@@ -101,3 +101,15 @@
 結果: 候補なし。足した工程は、示す前の保存と同期（`iteration.md` の「保存した回を提示可能にする」）の一部で、独自の状態も完了条件も持たない。何を当てるか、どう当てるかは使う側の file が持つため、表を直す変更（行を足す等）は facilitate-discussion の file を直さない。出力の欄の名前を変える変更 case では、`SKILL.md`・`iteration.md`・`read-discussion.md`・script と test を直す。これは script の出力を名指す所を直すだけで、ほかの処理を直す必要は出ない。
 
 返却先: この作業の task-design（設計の記録 `.design-records/2026/202612/20261228-adopt-escalated-ui-precedent-and-capture-fixes/`）。
+
+## 編集後（論点32 の適用、2027-01-01）
+
+対象: task-design の `SKILL.md` の §4 の「`facilitate-discussion`へ渡す設計context」に、表の file（`docs/development_standards/development_flow/proposal_self_review.md`）を「提案を示す前に当てる物」として渡す一行を足した。
+
+読んだ file: `SKILL.md` の §4 の「`facilitate-discussion`へ渡す設計context」の節の全体と、`SKILL.md` の節の構成。
+ほかの内部の file（`tasklist-design.md`、`roadmap-design.md`、`wrap-up.md`、`work-handoff-contracts.md`、`codex-design-process.md`、`prevent-recurring-corrections.md`）は、今回変えず、足した一行から呼ばれない。
+
+結果: 候補なし。足した行は、渡す context の箇条の一つで、「提案を書く前に読む物」の行と同じ形であり、独立した判断・状態・完了条件を持つ工程を足していない。
+表の行を足す・直す変更 case では、表の file だけを直し、task-design の `SKILL.md` は直さない。表の file を移す・名前を変える変更 case では、この一行の link と path だけを直す。
+
+返却先: この作業の task-design（設計の記録 `.design-records/2026/202612/20261228-adopt-escalated-ui-precedent-and-capture-fixes/`）。
