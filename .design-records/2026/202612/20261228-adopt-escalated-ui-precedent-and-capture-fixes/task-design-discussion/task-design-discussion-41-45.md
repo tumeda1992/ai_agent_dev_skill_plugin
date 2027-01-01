@@ -180,7 +180,7 @@ facilitate-discussion が扱う物・扱わない物と、扱わない物を扱�
 
 ## 論点42: facilitate-discussion が扱う物・扱わない物を書いた file の名前（今は `scope.md`）を、どうするか
 
-**ステータス:** 調査中
+**ステータス:** 応答待ち
 
 **親論点:** 論点41
 
@@ -189,6 +189,57 @@ facilitate-discussion が扱う物・扱わない物と、扱わない物を扱�
 **重さ:** まとめて考える（利用者の前提への依存 中: 名前の候補から選ぶのは、利用者の読み方で変わりうる。他は小: 名前を変えても、直すのは file の名前と `SKILL.md` の案内の一行である。判定した回: イテレーション0）
 
 ### イテレーション0（論点42）: 名前がぶつかる所を確かめ、名前の案を作る
+
+#### 提案0（論点42）
+
+##### 何が困るか
+
+論点41 で作った `skills/task-design/facilitate-discussion/scope.md` は、この skill が扱う物・扱わない物と、扱わない物を扱いたくなった時の対処を書いた file である。
+中身は、扱う物の 11 項目、扱わない物と対処の表の 6 行、論点36 の失敗例、判断の問いである。
+`SKILL.md` の「責務境界」の節が、この file へ案内している。
+
+同じ skill の中で、scope は「議論の範囲」（その論点が今の議論の目的に入るか）の意味で使われている。
+`SKILL.md` の見出し「scopeと親子関係」「scope外の既存論点を取り下げる」、本文の「discussion scope外」「委託scope」、`iteration.md` の「scope外」「decision scope」等である。
+
+facilitate-discussion を進める人は、議論の中で出た事柄を扱うかを決める時に、「scopeと親子関係」と `scope.md` の両方を読む。
+同じ人が同じ場面で、同じ語の違う意味に出会う。
+例えば、「scope外の既存論点を取り下げる」を読んだ人は、`scope.md` を、論点を取り下げる範囲の決まりと読みうる。
+
+##### 案
+
+- a. （推奨）`responsibility-boundary.md` に改める
+- b. `scope.md` のまま
+
+##### 比べる基準
+
+| 基準 | a. `responsibility-boundary.md` | b. `scope.md` |
+| --- | --- | --- |
+| 1. 名前が file の中身に合うか | 合う | 合う |
+| 2. 同じ読み手が同じ場面で出会う語と、意味がぶつからないか | ぶつからない | 「議論の範囲」の scope とぶつかる |
+| 3. `SKILL.md` の節から辿れ、同じ directory の並びに合うか | 節「責務境界」と同じ語で辿れる | 節の名前と対応しない |
+
+- 1 は、名前を問う論点の基準である。中身は、利用者の言う「このスキルで扱うもの、扱わないものを説明するファイル」「扱わない場合にどう対処するかも含めて」（論点41 の起点）である。
+- 2 は `naming/core.md` の「表現が同じでも、名前空間が違えば別の意味を持つ」、3 は `naming/file.md` の「同階層の存在と足並みを揃える」の基準である。
+- a の「責務境界」は、plugin の中で、skill の受け持ちの境の意味で既に使われている。facilitate-discussion、name-work-directory、escalate-plugin-skill-fix の `SKILL.md` の見出しである。
+  - `naming/core.md` は、意味が同じなら確立した語を使い、別の語を作らないと定める。
+- 前の作業にも、名前に scope を使う候補を退けた決定がある。置き場の規範の file の名前で、`promised_scope_policy.md` を「何の約束の範囲か名前だけでは分からない」として退けた（`.design-records/2026/202612/20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/` の論点24）。
+
+##### a で変わる物
+
+| 対象 | 変更 |
+| --- | --- |
+| `skills/task-design/facilitate-discussion/scope.md` | `responsibility-boundary.md` へ名前を変える。中身は変えない |
+| 同じ skill の `SKILL.md` の「責務境界」の案内の一行 | link を `[responsibility-boundary.md](responsibility-boundary.md)` へ変える |
+| この作業の `design.md` の「（付録）変更の実行区分」の論点41 の行 | file の名前を変え、名前は論点42 で決めたと書く |
+
+- validator と他の file は、`scope.md` を指していない。
+- この作業の議論の記録（論点41・42 の過去の回）は書き換えない。
+
+##### 既にある同じ種類の物と比べた結果
+
+| 新しい物 | 比べた既にある物 | 名前 | 消し方 | 置いた理由 |
+| --- | --- | --- | --- | --- |
+| `responsibility-boundary.md` | 同じ directory の `route-to-cause-owner.md`、`split-discussion.md`、`record-recovery.md` 等 | 同じ（`SKILL.md` の工程や節の名前を英語にした kebab-case。`route-to-cause-owner.md` は「認識齟齬を原因ownerへ戻す」） | 同じ（`SKILL.md` の案内の行と一緒に消す） | 同じ（`SKILL.md` の節の詳細を持ち、その節から案内される） |
 
 #### 検討記録（論点42・イテレーション0）
 
@@ -212,9 +263,52 @@ facilitate-discussion の中では、scope を「議論の範囲（その論点�
 名前の案は次の回で作る。
 控えておく候補は、`SKILL.md` の見出しに合わせた `responsibility-boundary.md` と、使う側との境を名指す `boundary-with-consumers.md` である。
 
+##### 過去の作業の決定（script で探した結果）
+
+論点を立てた時に走らせていなかったため、案を作るこの回で走らせた。
+
+- 探した語: facilitate-discussion、file、名前、scope、md
+- 当たった件数: 446 件
+- `.design-records/2026/202612/20261219-adopt-escalated-discussion-process-fixes/task-design-discussion.md` の論点1「`facilitate-discussion` の原因の分類から決定の後の review までを、今の作業で同じ skill の内部指示へ切り出すか（skill-update-review の候補）」: 使う（facilitate-discussion の内部指示の file を、`SKILL.md` の節「認識齟齬を原因ownerへ戻す」を英語にして `route-to-cause-owner.md` と名付けた前例。名前は同じ作業の論点9 で決めた）
+- `.design-records/2026/202612/20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/task-design-discussion/task-design-discussion-21-25.md` の論点23「名前と関係しない判断に naming/core.md へ頼っていることを、どう扱うか」: 関係しない（命名の標準を名前以外の判断に使うことの扱いで、名前の決め方ではない）
+- `.design-records/2026/202610/20261027-adopt-escalated-design-process-improvements/task-design-discussion.md` の論点2「その場で気付いた不備を拾うか切り出すかの基準と、対になる scope の判定を、どこに置き、どの経路から当てるか」: 関係しない（作業の範囲の判定の置き場で、この skill の file の名前ではない）
+- `.design-records/2026/202612/20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/task-design-discussion/task-design-discussion-21-25.md` の論点24「置き場の範囲を照らす規範の file の名前」: 使う（`promised_scope_policy.md` を「何の約束の範囲か名前だけでは分からない」として退け、同じ directory の並びと語尾を揃えて名付けた前例）
+- `.design-records/2026/202612/20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/task-design-discussion/task-design-discussion-26-30.md` の論点27「カタログの file の名前」: 使う（初めて読む人がどう予想するかと、同じ directory の並びの形で名前を決めた前例）
+- `.design-records/2026/202612/20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/task-design-discussion/task-design-discussion-1-5.md` の論点2「hook に止められた時の直し方と、hook が照らす項目の一覧を、facilitate-discussion の新しい内部指示に分けるか」: 関係しない（内部指示に分けるかの判断で、名前ではない。hook は論点20 で消した）
+- `.design-records/2026/202611/20261122-redefine-steering-role-and-naming/task-design-discussion/task-design-discussion-11-15.md` の論点12「締めくくりの確認とplan無しの公開を、task-designの内部指示のfileへ分けるか」: 関係しない（内部指示の file へ分けるかの判断で、名前ではない）
+- `.design-records/2026/202610/20261027-adopt-escalated-design-process-improvements/task-design-discussion.md` の論点4「`validate-plugin` が今の既定 branch でも失敗している 4 件を、今の作業で拾うか」: 関係しない（validator の失敗の扱い）
+- `.design-records/2026/202612/20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/task-design-discussion/task-design-discussion-11-15.md` の論点14「データの例の型と、仮の名前の決まりの文面と、型の一覧を開いたかの照らし方」: 関係しない（仮の名前の示し方で、file の名前の決め方ではない）
+- `.design-records/2026/202611/20261115-replace-english-jargon-in-outcome-sections/task-design-discussion.md` の論点5「design.md・roadmap.mdのテンプレートの見出し・labelをどう言い換えるか」: 関係しない（雛形の見出しの言い換え）
+
+##### 名前の候補を、命名の標準に当てる
+
+控えていた二つの候補（`responsibility-boundary.md`、`boundary-with-consumers.md`）を、`naming/core.md` と `naming/file.md` に当てた。
+
+- 名前空間: facilitate-discussion を進める人は、議論の中で出た事柄を扱うかを決める時に、`SKILL.md` の「scopeと親子関係」と `scope.md` の両方を読む。
+  - 同じ読み手が同じ場面で出会うため、同じ名前空間にある。意味は違う（議論の範囲と、skill の受け持ちの境）。`naming/core.md` のとおり、別の名前にする。
+- 確立した語: plugin の中で「責務境界」は、skill の受け持ちの境の意味で、三つの skill の `SKILL.md` の見出しに使われている（facilitate-discussion、name-work-directory、escalate-plugin-skill-fix）。
+  - file の中身と意味が同じため、この語を使う。
+  - `boundary-with-consumers.md` は、同じ意味に別の語を作ることになるため、案にしない。
+- 同じ directory の並び: 他の file は、`SKILL.md` の工程や節の詳細を持ち、その名前を英語の kebab-case にした名前を持つ（`route-to-cause-owner.md` は「認識齟齬を原因ownerへ戻す」）。
+  - `responsibility-boundary.md` は `SKILL.md` の「責務境界」の詳細であり、並びに合う。
+- 直上の directory: `facilitate-discussion/responsibility-boundary.md` と読み、「facilitate-discussion の責務境界」として意味が通る。
+
+##### 案に出る名前と、比べた既にある物
+
+| 名前 | 何の名前か | 比べるために読んだ既にある物 | 読んだ回 |
+| --- | --- | --- | --- |
+| `responsibility-boundary.md` | 新しい名前 | `naming/core.md`、`naming/file.md`、facilitate-discussion の directory の file の並び、三つの skill の `SKILL.md` の「責務境界」の見出し | 今回 |
+| facilitate-discussion の `SKILL.md` の「責務境界」の案内の一行 | 既にある置き場（使い方を変える） | 論点41 の決定で書いた一行（commit `69e7690`） | 論点41 の決定の記録 |
+
+##### その論点の決定で変わる design.md の節
+
+「（付録）変更の実行区分」の論点41 の行（file の名前）。
+
+#### 提案0へのフィードバック（論点42）
+
 ## 論点43: 要約の後に起動済みの skill を起動し直させる hook の file の名前
 
-**ステータス:** 依存先待ち
+**ステータス:** 決定
 
 **親論点:** 論点40
 
@@ -223,3 +317,7 @@ facilitate-discussion の中では、scope を「議論の範囲（その論点�
 **重さ:** 確かめるだけ（論点を立てた時に判定。案を作る時に判定し直す。消した hook の名前の並び（動きを表す英語の kebab-case）に倣え、名前を変えても直すのは hook の 4 file と、設定・validator・README・context の参照である）
 
 **依存先:** 論点40（hook を作る案（提案0 の a か c）に決まれば、名前の案を作る。hook を作らない案（b）に決まれば取り下げる）
+
+### 決定（論点43）
+
+取り下げる。依存先の論点40 が、hook を作らない形（提案0 の b）に決まったため（依存先の行のとおり）。
