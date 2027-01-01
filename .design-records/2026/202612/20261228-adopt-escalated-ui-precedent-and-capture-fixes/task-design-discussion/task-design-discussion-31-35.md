@@ -205,7 +205,7 @@ c は重くする恐れの一番大きい行を外すが、この作業で利用
 ```markdown
 # 提案を示す前の自己レビュー
 
-開発の進め方のうち、答えを待つ提案を利用者へ示す前に、書き手が自分の提案に当てる問いを、案がすることの種類ごとに引く表である。
+開発の進め方のうち、答えを待つ提案を利用者へ示す前に、書き手が自分の提案に当てる問いを、案がすることの種類ごとに並べた表である。
 表の各行は、既にある file の問いを指す。問いの中身は、指した先の file が持つ。
 task-design は、この file を「提案を示す前に当てる物」として facilitate-discussion へ渡す。議論の記録の check は、応答待ちの論点がある時に、この file の全文を出す。
 
@@ -242,7 +242,7 @@ task-design は、この file を「提案を示す前に当てる物」とし�
 | file | 変えること |
 | --- | --- |
 | `docs/development_standards/development_flow/proposal_self_review.md` | 新しく作る。中身は上の材料 |
-| `docs/development_standards/README.md` | `development_flow/` の一覧に「[proposal_self_review.md](./development_flow/proposal_self_review.md) — 答えを待つ提案を示す前に、書き手が当てる問いを、案がすることの種類ごとに引く表。」を足す。配下の file の数と量の段落を 41 file に直す |
+| `docs/development_standards/README.md` | `development_flow/` の一覧に「[proposal_self_review.md](./development_flow/proposal_self_review.md) — 答えを待つ提案を示す前に、書き手が当てる問いを、案がすることの種類ごとに並べた表。」を足す。配下の file の数と量の段落を 41 file に直す |
 | `skills/task-design/task-design/SKILL.md` の §4 の「`facilitate-discussion`へ渡す設計context」 | 「提案を書く前に読む物」の行の後に、「「提案を示す前に当てる物」として、`proposal_self_review.md`」の行を足す（論点44 の決定で、表の path を待っていた変更） |
 | この作業の議論の記録の索引 | 節 `## 提案を示す前に当てる物` を置き、この file を書く（同じく論点44 で待っていた変更） |
 
