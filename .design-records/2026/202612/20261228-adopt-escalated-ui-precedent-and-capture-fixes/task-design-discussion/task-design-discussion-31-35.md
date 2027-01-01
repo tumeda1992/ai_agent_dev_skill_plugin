@@ -167,13 +167,169 @@ c は重くする恐れの一番大きい行を外すが、この作業で利用
 
 ## 論点32: 案がすることの種類ごとの表の置き場と名前
 
-**ステータス:** 調査中
+**ステータス:** 応答待ち
 
 **親論点:** 論点30
 
 **種別:** TBDヒアリング
 
-**重さ:** まとめて考える（波及 中: 論点33・34 の決定と、論点44 で議論の記録の節に書く path が、表の path を指す。他は小。論点44 を分けた時に判定。案を作る時に判定し直す）
+**重さ:** まとめて考える（波及 中: 論点33・34 の案と、論点44 で待っていた二つの変更が、表の file の path を指す。確かめる手間・利用者の前提への依存・戻しにくさは小。置き場と名前は、前の作業の決定（カタログの置き場と名前）に倣って導ける。判定した回: イテレーション0）
+
+### イテレーション0（論点32）: 表の file の置き場と名前を決める
+
+#### 提案0（論点32）
+
+##### 何が困るか
+
+論点31 で、案がすることの種類ごとの表の中身（七つの行と、どの案にも当てる三行、当て方の二文）を決めた。
+論点44 で、task-design が表の file を「提案を示す前に当てる物」として facilitate-discussion へ渡し、議論の記録の check が、応答待ちの論点がある時にその file の全文を出すと決めた。
+表の file をどこに置き、何と名付けるかが決まっていない。
+決まるまで、task-design が表を渡す一行も、この作業の索引の節 `## 提案を示す前に当てる物` も書けない。
+
+##### a. （仮決め）`docs/development_standards/development_flow/proposal_self_review.md` に置き、開発の標準の索引に一行足す
+
+- 置き場: plugin の `docs/development_standards/development_flow/`。
+- file の名前: `proposal_self_review.md`。一行目の見出しは「提案を示す前の自己レビュー」。
+- `docs/development_standards/README.md` の `development_flow/` の一覧に一行足す。同じ README の、配下の file の数と量の段落（「現在は 40 file・約 190KB である」）を 41 file に直し、`development_flow/` の並びに `proposal_self_review` を足す。
+- 置き場の根拠: 前の作業（20261227-adopt-escalated-chat-check-hook-and-presentation-fixes）の論点3 の決定。
+  - task-design が facilitate-discussion へ渡すカタログを、開発の標準の `development_flow/` に置いた。中身が開発で作る物についての知識で、`development_flow/` が開発の進め方を受け持つためである。
+  - task-design の内部の file に置かなかったのは、カタログを実装の後の feedback の議論（task-design の外）でも使うためである。
+  - 表も、task-design が渡し、提案を示す議論（設計の議論と、実装の後の feedback の議論）で使う。行は開発の file（`work_scope.md`、`comparison_with_existing.md`）も指す。
+- 名前の根拠: 前の作業の論点27 の決定（カタログを `comparison_with_existing.md` と名付けた）。
+  - 同じ directory の file（`work_scope.md`、`build_depth.md`、`comparison_with_existing.md` 等）は、受け持つ判断を snake_case の名詞句で名指す。
+  - `development_flow/proposal_self_review` は「開発の進め方のうち、提案の自己レビュー」と読め、中身（提案を示す前に書き手が当てる問いの索引）と合う。
+  - 名前から読めないのは、表が案がすることの種類ごとに分かれていることだけである。カタログの名前も、種類ごとの表であることは名前から読めない。
+
+置く file の中身（判断の材料。合意を求めるのは置き場と名前で、行と当て方は論点31 の決定、渡し方は論点44 の決定のとおりに書く）:
+
+```markdown
+# 提案を示す前の自己レビュー
+
+開発の進め方のうち、答えを待つ提案を利用者へ示す前に、書き手が自分の提案に当てる問いを、案がすることの種類ごとに引く表である。
+表の各行は、既にある file の問いを指す。問いの中身は、指した先の file が持つ。
+task-design は、この file を「提案を示す前に当てる物」として facilitate-discussion へ渡す。議論の記録の check は、応答待ちの論点がある時に、この file の全文を出す。
+
+## 当て方
+
+答えを待つ提案ごとに、案がすることに当たる行を選び、その行の問いに答えてから示す。
+答えで案が変わる所だけを直し、問いに答えたことを示すための文や比べは足さない。
+
+## 案がすることの種類ごとの問い
+
+| 案がすること | 問いのある所 |
+| --- | --- |
+| 1. 別の作業・後の段・利用者の判断へ回す | `work_scope.md` |
+| 2. 決まりの文・失敗例を足す | `doc-enricher` の「5. repositoryが今どうなっているかを読んで確かめる」、`task-design/unsolved_problems/README.md` |
+| 3. 仕組みを足す・直す・削る | `facilitate-discussion/route-to-cause-owner.md` の「再発防止の案を、誤りが起きた場面の一つずつから作る」、`task-design/unsolved_problems/` |
+| 4. 前例・前の決定に倣う | `facilitate-discussion/round-trip.md` の「根拠にする前例を探す」、`making_and_choosing_options.md` の「正しい判断のための問い」 |
+| 5. 新しい形を作る | `making_and_choosing_options.md` の「提案を出す前に確かめる」 |
+| 6. 新しい物を置く・名付ける | `comparison_with_existing.md` |
+| 7. 推さない案を並べる | `making_and_choosing_options.md` の「補助: 相手の案は、欠けを埋めた一番強い形と比べる」 |
+
+## どの案にも当てる問い
+
+| 当てる所 | 問いのある所 |
+| --- | --- |
+| 自分で付けた呼び名 | `everyday_wording.md` |
+| 根拠と比べる基準 | `making_and_choosing_options.md` の「補助: 提案には、相手が答えるのに要る情報を全て載せる」 |
+| chat で示す文 | `facilitate-discussion/round-trip.md` の「答え方を毎回添える」 |
+```
+
+- 表の中の path は、作る時に、この file からの相対の link にする。
+
+##### a で変わる物
+
+| file | 変えること |
+| --- | --- |
+| `docs/development_standards/development_flow/proposal_self_review.md` | 新しく作る。中身は上の材料 |
+| `docs/development_standards/README.md` | `development_flow/` の一覧に「[proposal_self_review.md](./development_flow/proposal_self_review.md) — 答えを待つ提案を示す前に、書き手が当てる問いを、案がすることの種類ごとに引く表。」を足す。配下の file の数と量の段落を 41 file に直す |
+| `skills/task-design/task-design/SKILL.md` の §4 の「`facilitate-discussion`へ渡す設計context」 | 「提案を書く前に読む物」の行の後に、「「提案を示す前に当てる物」として、`proposal_self_review.md`」の行を足す（論点44 の決定で、表の path を待っていた変更） |
+| この作業の議論の記録の索引 | 節 `## 提案を示す前に当てる物` を置き、この file を書く（同じく論点44 で待っていた変更） |
+
+- 論点33（失敗例 42 個の振り分け）と論点34（四つの手順）は、この file を指して案を作る。
+- 索引に節を置いた後の check から、この作業の議論の記録でも表が出る。論点44 の決定どおり、10.6.1-beta.4 の check で出方を確かめる。
+
+##### 既にある同じ種類の物と比べた結果
+
+| 新しい物 | 比べた既にある物 | 名前 | 消し方 | 置いた理由 |
+| --- | --- | --- | --- | --- |
+| `proposal_self_review.md` | 同じ `development_flow/` の 6 file（特に、同じく task-design が facilitate-discussion へ渡す `comparison_with_existing.md`） | 同じ（受け持つ判断を名指す snake_case の名詞句） | — | 同じ（開発の進め方のうち、案を作る・示す時の判断基準。task-design が渡し、設計の議論と実装の後の feedback の議論で使う） |
+
+##### 採らなかった置き場と名前
+
+- `skills/task-design/task-design/` の下（`unsolved_problems/` の隣）: 表は、実装の後の feedback の議論（task-design の外）でも渡せる物で、task-design の内部の file にすると、その分が task-design の受け持つ範囲から外れる。前の作業の論点3 が、カタログを task-design に置かなかった理由と同じである。
+- `skills/task-design/facilitate-discussion/` の下: 論点41 の決定（facilitate-discussion は議論の進め方だけを持つ）に反する。
+- `docs/think_standards/` の下: 表は開発の file を指す行を持ち、task-design が渡す物である。どの思考にも当たる標準の群に置くと、開発に固有の物が入る。
+- 名前 `proposal_checklist.md`: 全ての行を順に確かめる一覧と読める。表は、案がすることに当たる行だけを選んで当てる。
+- 名前 `self_review.md`: 何を見直すかが読めない。開発の標準の群では、code の見直しとも読める。
+
+#### 検討記録（論点32・イテレーション0）
+
+##### 起点
+
+- 論点31 の決定: 表の行と当て方。
+- 論点44 の決定: 表の file は、task-design が「提案を示す前に当てる物」として渡し、check が出す。渡す一行と索引の節は、この論点を待つ（`design.md` の付録の「設計中に反映する、他の判断を待っている変更」）。
+- 論点44 を分けた時に、この論点の題を「案がすることの種類ごとの表の置き場と名前」に改めた（論点44 のイテレーション0 の検討記録）。
+
+##### 開発の標準の群に置いた時の読まれ方
+
+- 知りたいこと: 開発の標準に置くと、いつ読まれるか。file を増やしてよいか。
+- 方法: `docs/development_standards/README.md` と、task-design の `SKILL.md` の PrepareStep 3 を読んだ。
+- 結果:
+  - task-design は、設計前調査で `docs/development_standards/` 配下をすべて読む。
+  - README は、file を増やす時に「増やした後の file 数と分量で、設計前調査の一段階として読み切れるか」を問う。今は 40 file・約 184KB で、表の file は 30 行ほど（約 3KB）である。
+- 解釈: 表は、示す前の check に加えて、設計前調査でも読まれる。一つの file と約 3KB を足しても、読み切れる量は変わらない。README の段落の数は直す。
+
+##### 過去の作業の決定（script で探した結果）
+
+- 探した語: 種類、置き場、名前
+- 当たった件数: 217 件
+- `.design-records/2026/202612/20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/task-design-discussion/task-design-discussion-26-30.md` の論点28「カタログに、種類「置き場」（既にある file・module・skill・文書へ中身を足す、または置き場を選ぶ時）を足すか」: 使う（カタログの「既にある置き場」の行。置き場を選ぶ時は、置き場の名前と入口の説明が約束する範囲と、同じ並びの他の置き場の範囲と比べる。この回の比べ方にした）
+- `.design-records/2026/202612/20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/task-design-discussion/task-design-discussion-1-5.md` の論点3「案が作る・変える物の種類ごとのカタログを、どこに置くか」: 使う（置き場の根拠。task-design が facilitate-discussion へ渡し、実装の後の feedback の議論でも使うカタログを、開発の標準の `development_flow/` に置いた前例）
+- `.design-records/2026/202611/20261122-redefine-steering-role-and-naming/task-design-discussion/task-design-discussion-11-15.md` の論点13「前月の`summary.md`の生成を、置き場所の準備とは別の内部指示へ分けるか」: 関係しない（skill の内部指示を分けるかの問いで、標準の file の置き場とは別の問い）
+- `.design-records/2026/202612/20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/task-design-discussion/task-design-discussion-11-15.md` の論点12「比べる基準の決まりの置き場と文面」: 使う（どの提案にも当たる決まりを、思考の標準に置いた前例。表は開発の file を指す行を持つため、思考の標準に置かない理由にした）
+- `.design-records/2026/202612/20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/task-design-discussion/task-design-discussion-26-30.md` の論点26「カタログの種類に当たる案を、hook がどう見分け、何を照らすか」: 関係しない（hook の照らし方の問いで、hook は論点20 で消した）
+- `.design-records/2026/202612/20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/task-design-discussion/task-design-discussion-26-30.md` の論点29「実装の後の feedback の議論で、カタログに無い種類として挙げた一覧を、誰がいつ足すか」: 使う（カタログを、実装の後の feedback の議論でも使う前例。表も、task-design の外の議論で渡せる置き場にする理由にした）
+- `.design-records/2026/202611/20261122-redefine-steering-role-and-naming/task-design-discussion/task-design-discussion-1-5.md` の論点4「置き場所を用意するskillの名前」: 関係しない（skill の名前の問いで、skill の並びは kebab の名前である。開発の標準の file の並びとは違う）
+- `.design-records/2026/202612/20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/task-design-discussion/task-design-discussion-16-20.md` の論点17「hook の設定と script の置き場と名前」: 関係しない（hook の置き場と名前の問いで、hook は論点20 で消した）
+- `.design-records/2026/202612/20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/task-design-discussion/task-design-discussion-21-25.md` の論点24「置き場の範囲を照らす規範の file の名前」: 使う（規範の file を、同じ directory の file と表記と語尾で揃えて名付けた前例。`development_flow/` の並びの名詞句に揃える根拠にした）
+- `.design-records/2026/202612/20261213-adopt-escalated-code-structure-norms/task-design-discussion.md` の論点17「`doc-enricher` の手順 5・6 に、読み違えの形の置き場の決め方と、設計の型を本体の置き場にしないことを足すか」: 関係しない（文書へ足す決まりの本体の置き場の問いで、表は決まりの本体を持たず、既にある file を指すだけである）
+
+##### 案に出る名前と、比べた既にある物
+
+| 名前 | 何の名前か | 比べるために読んだ既にある物 | 読んだ回 |
+| --- | --- | --- | --- |
+| `proposal_self_review.md` | 新しい名前（file） | `docs/development_standards/development_flow/` の 6 file の名前、`docs/development_standards/README.md` の `development_flow/` の一覧 | 今回 |
+| 「提案を示す前の自己レビュー」 | 新しい名前（文書の一行目の見出し） | `comparison_with_existing.md` の一行目「既にある物との比べ方」、task-design の `SKILL.md` の Step 4 の「読み手セルフレビュー」、`tasklist-design.md` と `roadmap-design.md` の「自己レビューgate」 | 今回 |
+| `docs/development_standards/development_flow/` | 既にある置き場（使い方を変える） | README の入口の説明「開発の進め方の判断基準。」、同じ並びの 6 file | 今回 |
+| `docs/development_standards/README.md` | 既にある置き場（使い方を変える） | `development_flow/` の一覧、配下の file の数と量の段落 | 今回 |
+| task-design の `SKILL.md` の §4 | 既にある置き場（使い方を変える） | §4 の「`facilitate-discussion`へ渡す設計context」の箇条（「提案を書く前に読む物」の行） | 今回 |
+| この作業の議論の記録の索引 | 既にある置き場（使い方を変える） | 索引の節 `## 提案を書く前に読む物` | 論点44 イテレーション0 の記録 |
+
+読んだ plugin の標準は、`naming/README.md`・`naming/core.md`・`naming/file.md`（新しい名前）、`content_placement_policy.md`・`content_density.md`（既にある置き場）である。どれも、最後のコンテキストの圧縮の後に、この回で開いた。
+
+##### 名前の候補を、命名の標準に当てる
+
+- `proposal_self_review.md`:
+  - 親と並べて読む（`naming/core.md` の「名前を単独で評価しない」）: `development_flow/proposal_self_review` は「開発の進め方のうち、提案の自己レビュー」と読める。
+  - 同じ階層と揃える（`naming/file.md` の「同階層の存在と足並みを揃える」）: 並びの 6 file は、受け持つ判断を snake_case の名詞句で名指す。同じ形である。
+  - 初見で読む（`naming/core.md` の「初見でも自明にわかる名前にする」）: 「提案を自分で見直す時の決まり」と予想され、中身と合う。予想と違うのは、種類ごとの表であることが読めない所だけで、カタログの名前と同じである。
+  - 名前空間（`naming/core.md` の「表現が同じでも、名前空間が違えば別の意味を持つ」）: task-design の「読み手セルフレビュー」と、plan の設計の「自己レビューgate」がある。同じ書き手が読み、どれも「自分の作った物を、見せる前に見直す」という同じ意味で使っている。同じ意味なので同じ語を使い、何を見直すかを `proposal_` で名指す。
+- 置き場の範囲（`content_placement_policy.md`）: `development_flow/` の入口の説明は「開発の進め方の判断基準。」である。表は、開発の議論で提案を示す前の判断に使う問いの索引で、範囲に入る。README と task-design の §4 は、どちらも一覧（索引と、渡す context の箇条）で、一行を足すのは範囲に入る。
+- 論点44 で付けた名前の当て直し:
+  - 論点44 のイテレーション0 の検討記録に「どれも、最後のコンテキストの圧縮の後に、今回開いた」と書いたが、誤りだった。四つの標準を開いたのは圧縮の前で、論点44 の案を作った回には開いていなかった。この回で開き、次を当て直した。
+  - 節 `## 提案を示す前に当てる物`: 並びの節 `## 提案を書く前に読む物` と同じ種類（使う側が渡した file の一覧）で、形が揃う。初見で「提案を示す前に当てる物の一覧」と読め、中身と合う。
+  - `apply_before_presenting`: 並びの出力の欄のうち `needs_full_read` も、file の一覧を動詞句で名指す。同じ形である。
+  - どちらも、論点44 の決定を変える所は無かった。
+
+##### その論点の決定で変わる design.md の節
+
+- 「完成後の姿」の「完成後の内容と構造」の、hook を作った元の問題への手当て（論点30）の項の「表の置き場と名前は TBD（論点32）」。
+- 「（付録）変更の実行区分」の「設計中に反映する、他の判断を待っている変更」の、task-design が表を渡す一行と索引の節の行。
+- 「（付録）変更の実行区分」の「分類保留」の、自己レビューの表の行。
+- 操作フローではないため、カタログの「処理の流れ」には当たらない。
+
+#### 提案0へのフィードバック（論点32）
 
 ## 論点33: 論点を示すまでに当てうる 15 file の失敗例 42 個を、表の行へ振り分ける形
 
