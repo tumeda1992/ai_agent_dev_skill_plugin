@@ -47,7 +47,7 @@ consumer向けの固定result schemaは設けない。一つの論点でdecision
 
 このskillは議論の進め方だけを扱う。discussion fileの解決と記録、論点の開始・提案・応答・決定、論点の重さと一往復の組、採番と親子、記録の同期と回復、原因ownerへのrouting、決定の後のreviewである。
 議論を始める条件、議論の対象とconsumerの制約、議論の中身に固有の手順（提案の前に何を読むか、何と比べるか、どの標準を当てるか）、discussion directoryの用意、決定の適用、作業の範囲の判断は、consumerが持つ。
-扱う物・扱わない物の一覧と、扱わない物を扱いたくなった時の対処は[scope.md](scope.md)が持つ。このskillのfileへ中身を足す・直す前と、議論の中で扱わない物を使いたくなった時に、全文読む。
+扱う物・扱わない物の一覧と、扱わない物を扱いたくなった時の対処は[responsibility-boundary.md](responsibility-boundary.md)が持つ。このskillのfileへ中身を足す・直す前と、議論の中で扱わない物を使いたくなった時に、全文読む。
 
 ## 入力
 

@@ -165,22 +165,22 @@ file の名前: 同じ directory の file は、どれも手順を名指す（`r
 
 ### 決定（論点41）
 
-facilitate-discussion が扱う物・扱わない物と、扱わない物を扱いたくなった時の対処を、新しい file `facilitate-discussion/scope.md` に書く。`SKILL.md` の「責務境界」は、扱う物と扱わない物の名前を並べた要点と、`scope.md` への案内（いつ読むか）の三文にする（提案0 の a）。
+facilitate-discussion が扱う物・扱わない物と、扱わない物を扱いたくなった時の対処を、新しい file `facilitate-discussion/responsibility-boundary.md`（名前は論点42 の決定）に書く。`SKILL.md` の「責務境界」は、扱う物と扱わない物の名前を並べた要点と、`responsibility-boundary.md` への案内（いつ読むか）の三文にする（提案0 の a）。
 
 変更集合:
 
-- `scope.md` を作る。見出しは「facilitate-discussion が扱う物と扱わない物」（何のための file で、いつ読むか）、「扱う物」（今の「このskillが所有するもの」の 11 項目）、「扱わない物と、扱いたくなった時の対処」（提案0 の「書く中身」の表の 6 行）、「やってしまいがちな失敗」（論点36 の提案3・4 の例と利用者の原文、判断の問い）。
-- `SKILL.md` の「責務境界」の二つの小見出しと一覧、「consumerの適用先を…固定しない」の一文を、要点と案内の三文に置き換える。固定しない決まりは、`scope.md` の表の「決定の適用先…」の行に移る。
+- `responsibility-boundary.md` を作る。見出しは「facilitate-discussion が扱う物と扱わない物」（何のための file で、いつ読むか）、「扱う物」（今の「このskillが所有するもの」の 11 項目）、「扱わない物と、扱いたくなった時の対処」（提案0 の「書く中身」の表の 6 行）、「やってしまいがちな失敗」（論点36 の提案3・4 の例と利用者の原文、判断の問い）。
+- `SKILL.md` の「責務境界」の二つの小見出しと一覧、「consumerの適用先を…固定しない」の一文を、要点と案内の三文に置き換える。固定しない決まりは、`responsibility-boundary.md` の表の「決定の適用先…」の行に移る。
 
 理由: 利用者の出した形（この skill の directory の file）で、扱わない物の名前（特に「議論の中身に固有の手順」）を、会話の要約の後も文脈に残る `SKILL.md` に置き、対処と失敗例の詳しい所を file に置く。
 
-制約: `scope.md` を開く時点は、書き手が `SKILL.md` の案内に従うかに任される。論点36 の提案4 で外れた形を案として並べた誤り（`iteration.md` の「弱い対抗馬は作らない」を当てなかった）は、この file では止まらない。要約の後に `SKILL.md` が古い版のまま示される件は論点40 で扱う。
+制約: `responsibility-boundary.md` を開く時点は、書き手が `SKILL.md` の案内に従うかに任される。論点36 の提案4 で外れた形を案として並べた誤り（`iteration.md` の「弱い対抗馬は作らない」を当てなかった）は、この file では止まらない。要約の後に `SKILL.md` が古い版のまま示される件は論点40 で扱う。
 
-名前の問い直し: 適用の後の document-review で、file の名前 `scope.md` が、同じ skill の中で「議論の範囲」の意味に使う scope（`SKILL.md` の「scopeと親子関係」「scope外の既存論点を取り下げる」等）とぶつかると分かった。名前は論点42 で問い直す。決まるまで、file は `scope.md` のまま置く。
+名前: 適用の後の document-review の指摘を受け、論点42 で `scope.md` から `responsibility-boundary.md` に改めた（論点42 の決定）。
 
 ## 論点42: facilitate-discussion が扱う物・扱わない物を書いた file の名前（今は `scope.md`）を、どうするか
 
-**ステータス:** 応答待ち
+**ステータス:** 決定
 
 **親論点:** 論点41
 
@@ -305,6 +305,18 @@ facilitate-discussion の中では、scope を「議論の範囲（その論点�
 「（付録）変更の実行区分」の論点41 の行（file の名前）。
 
 #### 提案0へのフィードバック（論点42）
+
+**結果:** 合意（a）
+
+> ok
+
+### 決定（論点42）
+
+facilitate-discussion が扱う物・扱わない物と、扱わない物を扱いたくなった時の対処を書いた file の名前を、`scope.md` から `responsibility-boundary.md` に改める（提案0 の a）。
+中身は変えない。同じ skill の `SKILL.md` の「責務境界」の案内の link と、この作業の `design.md` の論点41 の行を新しい名前へ直す。
+
+理由: 同じ skill の中で、scope は「議論の範囲」の意味で使われ、議論の中で出た事柄を扱うかを決める時に、同じ読み手が両方に出会う（`naming/core.md` の「表現が同じでも、名前空間が違えば別の意味を持つ」）。
+「責務境界」は、plugin の中で skill の受け持ちの境の意味で既に使われ、`SKILL.md` の節の名前とも対応する。
 
 ## 論点43: 要約の後に起動済みの skill を起動し直させる hook の file の名前
 

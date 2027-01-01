@@ -83,3 +83,11 @@
 結果: 候補なし。設計時の review と同じく、`scope.md` は扱う物・扱わない物と対処を書く参照で、独立した判断・状態・完了条件を持つ工程ではない。扱わない物の名前は `SKILL.md` に残した。
 
 返却先: この作業の task-design（設計の記録 `.design-records/2026/202612/20261228-adopt-escalated-ui-precedent-and-capture-fixes/`）。
+
+## 編集後（論点42 の適用、2027-01-01）
+
+対象: `facilitate-discussion/scope.md` の名前を `facilitate-discussion/responsibility-boundary.md` に改め、`facilitate-discussion/SKILL.md` の「責務境界」の案内の link を直した。
+
+結果: 候補なし。名前と案内の link だけを変え、`SKILL.md` と内部の file の中身と構造は、論点41 の適用の後の確認と同じである。
+
+返却先: この作業の task-design（設計の記録 `.design-records/2026/202612/20261228-adopt-escalated-ui-precedent-and-capture-fixes/`）。
