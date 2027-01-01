@@ -61,7 +61,7 @@ skill起動済みという前提やtarget fileの解決を毎回分岐させな�
 
 ### 判断材料を確かめ、検討記録を育てる
 
-内容を作り始める直前に、[making_and_choosing_options.md](../../../docs/think_standards/making_and_choosing_options.md) 全文を読み、今の判断材料へ適用する。起動時の読取、案への確信、調査や否定の回数で代替しない。判定基準の正本は標準に保ち、ここへ複製しない。
+内容を作り始める直前に、[making_and_choosing_options.md](../../../docs/think_standards/making_and_choosing_options.md) 全文と、discussion fileの節`## 提案を書く前に読む物`にあるfile（節がある時）の全文を読み、今の判断材料へ適用する。節のfileが、ほかに何を読むかの決め方を定めていれば、それに従う。起動時の読取、前の回で読んだという覚え、案への確信、調査や否定の回数で代替しない。判定基準の正本は標準と節のfileに保ち、ここへ複製しない。
 
 ```text
 現在の材料へ標準を適用

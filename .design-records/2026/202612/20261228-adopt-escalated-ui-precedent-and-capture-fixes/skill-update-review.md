@@ -48,3 +48,16 @@
 対象: `share-work-in-progress/SKILL.md`（実行workflow の頭に二文）、`task-design/tasklist-design.md`（実装後feedbackと公開action に一行）、`task-design/wrap-up.md`（公開の段落に一文）、`escalate-plugin-skill-fix/integrate-plugin-changes.md`（main へ取り込む の頭に一文）。
 
 結果: 候補なし。どれも、共有の文書（`branch_pr_issue.md` の節）を引く一文で、独立した判断・状態・完了条件を持つ工程を足していない。型の中身と承認の決まりは共有の文書が持ち、各手順は始めに型を決めて従うだけである。
+
+## 編集後（論点36 の適用、2027-01-01）
+
+対象: `facilitate-discussion/iteration.md`（「判断材料を確かめ、検討記録を育てる」の最初の段落）、`facilitate-discussion/SKILL.md`（「入力」に一段落）、`task-design/SKILL.md`（§4 の一項目）。共有の文書 `comparison_with_existing.md` の「比べ方」も直したが、skill の内部指示ではない。
+
+読んだ file: `facilitate-discussion` の `SKILL.md`、`iteration.md`、`route-to-cause-owner.md`、`templates/discussion_entry.md`（いずれも 2027-01-01 の会話の要約の後に読んだ）。`task-design/SKILL.md`（同じく要約の後に起動し直して読んだ）。
+
+結果: 候補なし。
+
+- 当てた変更 case「回ごとに読む物の決め方を変える」で直すのは、`comparison_with_existing.md` の「比べ方」だけで、facilitate-discussion と task-design の skill は直さない。決め方を、渡す側の文書に置いたためである。
+- facilitate-discussion に足したのは、渡された文書を読む時点と、記録の冒頭の節に書く入力だけで、独立した判断・状態・完了条件を持つ工程ではない。
+
+返却先: この作業の task-design（設計の記録 `.design-records/2026/202612/20261228-adopt-escalated-ui-precedent-and-capture-fixes/`）。

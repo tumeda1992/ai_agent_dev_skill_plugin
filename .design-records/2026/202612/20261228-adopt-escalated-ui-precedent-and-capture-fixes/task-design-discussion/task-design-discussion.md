@@ -1,5 +1,11 @@
 # 議論記録
 
+## 提案を書く前に読む物
+
+渡したconsumer: task-design
+
+- plugin（tumeda-dev）の `docs/development_standards/development_flow/comparison_with_existing.md`
+
 ## 論点一覧
 
 - [論点1: 提案1（操作の近道が別の意図で押される場面を数える問い）を足すか、どこに足すか](task-design-discussion-1-5.md)

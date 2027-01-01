@@ -79,6 +79,14 @@ consumerの適用先を `design.md` や `tasklist.md` に固定しない。
 
 議論対象とconsumer固有制約は、現在の会話またはcallerから渡された自然言語contextとして受け取る。
 
+consumerは、contextの一項目として「提案を書く前に読む物」（fileの一覧）を渡せる。
+渡されたfileは、提案を作るたびに全文を読み、そのfileが定める読み方に従う（[iteration.md](iteration.md)の「判断材料を確かめ、検討記録を育てる」）。
+渡されたら、discussion fileの冒頭（分割形式なら索引の`## 論点一覧`の前）に節`## 提案を書く前に読む物`を置き、fileと、渡したconsumerを書く。
+pluginのfileは、pluginのrootからのpathで書く。install cacheのpathは版で変わるためである。
+consumerが一覧を変えたら、節を書き換える。
+contextは会話の要約で文脈から落ちるが、discussion fileの節は要約の後も読める。
+何を読ませ、どう読ませるかはconsumerが決め、このskillは中身を問わない。
+
 `open`、`iterate`、`decide`、`reopen`、`topic_id`、`親論点`、`起点となった原文`は入力fieldではない。外部event、会話、discussion fileの現在状態から、このskillがentry procedureを選び管理する内部状態である。
 
 ## 全体の設計意図
