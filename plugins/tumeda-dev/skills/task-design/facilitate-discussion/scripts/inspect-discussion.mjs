@@ -248,6 +248,40 @@ function candidate(sourcePath, candidateDirectory, name) {
   if (hrefs(beforePreamble).normalized !== hrefs(afterPreamble).normalized) problems.push({ problem: "全体前提・前書きの原文改変" });
   return { problems, href_changes: hrefChanges, topic_count: sourceScan.topics.length };
 }
+// consumerが渡した「提案を示す前に当てる物」を、議論の記録の冒頭の節から読む。
+// 節の書き方は「提案を書く前に読む物」と同じ。pluginのfileはpluginのrootから、それ以外はrepositoryのrootから引く。
+// 読めないfileは止めずに、その欄に読めなかったことを書く。
+const applySectionTitle = "提案を示す前に当てる物";
+const pluginRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../../..");
+function repositoryRoot(directory) {
+  for (let current = resolve(directory); ; current = dirname(current)) {
+    if (type(join(current, ".git")) !== "none") return current;
+    if (dirname(current) === current) return null;
+  }
+}
+function applyBeforePresenting(record) {
+  if (!record.topics.some(topic => /^応答待ち/u.test(topic.status ?? ""))) return null;
+  const document = record.index ?? record.documents[0], { headings } = scan(document);
+  const firstTopic = record.index ? null : record.ranges[0]?.topics[0]?.line;
+  const heading = headings.find(h => h.depth === 2 && h.title === applySectionTitle && (firstTopic == null || h.line < firstTopic));
+  if (!heading) return null;
+  const end = headings.find(h => h.line > heading.line && h.depth <= 2)?.line ?? document.lines.length;
+  const output = [];
+  for (const raw of document.lines.slice(heading.line + 1, end)) {
+    const item = /^\s*[-*]\s+(.*?)\s*$/u.exec(raw.replace(/\r?\n$/u, ""))?.[1];
+    if (!item) continue;
+    const path = /`([^`]+)`/u.exec(item)?.[1];
+    if (!path) { output.push({ path: null, error: `pathを読み取れない: ${item}` }); continue; }
+    const root = /^plugin[（(]/u.test(item) ? pluginRoot : repositoryRoot(record.location.directory);
+    if (!root) { output.push({ path, error: "repositoryのrootが見つからない" }); continue; }
+    try {
+      const lines = readFileSync(resolve(root, path), "utf8").split(/\r?\n/u);
+      if (lines.at(-1) === "") lines.pop();
+      output.push({ path, lines });
+    } catch (error) { output.push({ path, error: `読めない: ${error.code ?? error.message}` }); }
+  }
+  return output;
+}
 const responseHeading = /^(提案|認識合わせ|変更内容|提示)(\d*)への(フィードバック|回答|応答)(（論点\d+）)?$/u;
 // 答え方の行の形の定めは round-trip.md の「答え方を毎回添える」の「答え方の行の形」。
 // 合意の語、案の記号、論点の番号と答えの組、その組み合わせだけを、答え方の行の形とする。言い回しの違いは含めない。
@@ -312,7 +346,10 @@ export function inspect(argv, stdin = "") {
   }
   const record = load(location), problems = validate(record);
   if (problems.length) return { ...base, problems };
-  if (action === "check") return { ...base, topic_count: record.topics.length, next_topic: Math.max(0, ...record.topics.map(t => t.number)) + 1, split_required: record.topics.length > 10 };
+  if (action === "check") {
+    const apply = applyBeforePresenting(record);
+    return { ...base, topic_count: record.topics.length, next_topic: Math.max(0, ...record.topics.map(t => t.number)) + 1, split_required: record.topics.length > 10, ...(apply ? { apply_before_presenting: apply } : {}) };
+  }
   const result = options.topic ? { chunks: record.ranges.filter(range => range.topics.some(topic => topic.number === Number(options.topic))).map(range => chunk(range.document)), needs_full_read: [] } : options.view === "full" ? { chunks: [...(record.index ? [chunk(record.index)] : []), ...record.ranges.map(range => chunk(range.document))], needs_full_read: [] } : current(record);
   if (options.topic && result.chunks.length === 0) fail("対象論点が存在しない");
   result.chunks = boundedChunks(result.chunks);

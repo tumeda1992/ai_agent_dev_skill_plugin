@@ -160,6 +160,10 @@ discussionの「検討記録」には、前回の応答から今回の提案ま�
 不足があれば提示前にdiscussionの本文を補う。未確認のことを確認済みにして穴を埋めない。
 本文・再構成した背景・空応答を保存し、handlerの差分確認と通常同期を通してからfile・論点・提示番号・判断対象を明示して提示し、応答待ちにする。まとめて示す時は、[round-trip.md](round-trip.md)で組んだ論点を一緒に示し、答え方の一文を添える。通常の応答待ちには再開条件を作らない。
 
+この提示の前に、保存した記録へ`check`を走らせる。
+出力に`apply_before_presenting`があれば、そのfile（consumerが渡した「提案を示す前に当てる物」）を、そのfileが定める当て方で、これから示す提案に当てる。
+当てて変わる所を直して保存し直してから示す（[SKILL.md](SKILL.md)の「入力」）。
+
 chatへ出す文は、示す前に、語が指す対象を文の中で持っているかを[`referent_explicitness.md`](../../../docs/documentation_standards/referent_explicitness.md)で、
 利用者が普段使っている意味のまま読めるかを[`everyday_wording.md`](../../../docs/documentation_standards/everyday_wording.md)で確かめる。
 chatは`document-review`を通らないため、示す直前のこの確かめだけが、利用者の読めない語を止める。

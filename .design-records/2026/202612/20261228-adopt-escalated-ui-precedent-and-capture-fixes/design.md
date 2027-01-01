@@ -118,7 +118,7 @@ path は `plugins/tumeda-dev/` からの相対である（`scripts/` で始ま�
     - 前の決定の節に script の下書きを貼る（決定。論点24）。`round-trip.md` の「根拠にする前例を探す」の 3 の、script の下書きの節を貼って判定を足す一文。
   - hook を作った元の問題（各場面で要る決まりや資料を当てずに書く）への手当て（決定。論点30）: 照らし役（書き手でない読み手）と、それで止める hook は作らない。表を作る時に見ていない四つの作業の提案で測ると、利用者がそのまま合意した 10 件すべてに指摘を返したため（`checker-backtest/results.md`）。代わりに次の四つを行う。
     - 案がすることの種類ごとの表を作る（決定。論点31）。各行は、既にある file の「正しい判断のための問い」をそのまま指す索引で、新しい問いは書かない。行は、1. 別の作業・後の段・利用者の判断へ回す（`work_scope.md`）、2. 決まりの文・失敗例を足す（`doc-enricher` の手順5、`unsolved_problems/README.md`）、3. 仕組みを足す・直す・削る（`route-to-cause-owner.md` の「再発防止の案を、誤りが起きた場面の一つずつから作る」、`unsolved_problems/`）、4. 前例・前の決定に倣う（`round-trip.md` の「根拠にする前例を探す」、`making_and_choosing_options.md` の「正しい判断のための問い」）、5. 新しい形を作る（`making_and_choosing_options.md` の「提案を出す前に確かめる」）、6. 新しい物を置く・名付ける（`comparison_with_existing.md`）、7. 推さない案を並べる（`making_and_choosing_options.md` の「補助: 相手の案は、欠けを埋めた一番強い形と比べる」）と、どの案にも当てる三行（自分で付けた呼び名は `everyday_wording.md`、根拠と比べる基準は `making_and_choosing_options.md` の「補助: 提案には、相手が答えるのに要る情報を全て載せる」、chat で示すは `round-trip.md` の「答え方を毎回添える」）。当て方は「答えを待つ提案ごとに、案がすることに当たる行を選び、その行の問いに答えてから示す。答えで案が変わる所だけを直し、問いに答えたことを示すための文や比べは足さない。」の二文
-    - 議論の記録を保存した後に走らせる `inspect-discussion.mjs check` が、答えを待つ提案がある時に、この表を書き手に出す。止めない。表の置き場と名前は TBD（論点32）。check が表を出す時点と、表を見つける形は TBD（論点44）
+    - 議論の記録を保存した後に走らせる `inspect-discussion.mjs check` が、答えを待つ提案がある時に、この表を書き手に出す。止めない。task-design は表の file を「提案を示す前に当てる物」として facilitate-discussion へ渡し、facilitate-discussion は議論の記録の冒頭の節 `## 提案を示す前に当てる物` に書く。check は、状態が応答待ちの論点が一つでもあれば、節の file の全文を出力の `apply_before_presenting` に出し、exit code を変えない。書き手は、状態を応答待ちにして提案を保存した後の check で表を受け、示す前に当てる（決定。論点44）。表の置き場と名前は TBD（論点32）
     - 論点を示すまでに当てうる 15 file の失敗例 42 個を表の行へ振り分け、行の問いで防げる物は元の file から消す。振り分けは TBD（論点33）
     - 訂正から決まりを足す四つの手順（`doc-enricher` の手順5、`escalate-plugin-skill-fix` の起動 gate、`prevent-recurring-corrections.md`、`route-to-cause-owner.md` の再発防止の案の作り方）を、表の行の問いを直す形に変える。文面は TBD（論点34）
     - 表は、提案を書いた後、示す前に当てる自己レビューの仕組みで、元の問題の直し方ではない（論点31 の提案0 への利用者の返事）。書き手が要る資料を開かずに書くことは塞がらず、利用者が最後の関門のままである。次の版として、提案を作る回ごとに今回読む物を決める手順を、task-design が渡す `comparison_with_existing.md` に置いて試す（決定。論点36）
@@ -191,6 +191,8 @@ path は `plugins/tumeda-dev/` からの相対である（`scripts/` で始ま�
 | 止められた command を、禁止と一時止めで分けた（`docs/agent_execution_standards/blocked_commands.md`。論点39）。validator の固定文を新しい文に直した | 完成後の姿 | 同上 |
 | 提案を作る回ごとに今回読む物を決める手順を、task-design が渡す `comparison_with_existing.md` の「比べ方」に置き（前の回の記録に比べた結果があれば開かない、「読んだ回」の列）、facilitate-discussion には、渡された文書を提案のたびに読んで従う一文（`iteration.md`）と、渡された物を議論の記録の冒頭の節に書く入力（`SKILL.md`）だけを置いた。task-design の §4 は `comparison_with_existing.md` を「提案を書く前に読む物」として渡す。この作業の索引に節を置いた（論点36） | 完成後の姿 | validator は版の宣言の食い違い（想定どおり）の他は通った。議論の記録の形の確認は問題なし。決定の後の review: 払った手間（手順を facilitate-discussion に置いた誤り）への文書の変更は、論点41 で扱った |
 | facilitate-discussion が扱う物・扱わない物と、扱わない物を扱いたくなった時の対処を、新しい `skills/task-design/facilitate-discussion/responsibility-boundary.md`（名前は論点42）に書き、`SKILL.md` の「責務境界」を要点と案内の三文にした（論点41） | 完成後の姿 | validator は版の宣言の食い違い（想定どおり）の他は通った。決定の後の review: 候補なし（決定の中身そのものが文書の変更で、他に払った手間への変更は無い）。適用の後の document-review で、file の名前 `scope.md` が同じ skill の中の「議論の範囲」の scope とぶつかると分かり、論点42 で `responsibility-boundary.md` に改めた。論点42 の決定の後の review: 候補なし（名前のぶつかりは、命名の標準 `naming/core.md` の名前空間の決まりで見つかった。決まりは既にある） |
+| check が、使う側の渡した「提案を示す前に当てる物」を議論の記録の冒頭の節から読み、応答待ちの論点がある時に出力の `apply_before_presenting` に出す（`facilitate-discussion/scripts/inspect-discussion.mjs`・`inspect-discussion.test.mjs`）。`facilitate-discussion/SKILL.md` の「入力」、`iteration.md` の「保存した回を提示可能にする」、`read-discussion.md` の「判断に使う版を固定して読む」の 2、`responsibility-boundary.md` の「扱わない物」の表に、渡し方と、示す前に当てることを足した（論点44） | 完成後の姿 > 完成後の内容と構造（hook を作った元の問題への手当て） | `inspect-discussion.test.mjs` 34 件成功（足した 2 件: 応答待ちの論点がある時だけ出し、読めない file でも止めない。節が無い時は出さず、単一形式では冒頭の節だけを読む）。`search-past-decisions.test.mjs`、`scripts/verification/test-task-design-handoff.mjs` 成功。validator は版の不一致だけ。この作業の記録の check は、節がまだ無いため出さない。document-review（更新時観点）: 語「引く」を「読み取る」に、指す先の曖昧な「その欄」を「`apply_before_presenting` のその file の欄」に直した。skill-update-review（編集後）: 候補なし（`skill-update-review.md`）。論点44 の決定の後の review: 候補なし（論点32 から分けたのは既にある decision の境界の決まりによる。check が毎回出ることは、check を走らせる所と応答待ちの論点を数えて分かった。どちらも手順から読めた）。10.6.1-beta.4 で手元に入れ、この作業の残りの論点で出方を確かめる |
+
 設計の最後まで待たせずに反映した理由: この hook は、この作業の設計の往復でも走り、読み違えで止め続けていた。直しを設計の最後まで待たせると、決まった直しが効かないまま残りの往復が進む。利用者に「hookの誤検知問題だ、この解決策どう？って結構往復したけど、まだファイル全く変わってないってどういうこと？」（12-31）と正され、決まった子論点から先に入れた。hook を消す決定（論点20）も、決まった時に入れた。論点25〜29 は、hook を消す決定で取り下げた。
 
 この session で効かせる形: 作業を終えないまま、branch の直しを利用者の環境で使うため、`main` へは取り込まずに、branch の手元の checkout を版 `10.6.1-beta.1` として入れた（12-31）。利用者の「今のソースコードで本来あげるはずのバージョンに-bata1とかバージョン名つけて、ブランチ作業のものをマーケットプレイスにあげればいいんじゃないの？」「まだエスカレ全部終わってないだろ。なんでmainマージなの？」（12-31）を受けた。
@@ -206,6 +208,7 @@ path は `plugins/tumeda-dev/` からの相対である（`scripts/` で始ま�
 | 変更 | 待っている判断 | 理由 |
 | --- | --- | --- |
 | 提案 4 の雛形の欄と、`visual-inspector/SKILL.md` の入力・手順・標準ワンショット例への追記（決定。論点8・論点13・論点14） | 提案 1〜3 の文面（論点2・論点4・論点6）と版（論点9） | 検査する文を足す `scripts/verification/validate-plugin.mjs` は全ての提案と版の宣言が触るため、一度に足して通す |
+| task-design の `SKILL.md` §4（`facilitate-discussion` へ渡す設計 context）に、表の file を「提案を示す前に当てる物」として渡す一行を足し、この作業の議論の記録の索引に節 `## 提案を示す前に当てる物` を置く（論点44） | 表の file の path と名前（論点32） | 渡す一行と節に、表の file の path が要る |
 
 ### tasklist・roadmapに載せて実行する変更
 
@@ -218,5 +221,5 @@ path は `plugins/tumeda-dev/` からの相対である（`scripts/` で始ま�
 | 提案 1 の `application-ui-design-screens/SKILL.md` の方針への節の追加と検査 | 置き場を問い直し中（論点1）。文面が未決 | 提案 1 の文面の論点（論点2） |
 | 提案 2 の `making_and_choosing_options.md` の失敗例を広げる変更と検査 | 置き場は決定（論点3）。文面が未決 | 提案 2 の文面の論点（論点4） |
 | 提案 3 の `application-ui-design-screens/SKILL.md` の方針への節の追加と検査 | 置き場は決定（論点5）。文面が未決 | 提案 3 の文面の論点（論点6） |
-| 自己レビューの表と check、失敗例の振り分け、四つの手順と記録への案内 | 表の行は決定（論点31）。置き場・出し方・振り分け・手順の文面が未決 | 論点32〜34、論点44 |
+| 自己レビューの表、失敗例の振り分け、四つの手順と記録への案内 | 表の行は決定（論点31）。check が表を出す形は決定・適用済み（論点44）。置き場・振り分け・手順の文面が未決 | 論点32〜34 |
 | 版の宣言 4 箇所と `expectedRelease` | 上げる桁が未決 | 版の論点 |

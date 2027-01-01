@@ -68,6 +68,14 @@ consumerが一覧を変えたら、節を書き換える。
 contextは会話の要約で文脈から落ちるが、discussion fileの節は要約の後も読める。
 何を読ませ、どう読ませるかはconsumerが決め、このskillは中身を問わない。
 
+consumerは、同じくcontextの一項目として「提案を示す前に当てる物」（fileの一覧）も渡せる。
+渡されたら、節`## 提案を書く前に読む物`と同じ置き方・書き方で、節`## 提案を示す前に当てる物`を置く。
+fileは一行に一つの箇条で書く。pluginのfileは「plugin（tumeda-dev）の `<pluginのrootからのpath>`」、repositoryのfileは「`<repositoryのrootからのpath>`」と書く。`check`はこの形からfileのpathを読み取る。
+議論の記録の構造を確かめる`check`（`scripts/inspect-discussion.mjs`）は、状態が応答待ちの論点が一つでもあれば、この節のfileの全文を出力の`apply_before_presenting`に出す。
+止めず、exit codeも変えない。読めないfileは、`apply_before_presenting`のそのfileの欄に、読めなかったことを書く。
+書き手は、提案を保存した後の`check`でこのfileを受け、そのfileが定める当て方で、これから示す提案に当ててから示す（[iteration.md](iteration.md)の「保存した回を提示可能にする」）。
+何を当てさせるかはconsumerが決め、このskillは中身を問わない。
+
 `open`、`iterate`、`decide`、`reopen`、`topic_id`、`親論点`、`起点となった原文`は入力fieldではない。外部event、会話、discussion fileの現在状態から、このskillがentry procedureを選び管理する内部状態である。
 
 ## 全体の設計意図

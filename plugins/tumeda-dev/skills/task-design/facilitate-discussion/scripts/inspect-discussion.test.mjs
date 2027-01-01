@@ -264,3 +264,27 @@ test("listResponsesはcode fence・HTML comment・引用の中の見出しの例
 test("listResponsesは記録が無い directory で空の配列を返す", t => {
   assert.deepEqual(listResponses(fixture(t)), []);
 });
+test("checkは応答待ちの論点がある時だけ、冒頭の節「提案を示す前に当てる物」のfileを出し、読めないfileでも止めない", t => {
+  const root = fixture(t); mkdirSync(join(root, ".git")); mkdirSync(join(root, "docs")); writeFileSync(join(root, "docs/self-review.md"), "# 表\n\n当て方\n");
+  const directory = join(root, "records"); mkdirSync(directory);
+  const target = split(directory, 2), indexPath = join(target, "discussion.md");
+  const section = "## 提案を示す前に当てる物\n\n渡したconsumer: 呼ぶ側\n\n- `docs/self-review.md`\n- plugin（tumeda-dev）の `docs/development_standards/development_flow/comparison_with_existing.md`\n- `docs/missing.md`\n\n";
+  writeFileSync(indexPath, readFileSync(indexPath, "utf8").replace("## 論点一覧", section + "## 論点一覧"));
+  const result = cli(directory, "check");
+  assert.equal(result.status, 0); assert.deepEqual(result.value.problems, []);
+  const [own, plugin, missing] = result.value.apply_before_presenting;
+  assert.deepEqual(own, { path: "docs/self-review.md", lines: ["# 表", "", "当て方"] });
+  const pluginFile = fileURLToPath(new URL("../../../../docs/development_standards/development_flow/comparison_with_existing.md", import.meta.url));
+  assert.equal(plugin.lines[0], readFileSync(pluginFile, "utf8").split("\n")[0]);
+  assert.equal(missing.path, "docs/missing.md"); assert.match(missing.error, /読めない/u);
+  for (let number = 1; number <= 2; number++) { const rangePath = join(target, "discussion-1-5.md"); writeFileSync(rangePath, readFileSync(rangePath, "utf8").replace(`**ステータス:** 応答待ち`, "**ステータス:** 保留")); }
+  assert.equal("apply_before_presenting" in run(directory, "check"), false);
+});
+test("checkは節が無い時に出さず、単一形式では冒頭の節だけを読む", t => {
+  const root = fixture(t); mkdirSync(join(root, ".git")); writeFileSync(join(root, "table.md"), "表\n");
+  single(root, 1); assert.equal("apply_before_presenting" in run(root, "check"), false);
+  const path = join(root, "discussion.md"), text = readFileSync(path, "utf8");
+  writeFileSync(path, text + "## 提案を示す前に当てる物\n\n- `table.md`\n"); assert.equal("apply_before_presenting" in run(root, "check"), false);
+  writeFileSync(path, text.replace("全体前提。\n\n", "全体前提。\n\n## 提案を示す前に当てる物\n\n- `table.md`\n- pathの無い行\n\n"));
+  assert.deepEqual(run(root, "check").apply_before_presenting, [{ path: "table.md", lines: ["表"] }, { path: null, error: "pathを読み取れない: pathの無い行" }]);
+});

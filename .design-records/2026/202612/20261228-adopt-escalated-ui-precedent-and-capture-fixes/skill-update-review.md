@@ -91,3 +91,13 @@
 結果: 候補なし。名前と案内の link だけを変え、`SKILL.md` と内部の file の中身と構造は、論点41 の適用の後の確認と同じである。
 
 返却先: この作業の task-design（設計の記録 `.design-records/2026/202612/20261228-adopt-escalated-ui-precedent-and-capture-fixes/`）。
+
+## 編集後（論点44 の適用、2027-01-01）
+
+対象: `facilitate-discussion` に、入力「提案を示す前に当てる物」、議論の記録の節 `## 提案を示す前に当てる物`、`check` の出力の `apply_before_presenting`、示す前に `check` を走らせて当てる工程を足した（`SKILL.md` の「入力」、`iteration.md` の「保存した回を提示可能にする」、`read-discussion.md` の「判断に使う版を固定して読む」の 2、`responsibility-boundary.md` の「扱わない物」の表、`scripts/inspect-discussion.mjs`）。
+
+読んだ file: 変えた四つの md の変えた節と、`responsibility-boundary.md` の全文、`SKILL.md` の節の構成、`scripts/inspect-discussion.mjs` の `check` の全体。ほかの内部の file は、論点41 の適用の後の review から変えていない。
+
+結果: 候補なし。足した工程は、示す前の保存と同期（`iteration.md` の「保存した回を提示可能にする」）の一部で、独自の状態も完了条件も持たない。何を当てるか、どう当てるかは使う側の file が持つため、表を直す変更（行を足す等）は facilitate-discussion の file を直さない。出力の欄の名前を変える変更 case では、`SKILL.md`・`iteration.md`・`read-discussion.md`・script と test を直す。これは script の出力を名指す所を直すだけで、ほかの処理を直す必要は出ない。
+
+返却先: この作業の task-design（設計の記録 `.design-records/2026/202612/20261228-adopt-escalated-ui-precedent-and-capture-fixes/`）。

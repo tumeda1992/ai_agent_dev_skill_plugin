@@ -26,7 +26,7 @@ consumerは、このskillを呼ぶ側のskill（`task-design`、`advance-roadmap
 | --- | --- | --- |
 | 議論を始める条件 | consumerのskill（`task-design`の「discussionを開始する時と返却後」等） | consumerのskillに書く。このskillは、明示して起動された時だけ動く（[SKILL.md](SKILL.md)の「起動gate」） |
 | 議論の対象と、consumerに固有の制約 | consumer | consumerが、起動する時にcontextで渡す |
-| 議論の中身に固有の手順（提案の前に何を読むか、何と比べるか、どの標準を当てるか、作る物の種類ごとの決まり） | consumerが渡す文書（`task-design`なら`comparison_with_existing.md`） | consumerの文書に書き、入力の「提案を書く前に読む物」で渡す（[SKILL.md](SKILL.md)の「入力」）。このskillのfileには、渡された物を読む所だけを置く |
+| 議論の中身に固有の手順（提案の前に何を読むか、何と比べるか、どの標準を当てるか、作る物の種類ごとの決まり） | consumerが渡す文書（`task-design`なら`comparison_with_existing.md`） | consumerの文書に書き、入力の「提案を書く前に読む物」か「提案を示す前に当てる物」で渡す（[SKILL.md](SKILL.md)の「入力」）。このskillのfileには、渡された物を読む所と、`check`が出す所だけを置く |
 | discussion directoryの用意 | consumer（`task-design`なら`prepare-design-record`） | consumerが用意して渡す。このskillは推測で作らない |
 | 決定の適用先、適用の仕方、適用後の見直しと後続 | consumer | 決定を一論点ずつconsumerへ返す。適用先を`design.md`や`tasklist.md`に固定しない |
 | 作業の範囲の判断（今の作業の目的の内か外か） | consumer（`task-design`なら`work_scope.md`） | consumerが判定してから論点を渡す。このskillのscopeの判定（論点を作るか）は、作業の範囲の判断を兼ねない |

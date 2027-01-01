@@ -336,7 +336,7 @@ facilitate-discussion が扱う物・扱わない物と、扱わない物を扱�
 
 ## 論点44: 議論の記録を照らす check が表を書き手に出す形
 
-**ステータス:** 応答待ち
+**ステータス:** 決定
 
 **親論点:** 論点30
 
@@ -529,3 +529,29 @@ a で余計に出る表は、止めず、利用者の画面にも出ない。che
 - 応答待ちの論点のうち、まだ示していない提案がある時だけ出す: 示しても議論の記録は変わらないため、示したかどうかを記録から見分けられない。見分けるために記録へ印を足すと、論点30 の決定の「答えたことを示すためだけの跡は作らない」と同じ種類の跡が増える（過去の決定の 7）。
 
 #### 提案0へのフィードバック（論点44）
+
+**結果:** 合意（a）
+
+> ok
+
+### 決定（論点44）
+
+案がすることの種類ごとの表は、使う側が渡す file として、議論の記録の節から check が出す（提案0 の a）。
+
+- 渡し方: task-design は、表の file を「提案を示す前に当てる物」として facilitate-discussion へ渡す。facilitate-discussion は、渡された file を、議論の記録の冒頭の節 `## 提案を示す前に当てる物` に書く。書き方と書き換えは、節 `## 提案を書く前に読む物`（論点36）と同じにする。
+- 出す時点: 状態が応答待ちの論点が一つでもあれば、check は、節に書かれた file の全文を出力の `apply_before_presenting` に出す。止めず、exit code を変えない。応答待ちの論点が無い時と、節が無い時は出さない。file が読めない時は、その file の欄に読めなかったことを書く。
+- 当てる時点: 書き手は、状態を応答待ちにして提案を保存した後に check を走らせ、出た file を、その file が定める当て方で、これから示す提案に当ててから示す。
+
+変更集合:
+
+- `skills/task-design/facilitate-discussion/SKILL.md` の「入力」: 「提案を示す前に当てる物」を渡せること、節の置き方、check がその file を出すこと。
+- `skills/task-design/facilitate-discussion/iteration.md` の「保存した回を提示可能にする」: 保存した後に check を走らせ、出た file を当ててから示す。
+- `skills/task-design/facilitate-discussion/read-discussion.md` の手順2: check は、応答待ちの論点があれば、節の file も出す。
+- `skills/task-design/facilitate-discussion/responsibility-boundary.md` の「議論の中身に固有の手順」の行: 渡し方に「提案を示す前に当てる物」を足す。
+- `skills/task-design/facilitate-discussion/scripts/inspect-discussion.mjs` と `inspect-discussion.test.mjs`: check の出力の `apply_before_presenting` と、その test。
+- `skills/task-design/task-design/SKILL.md` の §4: 表の file を「提案を示す前に当てる物」として渡す。表の file の path は論点32 で決まる。
+- この作業の議論の記録の索引: 節 `## 提案を示す前に当てる物` を置く。表の file の path は論点32 で決まる。
+
+理由: 提案を保存した後の check で、示す直前に表が必ず書き手の前に出る。flag を付けた時だけ出す形（提案0 の b）は、付け忘れると出ず、要る時に要る物を開かないという元の問題と同じ形になる。表の path は facilitate-discussion の外に置き、check は節に書かれた file を出すだけにするため、facilitate-discussion は開発の中身を持たない（論点41）。
+
+制約: 応答待ちの論点が残る間は、利用者の返事を読み始める時の check にも表が出る。止めず、利用者の画面には出ない。check の振る舞いを変えるため、beta 版で入れ、この作業の残りの論点で出方を確かめる（論点30 の決定の「版」）。
