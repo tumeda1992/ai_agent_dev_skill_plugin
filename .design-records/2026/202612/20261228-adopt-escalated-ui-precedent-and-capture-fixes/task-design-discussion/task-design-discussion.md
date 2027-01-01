@@ -41,3 +41,4 @@
 - [論点37: plan-commits の「既にある commit を書き換えない」を、push した commit に限るか](task-design-discussion-36-40.md)
 - [論点38: push と PR を作る場面の型と、push の承認を取る時点を、どこにどう書くか](task-design-discussion-36-40.md)
 - [論点39: 実行環境に止められた command の決まりを、禁止と一時止めで分けるか](task-design-discussion-36-40.md)
+- [論点40: 会話の要約の後に、起動済みの skill が古い版の本文のまま「背景として示す」扱いになり、手順が守られなくなるのを、どう防ぐか](task-design-discussion-36-40.md)

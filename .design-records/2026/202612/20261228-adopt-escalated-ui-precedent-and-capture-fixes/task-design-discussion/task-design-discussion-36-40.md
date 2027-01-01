@@ -8,7 +8,7 @@
 
 **種別:** TBDヒアリング
 
-**重さ:** 一つずつ考える（波及 大: 答えで、次に作る仕組み（hook、script、facilitate-discussion の口）が決まる。戻しにくさ 中: beta 版で試せば戻せるが、作った仕組みは残る。利用者の前提への依存 大: どの誤りを読まずに書いた誤りと見るかで答えが変わる。判定した回: イテレーション0）
+**重さ:** 一つずつ考える（波及 中: facilitate-discussion の入力と提案を作る手順、task-design が議論へ渡す物、失敗の記録の案 9 が変わる。利用者の前提への依存 中: 読む工程を手順に置くか script に置くかは、利用者の好みで変わりうる。戻しにくさ 小: 数文で、戻せば元に戻る。判定した回: イテレーション2）
 
 ### イテレーション0（論点36）: 読まずに書いた誤りの割合を先に数え、次の版は読む物一つ・条件一つで試す
 
@@ -268,6 +268,182 @@ a は、読む指示を毎回新しく届け、読んだかを道具の記録で
 書き手が chat で返した理由: `SKILL.md` に書いた文は要約の後に守られなかった（失敗の記録の案 4）ため、毎ターン外から届ける仕組みが要ると、書き手が決めて hook を入れた。利用者の案は、facilitate-discussion が毎ターンの実行の前に、使う側が渡した読む物を読む形であり、hook は入っていない。発言のたびに hook で文を入れる形は、失敗の記録の案 2（毎ターン、決まりの要点を注入する）と同じ形で、退けた案である。書き手は、直前に書いた失敗の記録に当てずに、退けた形を推した。
 
 次の回（提案2）では、hook を外し、facilitate-discussion の入力と毎ターンの手順で読む形を示す。利用者は先に commit の計画と PR を求めたため、提案2 はその後に示す。
+
+### イテレーション2（論点36）: 使う側が渡した読む物を議論の記録に書き、facilitate-discussion が提案を作り始めるたびに読む
+
+#### 提案2（論点36）
+
+##### 前の回から変えたこと
+
+- hook を外した。読むのは、facilitate-discussion の手順の中（提案を作り始める直前）にした。
+- 読む物は使う側が渡し、facilitate-discussion が議論の記録に書く。会話が要約されても、記録から読めるようにするためである。
+
+##### 今の形で何が困るか
+
+今、task-design は議論を始める時に、`comparison_with_existing.md` を context の一項目として一度渡すだけである。
+渡した context は、会話の要約で文脈から落ちる（この session は 30 回を超えて要約された）。
+facilitate-discussion の手順にも、渡された物を提案のたびに読む工程は無い。
+hook を消した今、要約の後の提案で、既にある物と比べる工程が抜けても、何も気づかせない。
+
+##### 比べる基準
+
+1. 今より前進するか（利用者の「まず前進してくれる案があれば採用したい」）
+2. facilitate-discussion の毎ターンの実行の中で読み、hook を使わないか（利用者の「faciliate-disscussionの毎ターンの実行前に読む資料を注入できるかっていうもの」「ん？なんでaにhookが入ってきた？」）
+3. facilitate-discussion に開発の物を持たせないか（利用者の「使う側から注入する形なら開発べったりじゃなくなる」）
+4. 利用者に届くノイズを出さないか（利用者の「ノイズの方が上回ってしまって20点を下回ったから棄却した」）
+5. 手間と時間（書き手が足した基準）
+
+##### a. （推奨）使う側が渡した読む物を議論の記録の冒頭に書き、facilitate-discussion が提案を作り始める直前に毎回読む
+
+三つの file の数文を変え、この作業の議論の記録に節を一つ置く。
+
+###### 1. `skills/task-design/facilitate-discussion/SKILL.md` の「入力」に足す段落
+
+「議論対象とconsumer固有制約は、現在の会話またはcallerから渡された自然言語contextとして受け取る。」の次に足す。
+
+```markdown
+consumerは、contextの一項目として「提案を書く前に読む物」（fileの一覧）を渡せる。
+渡されたら、discussion fileの冒頭（分割形式なら索引の`## 論点一覧`の前）に節`## 提案を書く前に読む物`を置き、fileと、渡したconsumerを書く。
+pluginのfileは、pluginのrootからのpathで書く。install cacheのpathは版で変わるためである。
+consumerが一覧を変えたら、節を書き換える。
+contextは会話の要約で文脈から落ちるが、discussion fileの節は要約の後も読める。
+何を読むかはconsumerが決め、このskillは中身を問わない。
+```
+
+###### 2. `skills/task-design/facilitate-discussion/iteration.md` の「判断材料を確かめ、検討記録を育てる」の最初の段落
+
+```diff
+-内容を作り始める直前に、[making_and_choosing_options.md](../../../docs/think_standards/making_and_choosing_options.md) 全文を読み、今の判断材料へ適用する。起動時の読取、案への確信、調査や否定の回数で代替しない。判定基準の正本は標準に保ち、ここへ複製しない。
++内容を作り始める直前に、[making_and_choosing_options.md](../../../docs/think_standards/making_and_choosing_options.md) 全文と、discussion fileの節`## 提案を書く前に読む物`にあるfile（節がある時）の全文を読み、今の判断材料へ適用する。起動時の読取、前の回で読んだこと、案への確信、調査や否定の回数で代替しない。読む物が指す別の物（既にあるcode、標準等）をいつ開くかは、読む物の決まりに従う。判定基準の正本は標準に保ち、ここへ複製しない。
+```
+
+「前の回で読んだこと」を足すのは、利用者の「毎回これ自体は読ませる」に合わせるためである。
+読む物が指す別の物の開き方は、`comparison_with_existing.md` の「比べ方」が持つ（既にある code と記録は往復ごと、plugin の標準は最後の要約の後に一度）。
+
+###### 3. `skills/task-design/task-design/SKILL.md` の §4「`facilitate-discussion`へ渡す設計context」の一項目
+
+```diff
+-- 案が新しい物を作る・既にある物の使い方を変える時に、カタログに沿って既にある同じ種類の物を読んで比べるための、[`comparison_with_existing.md`](../../../docs/development_standards/development_flow/comparison_with_existing.md)と、repository contextの`## task-design`の「新しい物と比べる、既にある物の path」
++- 「提案を書く前に読む物」として、[`comparison_with_existing.md`](../../../docs/development_standards/development_flow/comparison_with_existing.md)（pluginのrootからのpath `docs/development_standards/development_flow/comparison_with_existing.md`）。案が新しい物を作る・既にある物の使い方を変える時に、カタログに沿って既にある同じ種類の物を読んで比べるためである。種類ごとのpathは、repository contextの`## task-design`の「新しい物と比べる、既にある物の path」にある
+```
+
+###### 4. この作業の議論の記録の索引（`task-design-discussion/task-design-discussion.md`）の冒頭に置く節
+
+```markdown
+## 提案を書く前に読む物
+
+渡したconsumer: task-design
+
+- plugin（tumeda-dev）の `docs/development_standards/development_flow/comparison_with_existing.md`
+```
+
+適用の後、facilitate-discussion を起動し直し、この作業の残りの論点から使う。
+試した結果（読んでから書いたか、利用者の訂正）は、この作業を終える時に、失敗の記録（`unsolved_problems/rules-not-applied-when-writing.md`）の案 9 に書く。
+読んでから書いたかの跡は、提案ごとに既にある「案に出る名前と、比べた既にある物」の表である。
+
+基準ごと:
+
+- 基準1: 提案のたびに、要約の後も、記録から読む物が分かり、読む。
+- 基準2: hook を使わない。読むのは facilitate-discussion の手順の中である。
+- 基準3: facilitate-discussion は節を置いて読むだけで、中身は task-design が渡す。
+- 基準4: 利用者の前に何も出さない。
+- 基準5: 三つの file に数文。提案のたびに 73 行の file を一つ読む。
+
+##### b. a の記録に加え、読む工程を script に持たせる: `inspect-discussion.mjs` が、節の file の中身を、今の論点の題と一緒に出す
+
+利用者の「それかそれを文脈とともに読ませるclaudeコマンドを実行するスクリプトか」を、読む物の中身を今の論点と一緒に出す script と読んだ場合の案である。
+
+- 基準1: 全文が出るため、途中まで読んで済ませることが無い。ただし、script を走らせないと届かない。この session の書き手は、記録を読む時に `read-discussion.md` の `read` を使わず、`check` の出力も問題の一覧と論点の数だけを取り出して見ていた。中身を出しても、目に入らない使い方をしていた。
+- 基準2〜4: a と同じ。
+- 基準5: a の数文に加え、script の変更と test。
+
+##### c. script が別の claude（`claude -p`）を起こし、今の論点と読む物を渡して、当たる所を返させる
+
+同じ利用者の言葉を、別の claude に読ませる形と読んだ場合の案である。
+
+- 基準1: 書き手が読まなくても、当たる所が返る。ただし、返す側は利用者にとってどれが問題かの基準を持たず、どの案にも当たる所を返す（失敗の記録の案 7 の三度目: 合意された 10 件すべてに指摘を返した）。
+- 基準4: 返った物は書き手だけが受ける。書き手が偽の指摘で案を変えると、利用者に届く。
+- 基準5: 論点30 の測りで、同じ大きさの読ませ方が一回 44〜140 秒、4.4〜5.8 万 token かかった。提案のたびに足される。
+
+##### 案ごとの違い
+
+| 比べる基準 | 今（始めに一度渡す） | a. 記録に書き、手順で毎回読む | b. a ＋ script が中身を出す | c. a ＋ 別の claude が読んで返す |
+| --- | --- | --- | --- | --- |
+| 1. 今より前進するか | 要約の後は落ちる | 提案のたびに、要約の後も読む | a と同じ。全文が出るが、走らせないと届かない | 書き手が読まなくても返る。偽の指摘も返る |
+| 2. hook を使わず、手順の中で読むか | — | はい | はい | はい |
+| 3. 開発の物を持たせないか | はい | はい | はい | はい |
+| 4. ノイズを出さないか | 出さない | 出さない | 出さない | 偽の指摘で案が変わると届く |
+| 5. 手間と時間 | なし | 三つの file に数文 | a ＋ script と test | a ＋ script。提案ごとに 44〜140 秒、約 5 万 token |
+
+##### 推す理由
+
+a は、利用者の案（使う側が渡し、facilitate-discussion が毎ターン読む）をそのまま形にし、今から一段前進する。
+作る物は数文で、外れても戻せる。
+b と c は読む工程を script に置き換えるが、b は書き手が script の出力を見ていない使い方では届かず、c は案 7 の外れ（読み手がどの案にも指摘する）を持ち込む。
+
+##### a でも残る問題
+
+- 読むことと当てることは別である（失敗の記録の「問題」にある、schema を開いたのに列の名前を照らさなかった件）。a は読ませるだけで、当てたかは「案に出る名前と、比べた既にある物」の表でしか分からない。
+- 読む工程は facilitate-discussion の手順の中にある。会話の要約の後、手順ごと守られなくなると、読む工程も抜ける（下の場面4）。これは論点40 で扱う。
+- カタログの外の決まり（chat の示し方、変更の権限の分け方等）の外れには効かない。
+
+#### 検討記録（論点36・イテレーション2）
+
+##### 起点
+
+提案1 に hook を入れた理由を問われ（提案1 へのフィードバック）、hook を外して facilitate-discussion の入力と毎ターンの手順で読む形を示すことにした。
+その後、利用者に「あの、いらんところでこちらに許可を求めるものが増えてるな。多分skillが抜け落ちてるな。スキル起動し直して」と言われ、think-through、task-design、facilitate-discussion を起動し直してから、この回を作った（2027-01-01）。
+
+##### 既にある読む工程を探した
+
+- `iteration.md` の「判断材料を確かめ、検討記録を育てる」に、提案の内容を作り始める直前に `making_and_choosing_options.md` 全文を読む工程が既にある。提案のたびに一つの file を読む工程で、a はここに、使う側が渡した物を足す。
+- `SKILL.md` の「実行経路」に、会話の要約の後に手順の file と標準を読み直す工程（論点21）がある。標準には「consumerが渡したcontextが名指す標準」を含むが、渡した context そのものが要約で落ちるため、何が名指されていたかを要約の後に知る手段が無い。a で記録に書けば分かる。
+- `read-discussion.md` は、書く前に `inspect-discussion.mjs` の `snapshot`・`check`・`read --view current` で記録を読むと定める。`read --view current` は、分割形式では各範囲 file の論点より前の部分を出すが、索引（`task-design-discussion.md`）は出さない（`current` の関数は `record.ranges` だけを回す）。b で script に持たせるなら、この形を直す要がある。
+
+##### 場面ごとに、a があったら何が変わったか
+
+`route-to-cause-owner.md` の「再発防止の案を、誤りが起きた場面の一つずつから作る」に沿い、hook を作るきっかけになった場面と、今回の訂正の場面を並べた。
+
+- 場面1: API の口（利用先の作業、2026-12）
+  - 起きていたこと: routes と API の文書だけを読んで PUT の口を提案し、合意を得た。似た controller と、口を呼ぶ画面の app の code を読んでいなかった。
+  - a があったら: 提案を作り始める直前に、カタログの行「API の endpoint｜routes、似た controller、endpoint を呼ぶ側の code」を読む。呼ぶ側の code を開けば、画面の app が口を呼ぶ関数は GET・POST・PATCH・DELETE だけを扱うと、提案の前に分かる。
+- 場面2: table の列の名前（同じ作業）
+  - 起きていたこと: schema を開いたが、新しい table と既にある table の対応を照らさず、同じ物に `disp_name` と `display_name` を付けた。
+  - a があったら: カタログの「比べた結果を案に書く」の表（新しい物・比べた既にある物・名前・消し方・置いた理由）を、提案を書く前に読む。名前の列を埋める時に、既にある人物の table の `disp_name` と並べることになる。
+- 場面3: 候補の行の名前 `item`（同じ作業）
+  - 起きていたこと: 作業の初めに `naming/core.md` を読み、要約を 5 回経た後に `item` を推した。
+  - a があったら: カタログの行「新しい名前｜`naming/` の README から引く file」と、「plugin の標準は、最後の session の要約の後に一度開いていればよい」を、要約の後の提案で読む。要約の後に `naming/core.md` を開き直すことになり、「✗ `data` / `manager` / `info` / `util`」に当たる。
+- 場面4: この session の会話の要約の後（2027-01-01）
+  - 起きていたこと: 論点38・39 の決定への ok（「aで」）の後、適用を止めて「記録を読んで違う所があれば言って。無ければ、論点38・39 の適用に進む」と返し、利用者に「なんでokって言ったのに適用がまだなの。早くやれよ」と言われた。提案1 には、失敗の記録で退けた形（案 2）の hook を入れた。
+  - a は効かない。外した決まり（facilitate-discussion の「変更の権限から経路を選ぶ」、失敗の記録の案 2）はカタログの外にある。
+  - 要約の後、起動済みの skill の本文が、古い版のまま「背景として示す」扱いで文脈に残っていた（論点40 の検討記録）。a の読む工程もその手順の中にあるため、同じ状態では抜ける。論点40 で扱う。
+
+##### 利用者の言葉の読み方
+
+「それかそれを文脈とともに読ませるclaudeコマンドを実行するスクリプトか」は、二通りに読めた。
+読む物の中身を今の論点と一緒に出す script（b）と、別の claude を起こして読ませる script（c）である。
+両方を案にした。
+
+##### 案に出る名前と、比べた既にある物
+
+| 名前 | 何の名前か | 比べるために読んだ既にある物 |
+| --- | --- | --- |
+| `## 提案を書く前に読む物` | 推す案が新しく名付ける、議論の記録の冒頭の節 | `facilitate-discussion/templates/discussion_entry.md`（議論の記録の見出しの形）、`naming/core.md` |
+| 「提案を書く前に読む物」 | 推す案が新しく名付ける、consumer が渡す context の一項目（新しい名前） | `task-design/SKILL.md` の §4（使う側が議論へ渡す物の一覧）、`naming/core.md` |
+| `iteration.md` の「判断材料を確かめ、検討記録を育てる」 | 既にある置き場（使い方を変える） | 同じ節の `making_and_choosing_options.md` を読む工程 |
+
+名前は、何のための物かより、いつ読む物かを表す。
+この節の役目が「提案を書く時に目の前にある」ことそのものだからである（`naming/core.md` の outcome を名指す）。
+初めて読む人が、名前から「提案を書く前に、ここにある file を読む」と受け取れることを、逆訳で確かめた。
+
+##### 既にある同じ種類の物と比べた結果
+
+| 足す物 | 比べた既にある物 | 違い |
+| --- | --- | --- |
+| 提案のたびに使う側の読む物を読む工程 | `iteration.md` の、提案のたびに `making_and_choosing_options.md` を読む工程 | 同じ時点・同じ形。読む物を、このskillでなく使う側が決める |
+| 議論の記録の冒頭の節 | 分割形式の索引の `## 論点一覧` | 同じ索引に置く。論点の外の、議論全体に効く物を持つ |
+
+#### 提案2へのフィードバック（論点36）
 
 ## 論点37: plan-commits の「既にある commit を書き換えない」を、push した commit に限るか
 
@@ -614,3 +790,56 @@ m の扱いだけを書く。n・o・p の手順では、push の承認の取り
 
 選んだ理由: 一時止めは実行環境が送り直しを認めている止めで、禁止ではない。分けても、別の command で同じ結果を得ないことと、拒まれた操作を通さないことは残る。
 
+## 論点40: 会話の要約の後に、起動済みの skill が古い版の本文のまま「背景として示す」扱いになり、手順が守られなくなるのを、どう防ぐか
+
+**ステータス:** 調査中
+
+**親論点:** 論点30
+
+**種別:** 修正要求
+
+**重さ:** 一つずつ考える（波及 中: 要約の後に手順を戻す所（facilitate-discussion の「実行経路」の論点21 の工程、repository が毎ターン入れる think-through の要約、task-design の再開）が変わる。利用者の前提への依存 中: どこまで仕組みで戻すかは、利用者の好みで変わりうる。確かめる手間 中: 要約の後の動きは、要約を起こして見ないと確かめられない。判定した回: イテレーション0）
+
+### イテレーション0（論点40）: 要約の後に skill の手順が背景に下がる仕組みを調べる
+
+#### 検討記録（論点40・イテレーション0）
+
+##### 起点
+
+この session の会話の要約の後（2027-01-01）、利用者に二度正された。
+
+> なんでokって言ったのに適用がまだなの。早くやれよ
+
+論点38・39 の決定への「aで」の後、適用を止めて「記録を読んで違う所があれば言って。無ければ、論点38・39 の適用に進む」と返した時の返事である。
+facilitate-discussion の「変更の権限から経路を選ぶ」は、合意した決定を書き留める後続を、別の往復で問わずに適用すると定めている。
+
+> あの、いらんところでこちらに許可を求めるものが増えてるな。多分skillが抜け落ちてるな。スキル起動し直して
+
+書き手は think-through、task-design、facilitate-discussion を起動し直した。
+利用先の作業でも、同じ形の訂正があった（`20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/handoff-input.md`）。
+
+> まとめて扱えるかは判定していなかったって、スキルにそのまま書いてあることだぞ。スキル起動し直してよ。というか、コンテキスト圧縮しまくってる最中に忘れたんじゃないか？
+
+この論点は、論点36 の推す案（facilitate-discussion の手順の中で読む）も、要約の後に手順ごと抜けると効かないことから立てた（論点36 の検討記録の場面4）。
+決まりの文は既にあり、足しても同じく抜けるため、文を足す案にはしない（`escalate-plugin-skill-fix` の起動 gate）。
+
+##### 調べたこと
+
+- 要約の後、実行環境（Claude Code）は、要約の前に起動した skill の本文を文脈に入れ直していた。入れ直す時の前置きは次のとおりである。
+  - "The following skills were invoked EARLIER in this session (before the conversation was compacted), not on the current turn. They are shown here for context only so you remain aware of their guidelines."
+  - "IMPORTANT: Do NOT re-execute these skills or perform their one-time setup actions (e.g., scheduling, creating files) again."
+  - "Only continue to apply ongoing behavioral guidelines from these skills where still relevant."
+- 入れ直された本文は、起動した時の版のままだった。
+  - 10.6.0 の install cache: task-design、facilitate-discussion、prepare-design-record、escalate-plugin-skill-fix、skill-update-review
+  - 10.4.9 の install cache: maintenance-plugin-context、doc-enricher、document-review、application-ui-design-screens
+  - この repository の作業中の file: share-work-in-progress、plan-commits
+  - 入っている plugin は 10.6.1-beta.3 である。入れ直された facilitate-discussion（10.6.0）には、消した hook を指す一文が残り、要約の後に手順の file と標準を読み直す工程（論点21）が無かった。
+- 書き手は要約の後、手順の file（`round-trip.md`、`iteration.md`）と標準を読み直さずに続けた。入れ直された古い版には、読み直す工程が無かった。
+- Skill で起動し直すと、この repository の作業中の file から読まれた（Skill の base directory がこの repository の path だった）。論点21 の工程も入っていた。
+- repository の `.claude/settings.json` の UserPromptSubmit は、発言のたびに think-through の要約を入れ、その中に「.design-records/ を扱うなら Skill で tumeda-dev:task-design を起動する」がある。書き手は、要約の前に起動したことを理由に、起動し直さなかった。
+
+##### まだ調べていないこと
+
+- Claude Code が、要約の後に skill の本文を入れ直す仕組みと、その前置きを変える設定があるか（公式の文書）。
+- 要約の後に一度だけ動く仕組み（SessionStart の hook の、要約から始まる時の区別等）があるか。あるなら、何を入れられるか。
+- hook を使わずに、起動し直しへ辿り着く形があるか。
