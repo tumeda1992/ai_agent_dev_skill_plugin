@@ -19,7 +19,7 @@
 | module | 案に repository に無い module の名前が出る | domain の module の並び | [`module.md`](../module.md)、[`domain_driven_design/`](../domain_driven_design/README.md) |
 | API の endpoint | 案に repository に無い endpoint の path が出る | routes、似た controller、endpoint を呼ぶ側の code | — |
 | 処理の流れ | 論点の検討記録に書く「その論点の決定で変わる `design.md` の節」が操作フロー | 流れの各段が呼ぶ既にある処理（API の endpoint、command、job）の、受け取る値・返す値・動く所 | — |
-| 新しい名前（どの種類の物でも） | 案に repository に無い名前が出る | 既にある物とは比べない | [`naming/`](../naming/README.md) の README から引く file |
+| 新しい名前（どの種類の物でも） | 推す案が、repository に無い名前を新しく付ける | 既にある物とは比べない | [`naming/`](../naming/README.md) の README から引く file |
 | 既にある置き場（file・module・skill・文書） | 案が、既にある file・module・skill・文書へ中身を足す、または中身の置き場を選ぶ | 置き場の名前と入口の説明が約束する範囲、同じ並びの他の置き場の範囲 | [`content_placement_policy.md`](../../common_standard/content_placement_policy.md)、[`content_density.md`](../../documentation_standards/content_density.md) |
 
 処理の流れは、案に code の形の名前が出ないことがあるため、名前でなく、検討記録に書く「その論点の決定で変わる `design.md` の節」で見分ける。
@@ -36,7 +36,9 @@
 
 ### 案に出る名前を並べる
 
-案を作る回の検討記録に「案に出る名前と、比べた既にある物」の表を置く。新しい名前は全部書き、使い方を変える既にある名前も一行ずつ書く。
+案を作る回の検討記録に「案に出る名前と、比べた既にある物」の表を置く。推す案（確かめるだけの論点では仮決め）が新しく名付ける物の名前を全部書き、推す案が使い方を変える既にある物の名前も一行ずつ書く。
+推す案が新しく名付ける物も、使い方を変える既にある物も無い時は、表の代わりに「推す案が新しく名付ける物と、使い方を変える既にある物は無い」と一行書く。
+表が無いだけでは、比べる工程を通って当たる物が無かったのか、工程を通らなかったのかを、記録を読む人が見分けられないためである。
 
 ```markdown
 ##### 案に出る名前と、比べた既にある物
@@ -47,13 +49,12 @@
 | `POST /api/refund_requests` | API の endpoint | `config/routes.rb`、`app/controllers/api/orders_controller.rb` |
 | `RefundRequest` | model の class（カタログに無い種類） | `app/models/order.rb` |
 | `status` | 既にある列（使い方を変える） | `db/migrate/20240101000000_add_status_to_orders.rb`、その時の設計の記録 |
-| `refund_claims` | 採らなかった案の名前 | — |
-| `${CLAUDE_PLUGIN_ROOT}` | repository の外の名前 | — |
 ```
 
-- 「何の名前か」は、カタログの種類の名前、「〔種類〕（カタログに無い種類）」、「採らなかった案の名前」、「repository の外の名前」のどれかで書く。後の二つは、「比べるために読んだ既にある物」を「—」にできる。
+- 「何の名前か」は、カタログの種類の名前か、「〔種類〕（カタログに無い種類）」で書く。
 - 使い方を変える既にある名前は、種類の名前に「（使い方を変える）」を添える。既にある置き場へ中身を足す時は「既にある置き場（使い方を変える）」と書く。
 - 名前がどの種類かは、書き手が名前の意味から決める。
+- 推さない案にしか出ない名前と、repository の外の物の名前（使う道具の変数、外の service の API 等）は書かない。推さない案は、提案の「比べる基準」の行で推す案と比べる。
 
 ### 比べた結果を案に書く
 
