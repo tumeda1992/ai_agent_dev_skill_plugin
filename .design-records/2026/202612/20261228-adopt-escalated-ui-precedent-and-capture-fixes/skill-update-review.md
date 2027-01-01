@@ -42,3 +42,9 @@
 - b の一覧は、手順の file が名指す標準の写しで、独立した判断・状態・完了を持つ工程ではない。切り出しの候補ではなく、論点21 の比べる基準2（一か所に書くか）で比べる。
 
 返却先: この作業の task-design（設計の記録 `.design-records/2026/202612/20261228-adopt-escalated-ui-precedent-and-capture-fixes/`）。
+
+## 編集後（論点38・39 の適用、2027-01-01）
+
+対象: `share-work-in-progress/SKILL.md`（実行workflow の頭に二文）、`task-design/tasklist-design.md`（実装後feedbackと公開action に一行）、`task-design/wrap-up.md`（公開の段落に一文）、`escalate-plugin-skill-fix/integrate-plugin-changes.md`（main へ取り込む の頭に一文）。
+
+結果: 候補なし。どれも、共有の文書（`branch_pr_issue.md` の節）を引く一文で、独立した判断・状態・完了条件を持つ工程を足していない。型の中身と承認の決まりは共有の文書が持ち、各手順は始めに型を決めて従うだけである。
