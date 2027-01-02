@@ -87,6 +87,18 @@
 
 - なし。このrepositoryは基盤を持たない。
 
+### 新しい物と比べる、既にある物の path
+
+<!-- 案が新しい物を作る・既にある物の使い方を変える時、書き手は、`docs/development_standards/development_flow/comparison_with_existing.md` のカタログに沿って、
+     種類ごとにここに書いた既にある物を読んで比べる。種類と比べる物の型はカタログが持ち、この repository での path だけをここに書く。
+     path が `/` で終わる時は、その下の file を指す。書く種類が無ければ「なし」と書く -->
+
+| 物の種類（カタログの種類の名前） | 比べる既にある物の path |
+| --- | --- |
+| 既にある置き場（file・module・skill・文書） | `plugins/tumeda-dev/skills/README.md`（skillの並びと入口の説明）、`plugins/tumeda-dev/docs/README.md`（標準の群の並びと入口の説明）と、そこから辿る群ごとの`README.md` |
+
+- table、既にある列、module、API の endpoint、処理の流れ: なし。このrepositoryはapplicationのcodeを持たない。
+
 ### ドメイン駆動設計の採用
 
 <!-- この repository が `docs/development_standards/domain_driven_design/` の基本に従うかを書く。
