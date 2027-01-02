@@ -58,3 +58,4 @@
 - [論点42: facilitate-discussion が扱う物・扱わない物を書いた file の名前（今は `scope.md`）を、どうするか](task-design-discussion-41-45.md)
 - [論点43: 要約の後に起動済みの skill を起動し直させる hook の file の名前](task-design-discussion-41-45.md)
 - [論点44: 議論の記録を照らす check が表を書き手に出す形](task-design-discussion-41-45.md)
+- [論点45: 訂正から決まりを足す手順を、自己レビューの表の行が指す問いを直す形にする文面](task-design-discussion-41-45.md)

@@ -130,3 +130,16 @@
 
 返却先: この作業の task-design（設計の記録 `.design-records/2026/202612/20261228-adopt-escalated-ui-precedent-and-capture-fixes/`）。
 
+## 編集後（論点45 の適用、2027-01-02）
+
+対象:
+
+- `doc-enricher` の `SKILL.md` の手順5: 「辿り着けなかった」の例の後に、提案への訂正で自己レビューの表を読んでいた文書とし、置き場をその表から決める段落を足した。
+- task-design の `prevent-recurring-corrections.md`: 三問目の下に、その段落を指す一行を足した。
+
+読んだ file: 論点34 の適用の後の review と同じ（同じ日に続けて読んだ）。
+
+結果: 候補なし。足した段落は、手順5 の状態の分け方の中で、提案への訂正で何を読んでいた文書とし、置き場をどこから決めるかを決めるだけで、独立した状態も完了条件も持たない。
+自己レビューの表を移す・名前を変える変更 case では、段落の link を直すだけで、ほかの段は直さない。
+
+返却先: この作業の task-design（設計の記録 `.design-records/2026/202612/20261228-adopt-escalated-ui-precedent-and-capture-fixes/`）。

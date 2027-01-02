@@ -69,6 +69,7 @@ reviewに必要な履歴はfull取得を全chunkで補う。
    - 判断の問い: 「この行の決まりは、誤りが起きた場面を問うていたか。その時、読める状態だったかを、sessionの記録で確かめたか」
 3. どこに書けば次回この議論が不要になるか。変更はユーザー合意後だけ行う。
    - 既存の file へ書くなら、その file の範囲に入るかを [`docs/common_standard/content_placement_policy.md`](../../../docs/common_standard/content_placement_policy.md) で確かめてから提案する。
+   - 提案への訂正なら、書く先は、[`doc-enricher`の手順5](../doc-enricher/SKILL.md#5-repositoryが今どうなっているかを読んで確かめる)の、提案を示す前の自己レビューの表から置き場を決める段落に従って決める。
 
 ここで特定した更新提案と承認判断はこの確認で完了させ、実装taskへ先送りしない。議論のcontextが最も熱い時点を逃すと「なぜ変えるか」が薄れ、更新品質が下がるためである。「tasklistへdocument更新taskを入れようとしているが、これは今すぐ扱うべきものではないか」と自問する。
 
