@@ -2521,6 +2521,16 @@ requireText(skillPath("task-design/SKILL.md"), "段階を分けるのは段階�
   requireText(skillPath("task-design/templates/outcome-sections/screen.md"), "**画面の役目と見せるもの:**");
   requireText(skillPath("README.md"), "**application-ui-design-screens**");
 }
+// 撮影で押すと作業の外へ残る書き込みをする操作は、contextの雛形の欄で求め、差し替えてから押す。
+{
+  const inspector = skillPath("visual-inspector/SKILL.md");
+  requireText(skillPath("maintenance-plugin-context/templates/tumeda-dev-plugin-context.md"), "### 作業の外へ残る書き込み");
+  requireText(inspector, "差し替えてから押す。差し替えずに押さない");
+  requireText(inspector, "確認項目に操作（押す、入れる）がある依頼では、`persistentWrites`も得られなければ実行しない。");
+  requireText(inspector, "差し替えた操作は残らないため、再読込で残ることを確かめる確認項目は`blocked`にし");
+}
+// 前例を仮決めの根拠にする時も、その形が効いていた条件が今回も成り立つかを照らす。
+requireText(thinkStandardsPath("making_and_choosing_options.md"), "同じ作業の前の決定、置き換える前の今の実装の振る舞いを含む");
 // 新しいskillを作る提案は、元の作業がその場面を一度通してから、満たせていればよかったことを材料にする。
 requireText(skillPath("escalate-plugin-skill-fix/SKILL.md"), "判断の問い: **「元の作業は、このskillが受け持つ場面を一度通し終えたか」**");
 requireText(skillPath("escalate-plugin-skill-fix/pending-escalations.md"), "新しいskillを作る提案では、元の作業の議論の記録の「満たせていればよかったこと」の一覧を、skillの材料として引き渡す内容に含める。");

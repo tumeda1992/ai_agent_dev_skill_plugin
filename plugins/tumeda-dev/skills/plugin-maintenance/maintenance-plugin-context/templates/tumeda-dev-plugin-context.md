@@ -84,6 +84,10 @@
 
 <!-- script/screenshot/resultの作業directoryと命名規則を必ず記載。browser設定、helper、依存install手順、実行command、result templateは存在する時だけ記載 -->
 
+### 作業の外へ残る書き込み
+
+<!-- 撮影で押すと、作業を破棄しても残る所（本番のdataを持つDB、外部service等）へ書き込む操作と、その操作がappから出す要求（APIのpath等）を記載。その事実を書いたrepositoryの文書があれば、そのpathも記載。書き込む先が検査用のDBだけなら「なし」と記載 -->
+
 ## tasklist-executor
 
 参照する共通項目: [プロジェクト指示](#プロジェクト指示)、[アーキテクチャ文書](#アーキテクチャ文書)、[開発規約](#開発規約)、[テスト方針](#テスト方針)、[全体 test command](#全体-test-command)、[全体 lint command](#全体-lint-command)

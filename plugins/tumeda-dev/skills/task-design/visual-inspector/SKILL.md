@@ -45,33 +45,35 @@ request ID、attempt、checks、DoD、artifact directoryが不足する時は実
 
 # repository固有入力
 
-実行前に`maintenance-plugin-context`へconsumer=`visual-inspector`、必要理由、必要section=`visual-inspector / アプリ接続`と`visual-inspector / 検査環境`、確認元候補を渡す。返された範囲だけを使う。
+実行前に`maintenance-plugin-context`へconsumer=`visual-inspector`、必要理由、必要section=`visual-inspector / アプリ接続`、`visual-inspector / 検査環境`、`visual-inspector / 作業の外へ残る書き込み`、確認元候補を渡す。返された範囲だけを使う。
 
 - `アプリ接続`: `appUrl`と`authentication`
 - `検査環境`: `artifactRoot`、必要時だけ`browserHelper`、`setupCommand`、`runCommand`、`resultTemplate`
+- `作業の外へ残る書き込み`: `persistentWrites`（撮影で押すと、作業を破棄しても残る所へ書き込む操作と、その操作が出す要求。無ければ「なし」）
 
-`appUrl`、`authentication`、`artifactRoot`が得られなければ実行しない。設計の見本を撮る依頼では、`アプリ接続`を要らず、`artifactRoot`が得られなければ実行しない。URL、port、認証方法、browser helper、package manager、実行commandを推測しない。
+`appUrl`、`authentication`、`artifactRoot`が得られなければ実行しない。確認項目に操作（押す、入れる）がある依頼では、`persistentWrites`も得られなければ実行しない。設計の見本を撮る依頼では、`アプリ接続`と`作業の外へ残る書き込み`を要らず、`artifactRoot`が得られなければ実行しない。URL、port、認証方法、browser helper、package manager、実行command、書き込む先を推測しない。
 
 # 実行手順
 
 1. `setupCommand`が返され、必要な依存が不足する時だけ実行する
 2. `artifactRoot`の配下に確認単位directoryを作る。設計の記録がある時は`{設計の記録のdirectory}/{phase}`、ない時は`{YYYYMMDD-HHMMSS}-{作業要約}`を使う。script・連番screenshot・`result.md`は同じdirectoryに置く
-3. `browserHelper`が返された時はそれを使う。無い時は、返されたbrowser設定またはrunnerで動く最小のscriptを作る
-4. `runCommand`が返された時はそれでscriptを実行する。返されない時は実行方法を推測せず、親へ不足を返す
-5. スクリーンショットを Read ツールで読み込んで目視確認する
-6. 確認ディレクトリに `result.md` を Write ツールで作成する
+3. 操作を押すscriptを書く前に、押す操作が`persistentWrites`に入っていないかを確かめる。入っていれば、その操作が出す要求をscriptの中で差し替え（Playwrightなら`page.route`で応答を返す）、差し替えてから押す。差し替えずに押さない
+4. `browserHelper`が返された時はそれを使う。無い時は、返されたbrowser設定またはrunnerで動く最小のscriptを作る
+5. `runCommand`が返された時はそれでscriptを実行する。返されない時は実行方法を推測せず、親へ不足を返す
+6. スクリーンショットを Read ツールで読み込んで目視確認する
+7. 確認ディレクトリに `result.md` を Write ツールで作成する
    - `resultTemplate`が返された時はそれに従う。無い時は`example/result.md`の構成を使う
    - 確認項目は複数になる前提で、項目ごとに期待値・結果・サマリ・スクリーンショットを記載する
    - 最後に総合結果（全項目正常 / 異常あり）を記載する
-7. requestと同じID / attemptで共通契約のresult artifactを作る
+8. requestと同じID / attemptで共通契約のresult artifactを作る
    - 全checksを実測して期待値を満たした時だけ`passed`
    - 期待値またはDoDを満たさない時は`failed`
    - 必須入力・環境・権限不足で実測できない時は`blocked`
-8. status、result artifact、`result.md`、screenshot pathをparentへ返す
+9. status、result artifact、`result.md`、screenshot pathをparentへ返す
 
 # 設計の見本を撮る依頼
 
-`application-ui-design-screens`から、設計の途中で描いた画面の見本（素のHTMLのfile）を撮る依頼を受ける。動いているアプリではないため、`アプリ接続`（`appUrl`、`authentication`）を要らない。`検査環境`は上と同じに使う。
+`application-ui-design-screens`から、設計の途中で描いた画面の見本（素のHTMLのfile）を撮る依頼を受ける。動いているアプリではないため、`アプリ接続`（`appUrl`、`authentication`）と`作業の外へ残る書き込み`（`persistentWrites`）を要らない。`検査環境`は上と同じに使う。
 
 parentは次を渡す。
 
@@ -79,7 +81,7 @@ parentは次を渡す。
 - `tasklist`、`task`、`dod`の代わりに、見本のfileのpath（`mockups`）と、撮る幅（`widths`）
 - `checks`には見る点を書く。見るのは見た目の崩れ（文字の重なり・はみ出し、行頭のずれ、幅による折り返しの崩れ）である
 
-見本のfileはbrowserでfileとして開く。appを起動しない。確認単位directoryは`{設計の記録のbasename}/screen-mock-{attempt}`とし、撮る幅ごとにscreenshotを撮る。実行手順の2〜8は上と同じである。
+見本のfileはbrowserでfileとして開く。appを起動しない。確認単位directoryは`{設計の記録のbasename}/screen-mock-{attempt}`とし、撮る幅ごとにscreenshotを撮る。実行手順の2と4〜9は上と同じである。
 
 見せるものに照らした誤り（chartの物差しの選び方、例の値の食い違い、見せるものに当たらない強調）は判定しない。それは見せるものを知るparentが、返った画像を読んで判定する。`passed`は、全ての幅で依頼された崩れが無いことだけを表す。
 
@@ -100,6 +102,8 @@ Codexでは直近parentがrequestと許可済みcontextをpromptへ渡してこ�
 
 これは「設定画面で表示名を変更し、保存後も再読込で残る」ことを確認する例である。repository固有の値はcontextから受け取るが、確認単位directory、連番screenshot、`result.md`の構成はこのskillの型として保つ。
 
+この例のappは、保存を検査用のDBに書き込む（`persistentWrites`は「なし」）。保存の操作が`persistentWrites`に入るrepositoryでは、実行手順の3で保存の要求を差し替えて押す。差し替えた操作は残らないため、再読込で残ることを確かめる確認項目は`blocked`にし、理由（作業の外へ残る書き込みのため差し替えた）を`result.md`に書く。
+
 contextから受け取る値:
 
 - `appUrl`: アプリURL
@@ -107,6 +111,7 @@ contextから受け取る値:
 - `artifactRoot`: script・screenshot・`result.md`を置く親directory
 - `browserHelper`: browser / pageを開くhelper
 - `setupCommand`、`runCommand`、`resultTemplate`: 存在する時だけ使う
+- `persistentWrites`: 撮影で押すと、作業を破棄しても残る所へ書き込む操作と、その操作が出す要求（無ければ「なし」）
 
 親は、確認対象、期待値、`項目名 / 操作 / 期待値`の確認項目、設計の記録のdirectory、phase名を渡す。この例では`20260720-edit-profile/phase-2/`を確認単位directoryとし、そこへ`inspect.mjs`、`01-initial.png`、`02-saved.png`、`03-reloaded.png`、`result.md`を置く。
 

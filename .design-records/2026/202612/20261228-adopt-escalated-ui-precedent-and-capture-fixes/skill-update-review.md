@@ -154,3 +154,17 @@
 確かめる先（指針・型・仕様）を足す変更 case では、この節の導入の一文だけを直し、段の本文と `draw-and-check-mockups.md` は直さない。
 
 返却先: この作業の task-design（設計の記録 `.design-records/2026/202612/20261228-adopt-escalated-ui-precedent-and-capture-fixes/`）。
+
+## 編集後（提案4 の適用、2027-01-02）
+
+対象:
+
+- `visual-inspector` の `SKILL.md`: 「repository固有入力」に欄 `作業の外へ残る書き込み`（`persistentWrites`）と、操作のある依頼で得られなければ実行しない一文を足し、「実行手順」に、操作を押す前に差し替える新しい 3 を足して今の 3〜8 を繰り下げ、「設計の見本を撮る依頼」と「標準ワンショット例」に足した。
+- `maintenance-plugin-context` の `templates/tumeda-dev-plugin-context.md`: `## visual-inspector` に欄を足した。
+
+読んだ file: `visual-inspector` の `SKILL.md` の全文、`example/inspect.mjs`。`maintenance-plugin-context` の `SKILL.md` と雛形の全文。
+
+結果: 候補なし。足した工程（押す操作を欄と照らし、入っていれば差し替えてから押す）は、実行手順の中で script を書く前に一度通る確かめで、独立した状態も完了条件も持たない。欄が無い時の振る舞いは、同じ節の既にある決まり（必要な値が得られなければ実行しない）に一文を足しただけである。
+差し替えの手段（Playwright の `page.route`）を変える変更 case では、実行手順の 3 の括弧の中だけを直し、欄と雛形は直さない。
+
+返却先: この作業の task-design（設計の記録 `.design-records/2026/202612/20261228-adopt-escalated-ui-precedent-and-capture-fixes/`）。
