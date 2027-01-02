@@ -2317,7 +2317,7 @@ requireText(thinkStandardsPath("advancing_discussion.md"), "- 前の決定で「
 requireText(thinkStandardsPath("advancing_discussion.md"), "「前の決定の残りを選ぶ前に、残る未決の問いのうち、いま選んだ問いの答えを変えるものは無いか？」");
 // 別の場所の慣習を根拠に推す時は、その理由が今の問いに当たるかを確かめる。
 requireText(thinkStandardsPath("making_and_choosing_options.md"), "「揃うから」「既にあるから」という理由で推す。");
-requireText(thinkStandardsPath("making_and_choosing_options.md"), "- 「この案を推す理由は、別の場所でその形が選ばれた理由と同じか。その理由は、この問いにも当たるか」");
+requireText(thinkStandardsPath("making_and_choosing_options.md"), "- 「この案を推す理由は、前例でその形が選ばれた理由と同じか。その理由は、この問いにも当たるか」");
 
 // 設計の記録の置き場を用意する時に、.gitignore の見本の不足を提案する。
 requireText(skillPath("prepare-design-record/SKILL.md"), "6. `.design-records/.gitignore`が、[見本](#gitignoreの見本)の`.gitignore.sample`の行（comment行を除く）をすべて持っているかを確かめる。");
