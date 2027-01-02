@@ -27,7 +27,6 @@
 | `plugins/tumeda-dev/docs/common_standard/function_migration_policy.md` | 機能・仕様の移行で意味を全量保存する、複数の群に効く規範 | file分割、owner変更、skill間・plugin間移植の時 |
 | `plugins/tumeda-dev/docs/common_standard/content_placement_policy.md` | 名前の付いたもの（file、module、skill、文書の見出し）へ中身を足す時と、中身の置き場を選ぶ時に、足す中身が置き場の範囲に入るかを確かめる、複数の群に効く規範 | 既存の文書・module・skillへ中身を足す時、置き場所を選ぶ時（`doc-enricher`の手順6を含む） |
 | `plugins/tumeda-dev/docs/agent_execution_standards/` | AI agentに特有の詰まり方への対処 | 実行許可でcommandを止められた時、クラウド環境への接続が失われた時 |
-| `plugins/tumeda-dev/hooks/validate-topic-presentation.md` | 論点を示す chat を照らす Stop の hook の、照らす項目、止められた時の直し方、項目を足す時の手順 | hook に止められた時。hook の項目や設定を足す・直す時 |
 | `plugins/tumeda-dev/skills/plugin-maintenance/import-into-plugin/SKILL.md` | 他repositoryとの移植・追随・逆輸入の規約 | 他repositoryから移植してpluginを育てる時に、`import-into-plugin` skillとして起動する（`AGENTS.md` も指す） |
 | 各skill directoryの `SKILL.md` | そのskillの実行手順とownership | そのskillを起動した時 |
 | 各skill directoryの内部指示（`SKILL.md` から辿る `*.md`） | `SKILL.md` がそのfileへ割り当てた工程 | `SKILL.md` の実行経路がそのfileを読むよう指示した時 |
@@ -88,6 +87,18 @@
 
 - なし。このrepositoryは基盤を持たない。
 
+### 新しい物と比べる、既にある物の path
+
+<!-- 案が新しい物を作る・既にある物の使い方を変える時、書き手は、`docs/development_standards/development_flow/comparison_with_existing.md` のカタログに沿って、
+     種類ごとにここに書いた既にある物を読んで比べる。種類と比べる物の型はカタログが持ち、この repository での path だけをここに書く。
+     path が `/` で終わる時は、その下の file を指す。書く種類が無ければ「なし」と書く -->
+
+| 物の種類（カタログの種類の名前） | 比べる既にある物の path |
+| --- | --- |
+| 既にある置き場（file・module・skill・文書） | `plugins/tumeda-dev/skills/README.md`（skillの並びと入口の説明）、`plugins/tumeda-dev/docs/README.md`（標準の群の並びと入口の説明）と、そこから辿る群ごとの`README.md` |
+
+- table、既にある列、module、API の endpoint、処理の流れ: なし。このrepositoryはapplicationのcodeを持たない。
+
 ### ドメイン駆動設計の採用
 
 <!-- この repository が `docs/development_standards/domain_driven_design/` の基本に従うかを書く。
@@ -113,6 +124,10 @@
 ### 検査環境
 
 <!-- script/screenshot/resultの作業directoryと命名規則を必ず記載。browser設定、helper、依存install手順、実行command、result templateは存在する時だけ記載 -->
+
+### 作業の外へ残る書き込み
+
+<!-- 撮影で押すと、作業を破棄しても残る所（本番のdataを持つDB、外部service等）へ書き込む操作と、その操作がappから出す要求（APIのpath等）を記載。その事実を書いたrepositoryの文書があれば、そのpathも記載。書き込む先が検査用のDBだけなら「なし」と記載 -->
 
 ## tasklist-executor
 
@@ -166,8 +181,6 @@
   - repository rootで実行する。Node標準のtest runnerで、締めくくりの表と議論の記録の応答を照らす `validate-wrap-up-review.mjs` を自己testする。成功時は全testが `pass` になる。
 - `node --test plugins/tumeda-dev/skills/task-design/facilitate-discussion/scripts/search-past-decisions.test.mjs`
   - repository rootで実行する。Node標準のtest runnerで、前の決定を引く `search-past-decisions.mjs` を自己testする。成功時は全testが `pass` になる。
-- `node --test plugins/tumeda-dev/hooks/validate-topic-presentation.test.mjs`
-  - repository rootで実行する。Node標準のtest runnerで、論点を示すchatを照らすStop hookの `validate-topic-presentation.mjs` を、一時directoryの議論の記録とsessionの記録で自己testする。成功時は全testが `pass` になる。
 - `node --test scripts/verification/test-cloud-environment-recovery.mjs`
   - 環境外の監視・待機通知・復帰probeを、状態APIのmockと一時Git repositoryで検証する。実環境の停止は行わない。
 

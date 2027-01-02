@@ -14,6 +14,8 @@ Codexの副産物や既存記録として内部logがあっても、その存在
    存在し、実際の根拠として使うことが確定した内部logだけを反復可能な`--log <evidence-log>`で含める。内部logを根拠として使わない場合は`--log`を省略する。各原文と同じ読取目的にこの起点を結び付ける。
 2. `check`で実論点・件数・順序・親子・索引と範囲所属を確認する。
    構造問題があれば対象の書込みを止め、自動修復・改番しない。
+   応答待ちの論点があり、冒頭に節`## 提案を示す前に当てる物`があれば、`check`はその節のfileの全文も`apply_before_presenting`に出す。
+   出たfileを提案に当てる手順は、[iteration.md](iteration.md)の「保存した回を提示可能にする」が持つ。
 3. 通常継続では`read --view current --directory <directory> --name <name> --offset 0 --limit 1`で、
    全体前提、全論点metadata、現在結果、未決の最新iteration、現在の変更を原文取得する。
    対象論点は`read --topic N`で、その論点を含む範囲file全文を読む。単一形式では単一file全体になる。

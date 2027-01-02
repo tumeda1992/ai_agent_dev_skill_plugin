@@ -63,8 +63,6 @@ repository知識またはskillの不足で、一般則（再発防止の案）�
 - それをやると何が起きるか: 仕組みが、効かない場面にまで広がる。代償を問われるたびに折衷を重ね、どの場面にも効かない案になる。利用者に「妥協と折衷案の末、どのユースケースにも刺さらない案になってる」と正され、同じ洗い直しの中で四度正された
 - 正しい判断のための問い: 「この案のこの部分は、どの場面の、どの原因に効くか」
 
-この決まりは、論点を示す chat の終わりに hook が照らす（[`hooks/validate-topic-presentation.md`](../../../hooks/validate-topic-presentation.md) の「再発防止の案の作り方」）。
-
 ## 決定の後にreviewする
 
 consumerがdecisionを対象成果物へ即時反映した場合、このskillは同じテーマの次の論点を選ぶ前に、そのoriginating decisionについて`doc-enricher`を提案modeで一度だけ起動する。repository知識不足の分類時に同じoriginから起動済みなら、それを一回として数える。`doc-enricher`が提案・適用したdocs変更から同じoriginのreviewを再帰起動しない。候補のうち、originating decisionの中身をそのまま書き留める変更と導線だけのものは、SKILL.mdの「変更の権限から経路を選ぶ」の合意した決定を書き留める後続として適用し、次の提示と同じmessageで報告する。決定に無い判断を含む候補だけを、`doc-enricher`の承認gateに従って同じdiscussionへ提案・合意・結果を保存する。候補がなければreview済みであることだけを適用結果として保存する。

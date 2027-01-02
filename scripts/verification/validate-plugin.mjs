@@ -184,57 +184,6 @@ const skillPath = (relativePath) => {
     if (!skillGroupNames.includes(group)) failures.push(`${pluginRoot}/.claude-plugin/plugin.json: skillsの ./skills/${group}/ に対応する群が無い`);
   }
 }
-// hook は Claude Code だけで動かす。設定は plugin.json の hooks が名指す file に置き、Codex が既定で読む hooks/hooks.json は置かない。
-{
-  const claudeManifest = JSON.parse(readFileSync(resolve(root, pluginRoot, ".claude-plugin/plugin.json"), "utf8"));
-  if (typeof claudeManifest.hooks !== "string") failures.push(`${pluginRoot}/.claude-plugin/plugin.json: hooks が hook の設定 file を名指していない`);
-  else if (!existsSync(resolve(root, pluginRoot, claudeManifest.hooks))) failures.push(`${pluginRoot}/.claude-plugin/plugin.json: hooks が名指す ${claudeManifest.hooks} が無い`);
-  if (existsSync(resolve(root, pluginRoot, "hooks/hooks.json"))) failures.push(`${pluginRoot}/hooks/hooks.json: Codex が既定で読むため置かない。hook の設定は plugin.json の hooks が名指す file に置く`);
-}
-// hook の説明の file と、hook の script と、決まりの file の対応（項目の一対一、link 先の file と見出し、決まりのそばの戻る一行）。
-{
-  const guidePath = `${pluginRoot}/hooks/validate-topic-presentation.md`;
-  const guideText = existsSync(resolve(root, guidePath)) ? readFileSync(resolve(root, guidePath), "utf8") : "";
-  const { CHECK_ITEM_NAMES } = await import(pathToFileURL(resolve(root, pluginRoot, "hooks/validate-topic-presentation.mjs")).href);
-  const guideLines = guideText.split(/\r?\n/u);
-  const tableStart = guideLines.findIndex((line, index) => index > guideLines.findIndex((l) => l.trim() === "## 項目の一覧") && line.startsWith("|"));
-  const tableRows = [];
-  for (let i = tableStart; i >= 0 && i < guideLines.length && guideLines[i].startsWith("|"); i++) {
-    const cells = guideLines[i].trim().replace(/^\||\|$/gu, "").split("|").map((cell) => cell.trim());
-    if (!cells.every((cell) => /^:?-{2,}:?$/u.test(cell))) tableRows.push(cells);
-  }
-  const guideItems = tableRows.slice(1).map((cells) => cells[0]);
-  if (JSON.stringify([...guideItems].sort()) !== JSON.stringify([...CHECK_ITEM_NAMES].sort())) {
-    failures.push(`${guidePath}: 「項目の一覧」の項目 [${guideItems.join("、")}] が、script の CHECK_ITEM_NAMES [${CHECK_ITEM_NAMES.join("、")}] と一対一でない`);
-  }
-  const githubAnchor = (title) => title.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, "").trim().replace(/\s/gu, "-");
-  for (const cells of tableRows.slice(1)) {
-    for (const match of (cells[2] ?? "").matchAll(/\]\(([^)#]+)(?:#([^)]*))?\)/gu)) {
-      const target = resolve(root, dirname(guidePath), match[1]);
-      const display = relative(root, target);
-      if (!existsSync(target)) { failures.push(`${guidePath}: 項目「${cells[0]}」の link 先 ${display} が無い`); continue; }
-      const targetText = readFileSync(target, "utf8");
-      let scope = targetText;
-      if (match[2]) {
-        let fence = false;
-        const sections = [];
-        const lines = targetText.split(/\r?\n/u);
-        lines.forEach((line, index) => {
-          if (/^\s*(```|~~~)/u.test(line)) fence = !fence;
-          const heading = !fence && /^(#{1,6})\s+(.*?)\s*$/u.exec(line);
-          if (heading) sections.push({ anchor: githubAnchor(heading[2]), depth: heading[1].length, index });
-        });
-        const wanted = decodeURIComponent(match[2]);
-        const at = sections.findIndex((section) => section.anchor === wanted);
-        if (at < 0) { failures.push(`${guidePath}: 項目「${cells[0]}」の link 先 ${display} に見出し #${match[2]} が無い`); continue; }
-        const next = sections.find((section, i) => i > at && section.depth <= sections[at].depth);
-        scope = lines.slice(sections[at].index, next ? next.index : lines.length).join("\n");
-      }
-      const back = scope.split(/\r?\n/u).some((line) => line.includes("validate-topic-presentation.md") && line.includes("hook"));
-      if (!back) failures.push(`${display}: ${match[2] ? `見出し #${match[2]} の節に、` : ""}hook の説明（hooks/validate-topic-presentation.md）へ戻る一行が無い（項目「${cells[0]}」の決まり）`);
-    }
-  }
-}
 const docPath = (relativePath) => `${pluginRoot}/docs/${relativePath}`;
 // file から file への相対 link。skill の群を組み直しても、検査の文字列を直さずに済む。
 const relativeLink = (from, to) => relative(dirname(from), to);
@@ -1096,7 +1045,9 @@ const blockedCommandsStandard = docPath("agent_execution_standards/blocked_comma
 for (const expected of [
   "# 実行環境に止められた command",
   "agentがcommandを実行してよいとtask levelで判定したことは、実行環境がそのcommandを通すことを意味しない。",
-  "実行環境に止められた場合、agentは迂回せず停止し、利用者へ返す。別のcommandで同じ結果を得ようとしない。",
+  "実行環境に止められた時は、止められた理由で分ける。",
+  "- 禁止（利用者や組織の決まりに書かれた操作、利用者が拒んだ操作、実行環境が拒んだ操作）: 迂回せず停止し、利用者へ返す。別のcommandで同じ結果を得ようとしない。",
+  "送り直しても拒まれたら、禁止として扱う。",
   "特定の実行基盤（infrastructure-as-code toolなど）に依存する手順はこのfileへ書かない。",
 ]) {
   requireText(blockedCommandsStandard, expected);
@@ -1733,8 +1684,6 @@ const temporaryOverrides = skillPath("maintenance-plugin-context/temporary-overr
 const overrideTemplate = skillPath("maintenance-plugin-context/templates/temporary-override.md");
 const discussionHelper = skillPath("facilitate-discussion/scripts/inspect-discussion.mjs");
 const discussionHelperTest = skillPath("facilitate-discussion/scripts/inspect-discussion.test.mjs");
-for (const hookFile of ["claude-code.json", "validate-topic-presentation.mjs", "validate-topic-presentation.test.mjs", "validate-topic-presentation.md"]) requireExists(`${pluginRoot}/hooks/${hookFile}`);
-requireText(skillPath("facilitate-discussion/SKILL.md"), "論点を示すchatは、応答の終わりにpluginのhookが照らす。止められたら[`hooks/validate-topic-presentation.md`](../../../hooks/validate-topic-presentation.md)の「止められた時の直し方」を読み、答え直す。");
 const pastDecisionsScript = skillPath("facilitate-discussion/scripts/search-past-decisions.mjs");
 const pastDecisionsTest = skillPath("facilitate-discussion/scripts/search-past-decisions.test.mjs");
 const newFunctionalFiles = [pastDecisionsScript, pastDecisionsTest, discussionResolve, discussionRead, discussionSplit, discussionRoundTrip, pendingEscalations, pendingTemplate, temporaryOverrides, overrideTemplate, discussionHelper, discussionHelperTest];
@@ -1785,6 +1734,13 @@ for (const relativePath of ["facilitate-discussion/templates/proposal-sections/c
 }
 // 置き方が違う案は、一文で書けても compact のままにせず、今の形と各案の形を並べる。
 requireText(skillPath("facilitate-discussion/templates/proposal-sections/compact-options.md"), "案の違いがfileやdirectoryの置き方にある時は、各案を一文（「`src/<領域>/<機能>/` へ移す」等）で書けても、nested listに収まるとは考えない。");
+// 推奨の理由は、この作業の目的と案を比べる基準の全てに照らして総合した判断として書く。基準の一覧と、基準ごとの行で案を並べる決まりは置かない。
+for (const relativePath of ["facilitate-discussion/templates/proposal-sections/compact-options.md", "facilitate-discussion/templates/proposal-sections/detailed-options.md"].map(skillPath)) {
+  requireText(relativePath, "この作業の目的（依頼の原文と、それまでの利用者の返事から引く）に照らして、推す案で得る物と諦める物、他の案を選んだ時に得る物と失う物を書き、推す案の得失を選ぶ理由を書く。");
+  forbidText(relativePath, "##### 比べる基準", "提案に書く基準の一覧");
+}
+requireText(docPath("think_standards/making_and_choosing_options.md"), "推奨の理由は、手順1 の基準の全てに照らして総合した判断として書く。");
+forbidText(docPath("think_standards/making_and_choosing_options.md"), "比べる基準ごとの行で並べる", "基準ごとの行で案を並べる決まり");
 for (const expected of ["論点は、わかった時点で立てる", "依存先待ち", "利用者が明示委託した範囲の選択も含む", "意味を変えない機械的適用・誤字・format・link修正"]) requireText(discussionSkill, expected);
 forbidText(discussionSkill, "同じturnで次decisionを確定しない", "一論点ずつ選ぶ前提の旧い確定");
 for (const expected of ["### 修正と反映を追跡する", "利用者が修正を一意に指定し、既存権限内であれば再承認を求めず反映できる", "部分反映や検証失敗を全件反映済みにしない"]) requireText(discussionIteration, expected);
@@ -2368,7 +2324,7 @@ requireText(thinkStandardsPath("advancing_discussion.md"), "- 前の決定で「
 requireText(thinkStandardsPath("advancing_discussion.md"), "「前の決定の残りを選ぶ前に、残る未決の問いのうち、いま選んだ問いの答えを変えるものは無いか？」");
 // 別の場所の慣習を根拠に推す時は、その理由が今の問いに当たるかを確かめる。
 requireText(thinkStandardsPath("making_and_choosing_options.md"), "「揃うから」「既にあるから」という理由で推す。");
-requireText(thinkStandardsPath("making_and_choosing_options.md"), "- 「この案を推す理由は、別の場所でその形が選ばれた理由と同じか。その理由は、この問いにも当たるか」");
+requireText(thinkStandardsPath("making_and_choosing_options.md"), "- 「この案を推す理由は、前例でその形が選ばれた理由と同じか。その理由は、この問いにも当たるか」");
 
 // 設計の記録の置き場を用意する時に、.gitignore の見本の不足を提案する。
 requireText(skillPath("prepare-design-record/SKILL.md"), "6. `.design-records/.gitignore`が、[見本](#gitignoreの見本)の`.gitignore.sample`の行（comment行を除く）をすべて持っているかを確かめる。");
@@ -2564,6 +2520,7 @@ requireText(skillPath("task-design/SKILL.md"), "段階を分けるのは段階�
   requireText(uiSkill, "### WHYとWHATは利用者の言葉で揃え、既にある画面や文書から推さない");
   requireText(uiSkill, "### WHYは一から書かせず、向きの違う候補から選んでもらう");
   requireText(uiSkill, "- 正しい判断のための問い: 「この反応は、WHY・WHAT・HOWのどれの不足か」");
+  requireText(uiSkill, "### 操作に使う印とkeyは、使う環境で既に持つ意味と慣習を確かめてから案に出す");
   requireText(uiSkill, "[見本を描いて確かめる](draw-and-check-mockups.md)");
   requireText(uiMock, "- 判断の問い: 「返った画像を、段2で決めた見せるものと並べて見たか」");
   requireText(skillPath("visual-inspector/SKILL.md"), "# 設計の見本を撮る依頼");
@@ -2571,6 +2528,16 @@ requireText(skillPath("task-design/SKILL.md"), "段階を分けるのは段階�
   requireText(skillPath("task-design/templates/outcome-sections/screen.md"), "**画面の役目と見せるもの:**");
   requireText(skillPath("README.md"), "**application-ui-design-screens**");
 }
+// 撮影で押すと作業の外へ残る書き込みをする操作は、contextの雛形の欄で求め、差し替えてから押す。
+{
+  const inspector = skillPath("visual-inspector/SKILL.md");
+  requireText(skillPath("maintenance-plugin-context/templates/tumeda-dev-plugin-context.md"), "### 作業の外へ残る書き込み");
+  requireText(inspector, "差し替えてから押す。差し替えずに押さない");
+  requireText(inspector, "確認項目に操作（押す、入れる）がある依頼では、`persistentWrites`も得られなければ実行しない。");
+  requireText(inspector, "差し替えた操作は残らないため、再読込で残ることを確かめる確認項目は`blocked`にし");
+}
+// 前例を仮決めの根拠にする時も、その形が効いていた条件が今回も成り立つかを照らす。
+requireText(thinkStandardsPath("making_and_choosing_options.md"), "同じ作業の前の決定、置き換える前の今の実装の振る舞いを含む");
 // 新しいskillを作る提案は、元の作業がその場面を一度通してから、満たせていればよかったことを材料にする。
 requireText(skillPath("escalate-plugin-skill-fix/SKILL.md"), "判断の問い: **「元の作業は、このskillが受け持つ場面を一度通し終えたか」**");
 requireText(skillPath("escalate-plugin-skill-fix/pending-escalations.md"), "新しいskillを作る提案では、元の作業の議論の記録の「満たせていればよかったこと」の一覧を、skillの材料として引き渡す内容に含める。");

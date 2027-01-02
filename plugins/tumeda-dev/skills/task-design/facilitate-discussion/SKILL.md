@@ -16,7 +16,6 @@ none/endedでは既存処理へ進む。
 通常の返信・内部file再読・think-throughの毎turn適用を定期取得へ変えない。
 同一sessionの登録・改訂結果は返却された更新を使い、通知されていない編集を常時検知できるとは扱わない。
 
-
 元作業directoryが未確定なら、取得不能をnoneにせず管理担当へ不足を返す。
 既存ownerによる命名・directory確定に必要な処理は続け、影響する暫定動作だけを待ちにする。
 元作業が確定した直後に取得し、先に対象の暫定動作を実行しない。
@@ -46,28 +45,9 @@ consumer向けの固定result schemaは設けない。一つの論点でdecision
 
 ## 責務境界
 
-### このskillが所有するもの
-
-- discussion fileの解決、作成、継続利用
-- 論点の開始、提案、必要な認識合わせ、検証、feedback routing、決定
-- 論点の重さの判定、一往復で示す論点の組、まとめた返事の振り分け
-- 各proposalと決定のself-containedな保存
-- 議論履歴と現在状態の更新
-- 論点採番と親子validation
-- 委託されたテーマ内で前回保存後に生じた議論の検出と同期
-- chat上で合意済みになった議論の再合意なしでの保存
-- 記録漏れを事後検出した場合の議論の再構成
-- 認識齟齬または修正要求を、具体案の前に原因ownerへroutingすること
-- discussion decisionの即時反映後に行う、一回限りの`doc-enricher`提案review
-
-### consumerが所有するもの
-
-- 議論の起動条件
-- 議論対象とconsumer固有制約のcontext
-- discussion directoryの用意
-- 一つの論点ごとに返されたdecisionの適用先、適用方法、適用後の再評価と後続workflow
-
-consumerの適用先を `design.md` や `tasklist.md` に固定しない。
+このskillは議論の進め方だけを扱う。discussion fileの解決と記録、論点の開始・提案・応答・決定、論点の重さと一往復の組、採番と親子、記録の同期と回復、原因ownerへのrouting、決定の後のreviewである。
+議論を始める条件、議論の対象とconsumerの制約、議論の中身に固有の手順（提案の前に何を読むか、何と比べるか、どの標準を当てるか）、discussion directoryの用意、決定の適用、作業の範囲の判断は、consumerが持つ。
+扱う物・扱わない物の一覧と、扱わない物を扱いたくなった時の対処は[responsibility-boundary.md](responsibility-boundary.md)が持つ。このskillのfileへ中身を足す・直す前と、議論の中で扱わない物を使いたくなった時に、全文読む。
 
 ## 入力
 
@@ -79,6 +59,22 @@ consumerの適用先を `design.md` や `tasklist.md` に固定しない。
 | `discussion_file_name` | 任意。pathを含まないbasename。defaultは `discussion.md` |
 
 議論対象とconsumer固有制約は、現在の会話またはcallerから渡された自然言語contextとして受け取る。
+
+consumerは、contextの一項目として「提案を書く前に読む物」（fileの一覧）を渡せる。
+渡されたfileは、提案を作るたびに全文を読み、そのfileが定める読み方に従う（[iteration.md](iteration.md)の「判断材料を確かめ、検討記録を育てる」）。
+渡されたら、discussion fileの冒頭（分割形式なら索引の`## 論点一覧`の前）に節`## 提案を書く前に読む物`を置き、fileと、渡したconsumerを書く。
+pluginのfileは、pluginのrootからのpathで書く。install cacheのpathは版で変わるためである。
+consumerが一覧を変えたら、節を書き換える。
+contextは会話の要約で文脈から落ちるが、discussion fileの節は要約の後も読める。
+何を読ませ、どう読ませるかはconsumerが決め、このskillは中身を問わない。
+
+consumerは、同じくcontextの一項目として「提案を示す前に当てる物」（fileの一覧）も渡せる。
+渡されたら、節`## 提案を書く前に読む物`と同じ置き方・書き方で、節`## 提案を示す前に当てる物`を置く。
+fileは一行に一つの箇条で書く。pluginのfileは「plugin（tumeda-dev）の `<pluginのrootからのpath>`」、repositoryのfileは「`<repositoryのrootからのpath>`」と書く。`check`はこの形からfileのpathを読み取る。
+議論の記録の構造を確かめる`check`（`scripts/inspect-discussion.mjs`）は、状態が応答待ちの論点が一つでもあれば、この節のfileの全文を出力の`apply_before_presenting`に出す。
+止めず、exit codeも変えない。読めないfileは、`apply_before_presenting`のそのfileの欄に、読めなかったことを書く。
+書き手は、提案を保存した後の`check`でこのfileを受け、そのfileが定める当て方で、これから示す提案に当ててから示す（[iteration.md](iteration.md)の「保存した回を提示可能にする」）。
+何を当てさせるかはconsumerが決め、このskillは中身を問わない。
 
 `open`、`iterate`、`decide`、`reopen`、`topic_id`、`親論点`、`起点となった原文`は入力fieldではない。外部event、会話、discussion fileの現在状態から、このskillがentry procedureを選び管理する内部状態である。
 
@@ -105,7 +101,6 @@ consumerの適用先を `design.md` や `tasklist.md` に固定しない。
 - 提案保存前にも「decisionの境界を判定する」を通す。別decisionがあれば対象論点の選択へ戻す。event到着後に自分で案へ追加した別decisionを見逃さないためであり、本体の判断材料確認とは別のgateとして両方を通る。
 - iterationを重ねた提案では、論点のタイトルが問うている範囲と、いま書いている提案の範囲を照合する。iterationごとに小さく足していると、累積して別decisionへ届いていることに気づけない。タイトルが「対象のどれを扱うか」を問うているのに、提案が「対象をどう分割し、どちらを先に扱うか」まで決めていれば、範囲を越えている。どれを扱うかへの答えは対象の特定であり、分割と順序は別のdecisionである。
 - chatではdiscussion file名、論点番号、提案番号または見出し、判断対象を特定する。`これ`、`上記`、`大枠`のようにsessionだけで解釈する指示語で合意を求めない。
-- 論点を示すchatは、応答の終わりにpluginのhookが照らす。止められたら[`hooks/validate-topic-presentation.md`](../../../hooks/validate-topic-presentation.md)の「止められた時の直し方」を読み、答え直す。
 - discussion fileとchatへ出す図は、raw textのまま読める形にする。アスキーアートを第一選択とし、mermaidはtextでは関係を保ったまま表せない複雑さがあり、かつ読み手の環境でrenderされる場合だけ使う。`text`のコードブロックへmermaid記法を入れる形は使わない。fileとしてもchatとしても図にならない。対象はflow、状態遷移、依存関係、構成を含む図全般である。
   - これは、ユーザーの判断interfaceを未renderのままでも読めるようにする、discussion fileとchatに限った例外である。`expression_notation.md` の「図にするか」の選択は維持し、図の描画方式だけを上書きする。
   - 内部logにはこの例外を広げず、同標準の記法選択と描画方式に従う。図を使うこと自体を全記録へ要求しない。
@@ -113,7 +108,6 @@ consumerの適用先を `design.md` や `tasklist.md` に固定しない。
 - userまたはconsumerへcontrolを返す前に、前回保存後に委託scope内で生じた議論とdiscussion fileを照合する。未収録の事象、原因、提案、feedback、訂正、合意があれば先に同期する。
 - 記録漏れへ事後に気づいた場合は、最終結論だけを追記しない。確認できる履歴から議論の変遷を再構成し、事後記録であることと確認不能な範囲を明示する。
 - 事後記述は書込み順序の修復であり、decisionの生成または合意の代替ではない。会話履歴から明示的な合意を確認できない提案は`決定`にせず、未決proposalとして保存する。変更済みの成果物を、合意があったことの証拠に使わない。
-
 
 ## 実行経路
 
@@ -136,6 +130,9 @@ skill起動、論点選択、iterationを無前提な兄弟分岐として扱わ
 論点を立てた時、次に示す論点を選ぶ時、まとめた返事を受けた時に [round-trip.md](round-trip.md) 全文を読む。本体へ入る直前に [iteration.md](iteration.md) 全文を読む。回復対象を検出した時だけ [record-recovery.md](record-recovery.md) 全文を読む。入口を選ぶために回復fileの読取を要求しない。
 選んだdecisionが認識齟齬または修正要求を扱うと判定した時と、consumerが決定を即時反映した後に [route-to-cause-owner.md](route-to-cause-owner.md) 全文を読む。
 本体内の応答から次準備ではこの起動をやり直さない。必須fileが読めなければ対象・理由・未同期範囲を示して停止し、記憶や要約で代行しない。
+会話が要約された後に作業を続ける時は、その前に、続ける所の手順のfile（論点を選ぶ・組む所なら [round-trip.md](round-trip.md)、本体なら [iteration.md](iteration.md)）を全文読み直す。
+読み直した手順のうち、要約の前に通った工程が読む標準は、最後の要約の後に開いていなければ開き、作っている提案・記録・chatに当て直してから続ける。標準には、手順のfileが名指す標準と、consumerが渡したcontextが名指す標準を含む。
+要約の前に読んだ中身は、要約で文脈から落ちるためである。最後の要約の後に開いた標準は、開き直さない。
 
 ### 書込対象を範囲限定する
 
@@ -211,7 +208,6 @@ Dは解決済みdiscussion basename全体（拡張子も保持）、Nはdiscussi
 読むだけでは移行しない。
 既に分割済みなら同fileの「分割済み記録を更新する」へ進み、単一からの移行を再試行しない。
 同じownerが全工程を実行し、helperへ意味判断・正本選択・修復を委ねない。
-
 
 ## 対象論点を選ぶ
 
@@ -401,7 +397,6 @@ templateの`再開条件`は、[再開条件](templates/discussion_entry.md#再�
 1. scope外であることを確定したeventまたはevidenceと理由を、評価対象proposalのfeedback欄が空ならその欄へ保存する。すでにfeedback確定済みなら上書きせず、`templates/discussion_entry.md`のiteration以下と`templates/discussion_entry.md#提案本文`の骨子の新しいiterationへ取下げ判断とその背景・結果を保存する。
 2. 現在の`決定`を、取下げと終了が分かる内容へ局所更新する。
 3. 未決child集合が変わる場合だけparent statusを同期し、chatで取下げ理由を具体的に示す。
-
 
 ## 返却前に記録を同期する
 

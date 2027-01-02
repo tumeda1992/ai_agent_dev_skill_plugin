@@ -46,6 +46,7 @@ task-designが依頼するのは、plan無しで元作業全体を完了する�
 ready resultの照合後、作業の再開時には依頼しない。返却resultだけで成立を通知しない。暫定指示の管理への通知や追加承認とは区別する。
 
 完了報告の前に、task-design内で適用した変更を公開する。commit・push・PRを行う条件と方法は、tasklistのcommit section・push・PR sectionと同じく[`tasklist-design.md`の「実装後feedbackと公開action」](tasklist-design.md#実装後feedbackと公開action)に従い、ここへ写さない。この段はPRの作成で終わり、PRのmergeは行わない。このPRのmergeを利用者に任せた時は、PRの状態（mergeされたか、閉じられたか等）を利用者へ告げる前に、毎回そのPRの状態を取り直す。前に見た状態を、今の状態として告げない。mergeの時期は利用者が決めるため、関係の無い返事に、PRの状態やmergeを促す言葉を添えない。escalate経由の作業では、続けて[取り込みと反映](../../plugin-maintenance/escalate-plugin-skill-fix/integrate-plugin-changes.md)に従う。完了報告には、公開した先（PRのURL）か、公開しなかった理由を含める。push・PRの前に、local commitが実際に一件以上存在することを確認する。
+pushの承認は、公開の確認に含めて一度だけ問う（[push と PR を作る場面の型](../../../docs/development_standards/development_flow/branch_pr_issue.md#push-と-pr-を作る場面の型)のn）。
 
 ### 記録をcommitへ載せる順序
 

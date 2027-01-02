@@ -61,7 +61,7 @@ skill起動済みという前提やtarget fileの解決を毎回分岐させな�
 
 ### 判断材料を確かめ、検討記録を育てる
 
-内容を作り始める直前に、[making_and_choosing_options.md](../../../docs/think_standards/making_and_choosing_options.md) 全文を読み、今の判断材料へ適用する。起動時の読取、案への確信、調査や否定の回数で代替しない。判定基準の正本は標準に保ち、ここへ複製しない。
+内容を作り始める直前に、[making_and_choosing_options.md](../../../docs/think_standards/making_and_choosing_options.md) 全文と、discussion fileの節`## 提案を書く前に読む物`にあるfile（節がある時）の全文を読み、今の判断材料へ適用する。節のfileが、ほかに何を読むかの決め方を定めていれば、それに従う。起動時の読取、前の回で読んだという覚え、案への確信、調査や否定の回数で代替しない。判定基準の正本は標準と節のfileに保ち、ここへ複製しない。
 
 ```text
 現在の材料へ標準を適用
@@ -159,6 +159,10 @@ discussionの「検討記録」には、前回の応答から今回の提案ま�
 保存後、discussionだけから検討経緯・判断・応答・再開位置を追えるか確認する。内部logを使った場合は、その既存logと本文の事実・訂正・限界も照合する。
 不足があれば提示前にdiscussionの本文を補う。未確認のことを確認済みにして穴を埋めない。
 本文・再構成した背景・空応答を保存し、handlerの差分確認と通常同期を通してからfile・論点・提示番号・判断対象を明示して提示し、応答待ちにする。まとめて示す時は、[round-trip.md](round-trip.md)で組んだ論点を一緒に示し、答え方の一文を添える。通常の応答待ちには再開条件を作らない。
+
+この提示の前に、保存した記録へ`check`を走らせる。
+出力に`apply_before_presenting`があれば、そのfile（consumerが渡した「提案を示す前に当てる物」）を、そのfileが定める当て方で、これから示す提案に当てる。
+当てて変わる所を直して保存し直してから示す（[SKILL.md](SKILL.md)の「入力」）。
 
 chatへ出す文は、示す前に、語が指す対象を文の中で持っているかを[`referent_explicitness.md`](../../../docs/documentation_standards/referent_explicitness.md)で、
 利用者が普段使っている意味のまま読めるかを[`everyday_wording.md`](../../../docs/documentation_standards/everyday_wording.md)で確かめる。
