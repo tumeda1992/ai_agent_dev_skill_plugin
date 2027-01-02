@@ -125,6 +125,7 @@ path は `plugins/tumeda-dev/` からの相対である（`scripts/` で始ま�
     - 訂正から決まりを足す四つの手順（`doc-enricher` の手順5、`escalate-plugin-skill-fix` の起動 gate、`prevent-recurring-corrections.md`、`route-to-cause-owner.md` の再発防止の案の作り方）を、表の行の問いを直す形に変える（決定。論点45）。提案を示した後に利用者に正された手間では、自己レビューの表を読んでいた文書とし、変更の置き場をその表から決める。当たる行が無ければ、その場面を問う問いのある所を指す行を表へ足し、当たる行が指す問いがその場面を問うていなければ、その問いを直す。表の行から辿れない所へ、新しい決まりの文を足さない。この段落を `doc-enricher` の手順5 に置き、`prevent-recurring-corrections.md` の三問目から指す。`escalate-plugin-skill-fix` の起動 gate は足す先を決めないため、`route-to-cause-owner.md` は議論の中の案が表の行2 から手順5 に届くため、変えない
     - 表は、提案を書いた後、示す前に当てる自己レビューの仕組みで、元の問題の直し方ではない（論点31 の提案0 への利用者の返事）。書き手が要る資料を開かずに書くことは塞がらず、利用者が最後の関門のままである。次の版として、提案を作る回ごとに今回読む物を決める手順を、task-design が渡す `comparison_with_existing.md` に置いて試す（決定。論点36）
   - hook と照らし役が外れた記録（決定。論点35）: `skills/task-design/task-design/unsolved_problems/` に、`README.md`（置く物、置く目的、いつ読むか、一覧）と `rules-not-applied-when-writing.md`（問題、案と試した結果、まだ試していない案、この問題の手ではない物、経緯の記録）を置く。版でなく案ごとに並べ、案ごとに状態、いつ、問題として見たこと、原因の見立て、方法、結果、良かった点、悪かった点、判断と理由を書く（論点35 のイテレーション1）。利用先の名前は書かない。機械で止める案と仕組みを勧める三つの文（`doc-enricher` の手順5 の構造上の問題の段落、`escalate-plugin-skill-fix` の起動 gate の三つ目、`prevent-recurring-corrections.md` の「行を並べて、再発防止の案の組を振り返る」）に、README の「いつ読むか」を当てる所を足す。本体は `doc-enricher` の文に置き、起動 gate はそこへ預ける。`route-to-cause-owner.md` は変えない。議論の中の案は、自己レビューの表の行2・行3 から記録に届く（決定。論点34）
+- この作業で拾う不備: この repository 自身の context（`.agents/skills/tumeda-dev-plugin-context.md`）の `## task-design` に、雛形の `### 新しい物と比べる、既にある物の path` の節を足す（決定。論点16）。task-design が議論へ渡す `comparison_with_existing.md` は、種類ごとの path をこの節から引くため、節が無い間、この repository の作業では書き手が比べる物の path を毎回探す。書く path は TBD（論点17）
 
 **検査:** 足した文の要の一文を、`scripts/verification/validate-plugin.mjs` の `requireText` で検査する。どの一文かは、各提案の文面と一緒に決める。
 
@@ -226,4 +227,5 @@ path は `plugins/tumeda-dev/` からの相対である（`scripts/` で始ま�
 
 | 変更候補 | 保留理由 | 分類を決める判断 |
 | --- | --- | --- |
+| この repository の context の `## task-design` の `### 新しい物と比べる、既にある物の path` の節 | 拾うことは決定（論点16）。書く path が未決 | 論点17 |
 | 版の宣言 4 箇所と `expectedRelease` | 上げる桁が未決 | 版の論点 |
