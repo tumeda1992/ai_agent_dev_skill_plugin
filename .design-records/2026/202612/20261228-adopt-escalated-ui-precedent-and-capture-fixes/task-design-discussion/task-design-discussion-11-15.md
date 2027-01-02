@@ -482,7 +482,7 @@ hook の説明の file `validate-topic-presentation.md` の「止められた時
 
 ## 論点15: 提案4 の欄を、この repository 自身の context にも足すか
 
-**ステータス:** 応答待ち
+**ステータス:** 決定
 
 **種別:** TBDヒアリング
 
@@ -589,3 +589,22 @@ hook の説明の file `validate-topic-presentation.md` の「止められた時
 - 示した時の c（写さない）を外した。基準1 と基準3 で劣り、a より良い所が無い（示す前の自己レビューの表の行7。`iteration.md` の「a/b/cを作るための弱い対抗馬…は作らない」）。
 
 #### 提案0へのフィードバック（論点15）
+
+**結果:** 合意（a）。論点6 提案1・論点15 提案0・論点16 提案0 をまとめて示した往復で、全部への合意として「OK」と答えられた
+
+> OK
+
+### 決定（論点15）
+
+この repository の context（`.agents/skills/tumeda-dev-plugin-context.md`）の `## visual-inspector` の `### 検査環境` の後に、論点8 で雛形に足した `### 作業の外へ残る書き込み` の見出しと、雛形と同じ書き方の説明（HTML の comment）だけを写す。事実は書かない。
+
+選んだ理由:
+
+- 同じ節の `### アプリ接続` と `### 検査環境` も、書き方の説明だけを持つ。この repository は application の code を持たず、撮影で操作を押す app も無い。
+- 「なし」と書く案（b）は、同じ節の他の欄と形が揃わず、雛形の説明では「なし」が「書き込む先が検査用の DB だけ」を指すため、「なし」が二つの意味に読まれる。
+
+変更集合:
+
+- context の `## visual-inspector` に、見出しと comment を足す。
+- `design.md` の完成後の内容と構造の 4 の「この repository 自身の context に欄を足すか」と、付録の変更の実行区分を、この決定に合わせる。
+
