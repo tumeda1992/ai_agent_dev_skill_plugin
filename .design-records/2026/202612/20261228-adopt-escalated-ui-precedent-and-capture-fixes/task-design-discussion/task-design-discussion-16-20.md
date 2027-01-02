@@ -114,13 +114,102 @@ hook は論点20 で消したため、欠けた節が今も困ることを、tas
 
 ## 論点17: この repository の context の、比べる既にある物の path の欄に書く、種類ごとの path
 
-**ステータス:** 依存先待ち
+**ステータス:** 応答待ち
 
 **種別:** TBDヒアリング
 
-**重さ:** 確かめるだけ（見込み。依存先が決まり、案を作る時に判定し直す）
+**重さ:** 確かめるだけ（全て小。雛形の節と、この context の他の欄の書き方から導ける。判定した回: イテレーション0）
 
 **依存先:** 論点16（2027-01-02 に決定。この作業で拾う）
+
+### イテレーション0（論点17）: 種類ごとの path を決める
+
+#### 提案0（論点17）
+
+##### 困ること
+
+論点16 で、この repository の context（`.agents/skills/tumeda-dev-plugin-context.md`）の `## task-design` に、雛形の `### 新しい物と比べる、既にある物の path` の節を足すと決めた。
+節の表には、カタログ（`comparison_with_existing.md` の「物の種類と、比べる既にある物」）の種類ごとに、この repository での path を書く。
+どの種類に何を書くかが決まっていない。
+
+##### 比べる基準
+
+1. カタログの種類ごとに、この repository に比べる物が実在するか（値を問う問いから決まる基準）
+2. 同じ context の他の欄と同じ書き方か（置き場を問う問いから決まる基準。当たる物が無い欄は「- なし。このrepositoryは…」と理由を書いている）
+
+##### a. （仮決め）既にある置き場の行だけを書き、他の種類は無いと一行書く
+
+```diff
+ # .agents/skills/tumeda-dev-plugin-context.md の ## task-design
+
+ ### 基盤の参考実装
+
+ <!-- （略） -->
+
+ - なし。このrepositoryは基盤を持たない。
++
++### 新しい物と比べる、既にある物の path
++
++<!-- （雛形と同じ書き方の説明） -->
++
++| 物の種類（カタログの種類の名前） | 比べる既にある物の path |
++| --- | --- |
++| 既にある置き場（file・module・skill・文書） | `plugins/tumeda-dev/skills/README.md`（skillの並びと入口の説明）、`plugins/tumeda-dev/docs/README.md`（標準の群の並びと入口の説明）と、そこから辿る群ごとの`README.md` |
++
++- table、既にある列、module、API の endpoint、処理の流れ: なし。このrepositoryはapplicationのcodeを持たない。
+
+ ### ドメイン駆動設計の採用
+```
+
+- 根拠: カタログの「既にある置き場」は、置き場の名前と入口の説明が約束する範囲と、同じ並びの他の置き場を比べる。この repository で、skill の並びと入口の説明は `plugins/tumeda-dev/skills/README.md` が、標準の群の並びと入口の説明は `plugins/tumeda-dev/docs/README.md` と群ごとの `README.md` が持つ（`docs/README.md` の「群の置き方」: 群の README が入口になる）。
+- table、既にある列、module、API の endpoint は、この repository に当たる物が無い（同じ `## task-design` の `### ドメイン駆動設計の採用` に「なし。このrepositoryはapplicationのcodeを持たない。」）。処理の流れは、design の操作フローで見分ける種類で、この repository の skill の手順は操作フローでなく作業の流れ（`workflow.md`）で書く（task-design の `templates/outcome-sections/catalog.md`）。
+- 新しい名前の種類は、カタログが既にある物と比べないとするため、書かない。
+- 節の位置は、雛形と同じく `### 基盤の参考実装` と `### ドメイン駆動設計の採用` の間にする。
+- 基準1: 書いた path は実在する。基準2: 当たる物の無い種類を、他の欄と同じく「なし」と理由で書く。
+
+##### 既にある同じ種類の物と比べた結果
+
+| 足す所 | 比べた既にある物 | 置いた理由 |
+| --- | --- | --- |
+| この repository の context の `### 新しい物と比べる、既にある物の path` | 同じ `## task-design` の `### 基盤の参考実装`、`### ドメイン駆動設計の採用`（雛形の書き方の説明を写し、当たる物が無ければ「なし」と理由を書く） | 同じ（雛形の欄を写し、この repository の事実を書く所） |
+
+#### 検討記録（論点17・イテレーション0）
+
+##### 論点を立てた経緯
+
+論点16 で、この作業で拾うと決まり、案を作った。
+
+この論点の決定で変わる `design.md` の節: 完成後の内容と構造の「この作業で拾う不備」、付録の変更の実行区分（分類保留の行）。
+
+##### 過去の作業の決定（script で探した結果）
+
+- 探した語: repository、context、path、種類
+- 当たった件数: 197 件
+- `.design-records/2026/202612/20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/task-design-discussion/task-design-discussion-1-5.md` の論点3「案が作る・変える物の種類ごとのカタログを、どこに置くか」: 使う（種類と比べる物の型をカタログに、repository ごとの path を context の節に分けた決定。この論点はその節に書く path を決める）
+- `.design-records/2026/202612/20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/task-design-discussion/task-design-discussion-26-30.md` の論点26「カタログの種類に当たる案を、hook がどう見分け、何を照らすか」: 使わない（消した hook の照らし方）
+- `.design-records/2026/202612/20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/task-design-discussion/task-design-discussion-26-30.md` の論点29「実装の後の feedback の議論で、カタログに無い種類として挙げた一覧を、誰がいつ足すか」: 使わない（カタログに無い種類の扱い）
+- `.design-records/2026/202612/20261213-adopt-escalated-design-discussion-improvements/task-design-discussion.md` の論点7「repository の context は plugin が求めた情報の差し込み場所であり、repository の決まりを置く場所ではないことを、どこにどう書くか（引き渡し入力の 9）」: 使う（context は plugin の skill が求めた情報の差し込み場所。雛形の節が求める path だけを書き、repository の決まりは書かない）
+- `.design-records/2026/202612/20261213-adopt-escalated-design-discussion-improvements/task-design-discussion.md` の論点8「context の雛形の節の説明が、repository の決まりそのものを書くよう誘っていないか（引き渡し入力の 9 から出た確かめ）」: 使わない（雛形の説明の文面の直し）
+- `.design-records/2026/202612/20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/task-design-discussion/task-design-discussion-21-25.md` の論点22「カタログの中身と、hook の照らし方」: 使わない（カタログの中身と、消した hook の照らし方）
+- `.design-records/2026/202612/20261202-incorporate-escalated-improvements-from-repository-role-design/task-design-discussion/task-design-discussion-1-5.md` の論点3「雛形を `maintenance-plugin-context` のdirectoryへ移すか」: 使わない（雛形の置き場）
+- `.design-records/2026/202611/20261122-redefine-steering-role-and-naming/task-design-discussion/task-design-discussion-1-5.md` の論点3「実行の段取りをどのskillが持つか」: 使わない（実行の段取りの担当）
+- `.design-records/2026/202610/20261027-adopt-escalated-design-process-improvements/discussion.md` の論点1「task-design が依拠する repository context のテスト方針を、root README の検証規約に合わせるか」: 使わない（context のテスト方針）
+- `.design-records/2026/202612/20261220-adopt-escalated-naming-table-and-test-fixes/task-design-discussion.md` の論点5「plugin repository の `README.md` の運用契約にある、context が規約を置く場所だと読める文をどう直すか」: 使わない（README の運用契約の文）
+
+##### 調べたこと
+
+- 雛形 `plugins/tumeda-dev/skills/plugin-maintenance/maintenance-plugin-context/templates/tumeda-dev-plugin-context.md` の `### 新しい物と比べる、既にある物の path` の書き方の説明と表の見出し。雛形の中の位置は `### 基盤の参考実装` と `### ドメイン駆動設計の採用` の間。
+- `plugins/tumeda-dev/docs/development_standards/development_flow/comparison_with_existing.md` のカタログの七つの種類（table、既にある列、module、API の endpoint、処理の流れ、新しい名前、既にある置き場）。
+- この repository の置き場の並びの入口: `plugins/tumeda-dev/skills/README.md`、`plugins/tumeda-dev/docs/README.md`、`docs/development_standards/README.md`、`docs/documentation_standards/README.md`、`docs/think_standards/README.md`。README を持たない群（`agent_execution_standards/`、`common_standard/`）は、`docs/README.md` が群と収録 file を直接指す。
+- task-design の `templates/outcome-sections/catalog.md` は、担当・先へ進む条件・状態・引き継ぎを持つ作業の流れと skill の手順を `workflow.md` で書くとする。
+
+##### 案に出る名前と、比べた既にある物
+
+| 名前 | 何の名前か | 比べるために読んだ既にある物 | 読んだ回 |
+| --- | --- | --- | --- |
+| この repository の context の `## task-design` | 既にある置き場（使い方を変える） | `.agents/skills/tumeda-dev-plugin-context.md` の `## task-design` の全ての欄 | 今回 |
+
+#### 提案0へのフィードバック（論点17）
 
 ## 論点18: 前の決定を探す script が「、」を含む語を出すと、hook が「探した語」を読み違えて止める不備を、この作業で拾うか
 

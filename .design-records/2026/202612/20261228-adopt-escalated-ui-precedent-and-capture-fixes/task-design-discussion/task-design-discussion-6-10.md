@@ -641,13 +641,100 @@ context の雛形に足す欄の名前を `作業の外へ残る書き込み`、
 
 ## 論点9: 配布 version の上げ方
 
-**ステータス:** 調査中
+**ステータス:** 応答待ち
 
 **種別:** TBDヒアリング
 
-**重さ:** 確かめるだけ（見込み。依存先が決まり、案を作る時に判定し直す）
+**重さ:** 確かめるだけ（全て小。`plugin-version.md` の区分と、前の作業の決定から導ける。判定した回: イテレーション0）
 
 **依存先:** 論点1・論点3・論点5・論点7（四つとも決定。新しい skill や parameter のように、利用者が新たに呼べるものが増えるかで、`plugin-version.md` の MINOR と PATCH が分かれる）
+
+### イテレーション0（論点9）: 上げる桁と版を決める
+
+#### 提案0（論点9）
+
+##### 困ること
+
+この作業を `main` へ取り込む時に、配布 version を上げる。
+今の `main` は `10.6.0` で、手元の二つの宣言は、branch の直しをこの machine で使うための `10.6.1-beta.6` になっている（commit していない）。
+この作業の変更が、`plugin-version.md` の区分（MAJOR・MINOR・PATCH）のどれに当たるかが決まっていない。
+
+##### 比べる基準
+
+1. `plugin-version.md` の区分に当たるか（規範から決まる基準。破壊的変更は MAJOR、consumer が新たに呼べるものが増えたら MINOR、既存 skill の内容修正と docs の追加・変更は PATCH）
+2. 前の作業の決め方と揃うか（前例から決まる基準。利用側が新しく使える物が増えた作業は MINOR（10.5.0、10.6.0）、利用先が呼んでいた skill が無くなった作業は MAJOR（10.0.0））
+
+##### この作業の変更を区分に当てた結果
+
+| 変更 | 当たる区分 | 理由 |
+| --- | --- | --- |
+| facilitate-discussion の入力に、使う側が渡す「提案を書く前に読む物」と「提案を示す前に当てる物」を足し、check が後者を `apply_before_presenting` に出す（論点36・論点44） | MINOR | 使う側（task-design）が新しく渡せる物と、check から新しく受け取れる物が増えた |
+| context の雛形に `### 作業の外へ残る書き込み` を足し、visual-inspector が操作のある依頼でこの欄を求める（論点8・論点13） | MINOR（MAJOR かは下で見る） | 利用先が書ける欄が増えた |
+| hook `validate-topic-presentation` を消した（論点20） | MAJOR に当たらない（下で見る） | 利用先は hook を呼んでおらず、hook が読む成果物も無い |
+| 方針の節、思考の標準、docs、内部指示の file を足し・直した（論点4・論点6・論点21〜24・論点31〜36・論点39・論点41・論点45 等） | PATCH | 既存 skill の内容修正と、docs の追加・変更 |
+
+MAJOR に当たるかを、二つの変更で見た。
+
+- visual-inspector: 欄を持たない今の利用先の context では、操作のある撮影が、`maintenance-plugin-context` が確かめられる事実から欄を書き足すまで `blocked` になる（論点13 の限界）。呼び方は変わらず、欄は、`maintenance-plugin-context` が依頼された section を書き足す既にある流れで埋まる。以前の版の成果物（context、設計の記録）を、見出し・label・path で読めなくする変更でもない。
+- hook: 消しても、利用先の呼び方も、以前の版の成果物の読み方も変わらない。
+
+##### a. （仮決め）MINOR を上げ、`10.6.0` から `10.7.0` にする
+
+- 上げる所: `plugins/tumeda-dev/.codex-plugin/plugin.json`、`plugins/tumeda-dev/.claude-plugin/plugin.json`、root の `.claude-plugin/marketplace.json` の `version` と `plugins[]` の `tumeda-dev` の `version`、`scripts/verification/validate-plugin.mjs` の `expectedRelease`。手元の `-beta.6` の二つの宣言も `10.7.0` にする。
+- 上げる時: 残りの論点の直しを全て入れた後、`main` へ取り込む前。取り込む時に `main` の版が `10.6.0` から進んでいたら、その版の MINOR を上げる。
+- `breaking_changes/` の記録は作らない。以前の版の成果物を、見出し・label の名前や置き場の path で読めなくする変更を含まない。
+- 根拠: 基準1 で MINOR（使う側が新しく渡せる物と受け取れる物が増えた）。基準2 で、10.5.0（command の引数と export する関数が増えた）、10.6.0（hook と script が増えた）と同じ形。
+- 代償: visual-inspector を操作のある撮影に使う利用先は、版の番号からは、欄が要るようになったことが分からない。
+
+##### b. MAJOR を上げ、`10.6.0` から `11.0.0` にする
+
+- 根拠: 欄を持たない今の利用先で、10.6.0 では動いた操作のある撮影が、欄が書かれるまで `blocked` になる。呼ぶ側から見て、前と同じ呼び方が通らないことがある。
+- 基準1: 破壊的変更を、同じ呼び方が通らなくなることまで広く取れば当たる。`plugin-version.md` が MAJOR の例に挙げるのは、以前の版の成果物を読めなくなる変更で、この変更はそれに当たらない。
+- 基準2: 10.0.0 は、利用先が呼んでいた skill が無くなった変更で、呼び方が無くならない今回と形が違う。
+
+##### 案ごとの違い
+
+| 比べる基準 | a. 10.7.0 | b. 11.0.0 |
+| --- | --- | --- |
+| 1. 規約の区分 | MINOR に当たる | 破壊的変更を広く取れば当たる |
+| 2. 前例との揃い | 10.5.0・10.6.0 と同じ形 | 10.0.0 と形が違う |
+
+#### 検討記録（論点9・イテレーション0）
+
+##### 論点を立てた経緯
+
+提案1・3・5・7 の置き場が決まると、新しく呼べる物が増えるかが決まるため、依存先待ちにしていた。
+四つとも決まり、子の論点を含めて、この作業で plugin に足す・直す物が出揃った。残る論点17 は、この repository の context の記録で、配布する plugin を変えない。
+
+この論点の決定で変わる `design.md` の節: 完成後の姿の「版」、MUST、付録の変更の実行区分（分類保留の版の行）。
+
+##### 過去の作業の決定（script で探した結果）
+
+- 探した語: 配布、version、上げ方
+- 当たった件数: 69 件
+- `.design-records/2026/202611/20261122-redefine-steering-role-and-naming/task-design-discussion/task-design-discussion-21-25.md` の論点22「配布versionの上げ方」: 使う（利用先が呼んでいた skill が無くなり、記録の置き場が変わった作業を MAJOR にした前例。今回は呼び方が無くならない）
+- `.design-records/2026/202611/20261125-sync-documentation-standards-upstream-growth/task-design-discussion.md` の論点8「配布 version の上げ方」: 使う（docs の追加・変更だけの作業を PATCH にし、新しい file の追加を MINOR の根拠にしなかった前例）
+- `.design-records/2026/202612/20261202-incorporate-escalated-improvements-from-repository-role-design/task-design-discussion/task-design-discussion-11-15.md` の論点13「配布versionの上げ方」: 使う（利用者が呼べる skill が増えた作業を MINOR にした前例）
+- `.design-records/2026/202612/20261207-import-skill-grouping-by-symlinks/task-design-discussion.md` の論点7「配布 version の上げ方」: 使う（呼べる物が増えない作業を PATCH にした前例）
+- `.design-records/2026/202612/20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/task-design-discussion/task-design-discussion-16-20.md` の論点16「配布 version の上げ方」: 使う（利用側が新しく使える物（hook、script）が増えた作業を MINOR にした前例）
+- `.design-records/2026/202612/20261227-adopt-escalated-wrap-up-and-remedy-fixes/task-design-discussion/task-design-discussion-16-20.md` の論点16「配布 version の上げ方」: 使う（利用側が呼ぶ command の引数と export する関数が増えた作業を MINOR にした前例）
+- `.design-records/2026/202611/20261120-incorporate-escalated-improvements-from-runtime-upgrade/task-design-discussion/task-design-discussion-11-15.md` の論点13「2「version の上げ方全般」を取り込むか、どこに置くか」: 使わない（runtime・framework・library の版の上げ方で、配布 version の区分ではない）
+- `.design-records/2026/202612/20261213-adopt-escalated-general-technical-knowledge/task-design-discussion.md` の論点4「配布 version の上げ方」: 使う（docs の追加・変更だけの作業を PATCH にした前例）
+- `.design-records/2026/202611/20261129-show-infrastructure-and-cost-difference-in-design/task-design-discussion.md` の論点7「配布 version の区分」: 使う（呼べる物が増えない作業を PATCH にした前例）
+- `.design-records/2026/202612/20261213-adopt-escalated-design-discussion-improvements/task-design-discussion.md` の論点9「配布 version をどう上げるか」: 使う（既存の docs・skill・雛形の説明の変更だけの作業を PATCH にした前例）
+
+##### 調べたこと
+
+- `plugins/tumeda-dev/skills/plugin-maintenance/maintenance-plugin-context/plugin-version.md` の全文。
+- `main` の版の宣言は `10.6.0`（`git show main:plugins/tumeda-dev/.claude-plugin/plugin.json`）。手元の二つの宣言は `10.6.1-beta.6`、`validate-plugin.mjs` の `expectedRelease` は `10.6.0`。
+- 過去の MAJOR の上げ: 10.0.0 は、steering を解いて作業の入口を task-design にし、記録を `.design-records/` へ移した作業。9.0.0 は、task-design のテンプレートの表現を言い換えた作業（以前の版の成果物の見出しを読めなくなる）。
+- この branch の `main` からの差分（`git diff --stat main -- plugins scripts`）の 36 file から、上の表の変更を拾った。新しい skill は無い。script の変更は `inspect-discussion.mjs` の check の出力（`apply_before_presenting`）だけである。
+
+##### 案に出る名前と、比べた既にある物
+
+推す案が新しく名付ける物と、使い方を変える既にある物は無い。
+
+#### 提案0へのフィードバック（論点9）
 
 ## 論点10: 提案5（会話の要約をまたいだ往復で、要約の前に開いた file を開いていないと hook が止める）を、この作業で直すか
 
