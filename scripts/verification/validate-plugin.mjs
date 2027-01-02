@@ -2513,6 +2513,7 @@ requireText(skillPath("task-design/SKILL.md"), "段階を分けるのは段階�
   requireText(uiSkill, "### WHYとWHATは利用者の言葉で揃え、既にある画面や文書から推さない");
   requireText(uiSkill, "### WHYは一から書かせず、向きの違う候補から選んでもらう");
   requireText(uiSkill, "- 正しい判断のための問い: 「この反応は、WHY・WHAT・HOWのどれの不足か」");
+  requireText(uiSkill, "### 操作に使う印とkeyは、使う環境で既に持つ意味と慣習を確かめてから案に出す");
   requireText(uiSkill, "[見本を描いて確かめる](draw-and-check-mockups.md)");
   requireText(uiMock, "- 判断の問い: 「返った画像を、段2で決めた見せるものと並べて見たか」");
   requireText(skillPath("visual-inspector/SKILL.md"), "# 設計の見本を撮る依頼");

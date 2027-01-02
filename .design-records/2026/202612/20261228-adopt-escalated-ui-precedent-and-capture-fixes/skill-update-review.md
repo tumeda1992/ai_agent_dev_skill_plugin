@@ -143,3 +143,14 @@
 自己レビューの表を移す・名前を変える変更 case では、段落の link を直すだけで、ほかの段は直さない。
 
 返却先: この作業の task-design（設計の記録 `.design-records/2026/202612/20261228-adopt-escalated-ui-precedent-and-capture-fixes/`）。
+
+## 編集後（論点6 の適用、2027-01-02）
+
+対象: `application-ui-design-screens` の `SKILL.md` の「方針」に、八つ目の節（操作に使う印とkeyは、使う環境で既に持つ意味と慣習を確かめてから案に出す）を足した。
+
+読んだ file: `application-ui-design-screens` の `SKILL.md` の全文と `draw-and-check-mockups.md`（この skill の内部指示の全て）。
+
+結果: 候補なし。足した節は、「方針」の他の七つの節と同じく、段を通して当てる問いを一つ持つだけで、独立した状態も完了条件も持たない。段の流れ（段1〜6）と、段4 で読む `draw-and-check-mockups.md` への分け方は変わらない。
+確かめる先（指針・型・仕様）を足す変更 case では、この節の導入の一文だけを直し、段の本文と `draw-and-check-mockups.md` は直さない。
+
+返却先: この作業の task-design（設計の記録 `.design-records/2026/202612/20261228-adopt-escalated-ui-precedent-and-capture-fixes/`）。
