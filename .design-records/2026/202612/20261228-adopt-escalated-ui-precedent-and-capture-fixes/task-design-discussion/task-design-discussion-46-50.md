@@ -685,3 +685,68 @@ a を推す。食い違いを見落とさない点は b と同じで、全て「
 ### 決定（論点47）
 
 取り下げる。立てた理由（既にある物を見たかの記録を chat に出さない）は、利用者が誤解として取り下げた説明から来ていた。`comparison_with_existing.md` の「比べた結果を案に書く」は今のまま残す。
+
+## 論点48: design.md の非目標に何を書くか（過去の設計の記録の扱い）
+
+**ステータス:** 応答待ち
+
+**種別:** TBDヒアリング
+
+**重さ:** 確かめるだけ（全て小。推す案の根拠を、この作業の論点46・論点9 の決定と、前の作業の決定で名指せる。判定した回: イテレーション0）
+
+### イテレーション0（論点48）: 過去の記録を書き換えないことを非目標に書く
+
+#### 提案0（論点48）
+
+##### 困ること
+
+`design.md` の「非目標」が `TBD` のままで、設計を終えられない（task-design の Step 4 の「全 TBD が解消されている」）。
+
+この作業は、plugin の skill・docs・validator を変え、過去の設計の記録は変えなかった。過去の記録には、消した hook（論点20）を指す記述と、外した提案の「比べる基準」の節（論点46）が残る。
+`design.md` を読む人が、記録に残る hook の記述を見て、直し漏れか、この作業の範囲の外かを見分けられるようにする。
+
+##### a. （仮決め）非目標に、過去の記録を書き換えないことを一行書く
+
+> - 過去の設計の記録（`.design-records/` の議論の記録と `design.md`）にある、消した hook と、提案の「比べる基準」の節を指す記述は書き換えない。記録は、書いた時の決まりで書かれた物として読む。これらを名前で読む skill と script は無いため、読み替えの記録（`breaking_changes/`）も置かない。
+
+- 今回に限らない扱いのため、見直す条件は置かない（`design.md` の雛形の「非目標」の注記）。
+- 根拠:
+  - この作業の論点46 の決定（過去の記録の「比べる基準」の節は残す）
+  - この作業の論点9 の決定（`breaking_changes/` の記録は置かない）
+  - `.design-records/2026/202611/20261122-redefine-steering-role-and-naming/` の論点14 の決定（記録の本文に残る古い path は書き換えず、読み替えの記録は、skill と script が読む時のために置く）
+
+##### b. 非目標を「なし」にする
+
+推奨の理由: 非目標の役目は、この作業の範囲の外を明示して設計の膨張を防ぐことで、この作業で範囲の外にしたのは過去の記録の書き換えだけである。a はそれを書き、記録に残る hook の記述が範囲の外だと読める。b では、読む人が直し漏れか範囲の外かを見分けられない。a で増えるのは `design.md` の一行だけである。
+
+#### 検討記録（論点48・イテレーション0）
+
+##### 非目標の候補を挙げた結果
+
+この作業の議論の記録の決定と `design.md` から、範囲の外とした物を探した。
+
+- 切り出した物: 無い。利用者は、別の作業へ切り出すことを解決にしないと指示しており、切り出しを合意した論点は無い（「別の作業」を含む論点は、論点16・論点17・論点30 の案 b 等で、どれも採らなかった）。
+- 残した物: 過去の記録の「比べる基準」の節（論点46 の決定）と、消した hook を指す過去の記録の記述（論点20 の「消す物」に過去の記録は入っていない）。
+- 書き手が決まりや資料を当てずに書く問題は、`skills/task-design/task-design/unsolved_problems/rules-not-applied-when-writing.md` が今の状態（議論の前に読む物を渡す案は運用中）を持つ。`design.md` の非目標に書くと同じ状態を二か所に持つため、候補から外した。
+
+##### 過去の作業の決定（script で探した結果）
+
+- 探した語: design、md、非目標、過去、設計、記録、過去の記録、書き換え
+- 当たった件数: 468 件
+- `.design-records/2026/202612/20261227-adopt-escalated-state-refetch-and-ui-scene-fixes/task-design-discussion.md` の論点5「改善2 の文面」: 関係しない（別の改善の文面）
+- `.design-records/2026/202612/20261227-adopt-escalated-chat-check-hook-and-presentation-fixes/task-design-discussion/task-design-discussion-21-25.md` の論点21「round-trip.md の「根拠にする前例を探す」と、task-design の設計前調査の書き換えの文面」: 関係しない（文面の書き換えで、過去の記録の扱いではない）
+- `.design-records/2026/202612/20261205-incorporate-escalated-improvements-from-infrastructure-capture/task-design-discussion.md` の論点1「`design.md` の骨格と、4件を一つの作業で件ごとに決めるという前提」: 関係しない（骨格の決定）
+- `.design-records/2026/202611/20261122-redefine-steering-role-and-naming/task-design-discussion/task-design-discussion-11-15.md` の論点14「既にある`.steering/`の記録の扱い」: 使う（記録の本文に残る古い記述は書き換えず、skill と script が名前で読む時だけ読み替えの記録を置く、という根拠に）
+- `.design-records/2026/202610/20261018-escalate-pending-plugin-improvements/task-design-discussion/task-design-discussion-11-15.md` の論点12「導出変更と委任判断を、どの単位・形式で記録するか」: 関係しない（記録の形式の決定）
+- `.design-records/2026/202610/20261031-adopt-escalated-commit-practice-improvements/task-design-discussion.md` の論点6「share-work-in-progress の「後から整理される前提」を、論点5 の決定に合わせるか」: 関係しない（commit の扱い）
+- `.design-records/2026/202610/20261031-adopt-escalated-commit-practice-improvements/task-design-discussion.md` の論点5「既存の commit を書き換えないという考え方を plan-commits に書くか」: 関係しない（commit の履歴の扱いで、記録の本文ではない）
+- `.design-records/2026/202611/20261122-redefine-steering-role-and-naming/task-design-discussion/task-design-discussion-1-5.md` の論点5「記録を置くdirectoryの名前」: 関係しない（directory の名前）
+- `.design-records/2026/202611/20261115-replace-english-jargon-in-outcome-sections/task-design-discussion.md` の論点5「design.md・roadmap.mdのテンプレートの見出し・labelをどう言い換えるか」: 使う（読み替えの記録は、今の skill と script が見出しの名前で読めなくなる変更だけに置く、という根拠に。「比べる基準」の節と hook の記述を名前で読む skill と script は、`grep` で探して無かった）
+- `.design-records/2026/202611/20261122-raise-steering-autonomy/task-design-discussion/task-design-discussion-1-5.md` の論点1「設計の骨格 — 何を変え、何を変えず、どの順で決めるか」: 関係しない（別の作業の骨格）
+
+##### 案に出る名前と、比べた既にある物
+
+推す案が新しく名付ける物と、使い方を変える既にある物は無い。
+
+#### 提案0へのフィードバック（論点48）
+
