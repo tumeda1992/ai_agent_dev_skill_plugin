@@ -114,7 +114,7 @@ hook は論点20 で消したため、欠けた節が今も困ることを、tas
 
 ## 論点17: この repository の context の、比べる既にある物の path の欄に書く、種類ごとの path
 
-**ステータス:** 応答待ち
+**ステータス:** 決定
 
 **種別:** TBDヒアリング
 
@@ -210,6 +210,30 @@ hook は論点20 で消したため、欠けた節が今も困ることを、tas
 | この repository の context の `## task-design` | 既にある置き場（使い方を変える） | `.agents/skills/tumeda-dev-plugin-context.md` の `## task-design` の全ての欄 | 今回 |
 
 #### 提案0へのフィードバック（論点17）
+
+**結果:** 合意（a）。論点9 提案0・論点17 提案0 をまとめて示した往復で、全部への合意として「ok」と答えられた
+
+> ok。
+
+- 返事の続き（chat に出る「比べる基準」を止めたい）は、この論点の答えでなく、新しい論点46 で扱う。
+
+### 決定（論点17）
+
+この repository の context（`.agents/skills/tumeda-dev-plugin-context.md`）の `## task-design` の、`### 基盤の参考実装` と `### ドメイン駆動設計の採用` の間に、雛形の `### 新しい物と比べる、既にある物の path` の節を、雛形と同じ書き方の説明ごと写す。表には「既にある置き場」の行だけを書き、他の種類は無いと一行書く。
+
+| 物の種類（カタログの種類の名前） | 比べる既にある物の path |
+| --- | --- |
+| 既にある置き場（file・module・skill・文書） | `plugins/tumeda-dev/skills/README.md`（skillの並びと入口の説明）、`plugins/tumeda-dev/docs/README.md`（標準の群の並びと入口の説明）と、そこから辿る群ごとの`README.md` |
+
+> - table、既にある列、module、API の endpoint、処理の流れ: なし。このrepositoryはapplicationのcodeを持たない。
+
+選んだ理由: カタログの「既にある置き場」は、置き場の名前と入口の説明が約束する範囲と、同じ並びの他の置き場を比べる。この repository で、その並びと入口の説明を持つのが上の二つの `README.md` である。table、既にある列、module、API の endpoint は、この repository に当たる物が無い（同じ `## task-design` の `### ドメイン駆動設計の採用` の「なし」と同じ理由）。処理の流れは design の操作フローで見分ける種類で、この repository の skill の手順は操作フローでなく作業の流れ（`workflow.md`）で書く。新しい名前の種類は、カタログが既にある物と比べないとするため書かない。当たる物の無い欄は、同じ context の他の欄と同じく「なし」と理由で書く。
+
+変更集合:
+
+- `.agents/skills/tumeda-dev-plugin-context.md` に節を足す（この作業の他の変更と commit を分ける。論点16）。
+- `design.md` の「この作業で拾う不備」の TBD を埋め、付録の分類保留の行を外し、設計中に反映を終えた変更へ行を足す。
+
 
 ## 論点18: 前の決定を探す script が「、」を含む語を出すと、hook が「探した語」を読み違えて止める不備を、この作業で拾うか
 

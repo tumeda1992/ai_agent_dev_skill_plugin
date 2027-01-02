@@ -125,11 +125,11 @@ path は `plugins/tumeda-dev/` からの相対である（`scripts/` で始ま�
     - 訂正から決まりを足す四つの手順（`doc-enricher` の手順5、`escalate-plugin-skill-fix` の起動 gate、`prevent-recurring-corrections.md`、`route-to-cause-owner.md` の再発防止の案の作り方）を、表の行の問いを直す形に変える（決定。論点45）。提案を示した後に利用者に正された手間では、自己レビューの表を読んでいた文書とし、変更の置き場をその表から決める。当たる行が無ければ、その場面を問う問いのある所を指す行を表へ足し、当たる行が指す問いがその場面を問うていなければ、その問いを直す。表の行から辿れない所へ、新しい決まりの文を足さない。この段落を `doc-enricher` の手順5 に置き、`prevent-recurring-corrections.md` の三問目から指す。`escalate-plugin-skill-fix` の起動 gate は足す先を決めないため、`route-to-cause-owner.md` は議論の中の案が表の行2 から手順5 に届くため、変えない
     - 表は、提案を書いた後、示す前に当てる自己レビューの仕組みで、元の問題の直し方ではない（論点31 の提案0 への利用者の返事）。書き手が要る資料を開かずに書くことは塞がらず、利用者が最後の関門のままである。次の版として、提案を作る回ごとに今回読む物を決める手順を、task-design が渡す `comparison_with_existing.md` に置いて試す（決定。論点36）
   - hook と照らし役が外れた記録（決定。論点35）: `skills/task-design/task-design/unsolved_problems/` に、`README.md`（置く物、置く目的、いつ読むか、一覧）と `rules-not-applied-when-writing.md`（問題、案と試した結果、まだ試していない案、この問題の手ではない物、経緯の記録）を置く。版でなく案ごとに並べ、案ごとに状態、いつ、問題として見たこと、原因の見立て、方法、結果、良かった点、悪かった点、判断と理由を書く（論点35 のイテレーション1）。利用先の名前は書かない。機械で止める案と仕組みを勧める三つの文（`doc-enricher` の手順5 の構造上の問題の段落、`escalate-plugin-skill-fix` の起動 gate の三つ目、`prevent-recurring-corrections.md` の「行を並べて、再発防止の案の組を振り返る」）に、README の「いつ読むか」を当てる所を足す。本体は `doc-enricher` の文に置き、起動 gate はそこへ預ける。`route-to-cause-owner.md` は変えない。議論の中の案は、自己レビューの表の行2・行3 から記録に届く（決定。論点34）
-- この作業で拾う不備: この repository 自身の context（`.agents/skills/tumeda-dev-plugin-context.md`）の `## task-design` に、雛形の `### 新しい物と比べる、既にある物の path` の節を足す（決定。論点16）。task-design が議論へ渡す `comparison_with_existing.md` は、種類ごとの path をこの節から引くため、節が無い間、この repository の作業では書き手が比べる物の path を毎回探す。書く path は TBD（論点17）
+- この作業で拾う不備: この repository 自身の context（`.agents/skills/tumeda-dev-plugin-context.md`）の `## task-design` に、雛形の `### 新しい物と比べる、既にある物の path` の節を足す（決定。論点16）。task-design が議論へ渡す `comparison_with_existing.md` は、種類ごとの path をこの節から引くため、節が無い間、この repository の作業では書き手が比べる物の path を毎回探す。書く path は、既にある置き場の行（`plugins/tumeda-dev/skills/README.md` と `plugins/tumeda-dev/docs/README.md`、そこから辿る群ごとの `README.md`）と、他の種類（table、既にある列、module、API の endpoint、処理の流れ）は application の code を持たないため無い旨の一行（決定。論点17）
 
 **検査:** 足した文の要の一文を、`scripts/verification/validate-plugin.mjs` の `requireText` で検査する。どの一文かは、各提案の文面と一緒に決める。
 
-**版:** TBD（`skills/plugin-maintenance/maintenance-plugin-context/plugin-version.md` で決める）
+**版:** MINOR を上げ、`10.6.0` を `10.7.0` にする（決定。論点9）。版の宣言の四か所と `scripts/verification/validate-plugin.mjs` の `expectedRelease` を、残りの論点の直しを全て入れ終え、`main` へ取り込む前に上げる。その時に `main` の版が進んでいたら、その版の MINOR を上げる。以前の版の成果物を読めなくする変更は無いため、`breaking_changes/` の記録は作らない。使う側が新しく渡せる物と、context の雛形の欄を `visual-inspector` が求める変更が MINOR に当たり、hook を消した変更は、利用先が hook を呼んでいないため MAJOR に当たらない
 
 ---
 
@@ -204,6 +204,7 @@ path は `plugins/tumeda-dev/` からの相対である（`scripts/` で始ま�
 | context の雛形の `## visual-inspector` に `### 作業の外へ残る書き込み` の欄を足し、`visual-inspector/SKILL.md` の「repository固有入力」、「実行手順」（新しい 3 と、今の 3〜8 の繰り下げ）、「設計の見本を撮る依頼」、「標準ワンショット例」に足し、検査する四つの文を `scripts/verification/validate-plugin.mjs` に足した（決定。論点7・論点8・論点13・論点14）。英字の語と日本語の間の空白は、二つの file の書き方に揃えた（意味は変えない）。版（論点9）は待たずに入れた。版は版の宣言と `expectedRelease` の行だけを変え、足した文と検査の行に触れないため | 完成後の姿 > 完成後の内容と構造（4. 撮影で外へ書き込む操作） | 決定の文面のまま入ったことを差分で確かめた。繰り下げた手順の番号を指す文は、同じ `SKILL.md` の「設計の見本を撮る依頼」の一か所だけで、直した。validator は版の不一致だけで落ちる（足した検査は通る）。document-review（更新時観点）: 直す所なし。skill-update-review（編集後）: 候補なし（`skill-update-review.md`）。決定の後の review: 候補なし（払った手間（欄の名前、欄が無い時の振る舞い、例の骨格との食い違い）は、決定の文として入った） |
 | 提案 2 の検査する一文（「同じ作業の前の決定、置き換える前の今の実装の振る舞いを含む」）を `scripts/verification/validate-plugin.mjs` に足した（決定。論点4） | 完成後の姿 > 完成後の内容と構造（2. 前例の条件） | validator は版の不一致だけで落ちる（足した検査は通る） |
 | この repository 自身の context（`.agents/skills/tumeda-dev-plugin-context.md`）の `## visual-inspector` に、`### 作業の外へ残る書き込み` の見出しと、雛形と同じ書き方の説明だけを写した（決定。論点15） | 完成後の姿 > 完成後の内容と構造（4. 撮影で外へ書き込む操作） | 雛形の欄と同じ文になったことを差分で確かめた。validator は版の不一致だけで落ちる。決定の後の review: 候補なし |
+| この repository 自身の context（`.agents/skills/tumeda-dev-plugin-context.md`）の `## task-design` の `### 基盤の参考実装` と `### ドメイン駆動設計の採用` の間に、`### 新しい物と比べる、既にある物の path` の節を、雛形と同じ書き方の説明、既にある置き場の行、他の種類は無い旨の一行で足した（決定。論点16・論点17） | 完成後の姿 > 完成後の内容と構造（この作業で拾う不備） | 表に書いた二つの path が実在することと、雛形の説明と同じ文であることを差分で確かめた。決定の後の review: 候補なし |
 
 設計の最後まで待たせずに反映した理由: この hook は、この作業の設計の往復でも走り、読み違えで止め続けていた。直しを設計の最後まで待たせると、決まった直しが効かないまま残りの往復が進む。利用者に「hookの誤検知問題だ、この解決策どう？って結構往復したけど、まだファイル全く変わってないってどういうこと？」（12-31）と正され、決まった子論点から先に入れた。hook を消す決定（論点20）も、決まった時に入れた。論点25〜29 は、hook を消す決定で取り下げた。
 
@@ -217,15 +218,10 @@ path は `plugins/tumeda-dev/` からの相対である（`scripts/` で始ま�
 
 ### 設計中に反映する、他の判断を待っている変更
 
-なし
+| 変更 | 待っている判断 |
+| --- | --- |
+| 版の宣言の四か所と `expectedRelease` を `10.7.0` へ上げ、手元の `-beta.x` の二行も同じ値にする（決定。論点9） | 残りの論点の直しを全て入れ終えること（その後、`main` へ取り込む前に上げる） |
 
 ### tasklist・roadmapに載せて実行する変更
 
 なし
-
-### 分類保留（設計中のみ）
-
-| 変更候補 | 保留理由 | 分類を決める判断 |
-| --- | --- | --- |
-| この repository の context の `## task-design` の `### 新しい物と比べる、既にある物の path` の節 | 拾うことは決定（論点16）。書く path が未決 | 論点17 |
-| 版の宣言 4 箇所と `expectedRelease` | 上げる桁が未決 | 版の論点 |
