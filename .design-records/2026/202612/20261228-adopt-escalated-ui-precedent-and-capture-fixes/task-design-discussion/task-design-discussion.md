@@ -69,3 +69,4 @@
 - [論点53: plugin の文書で、コンテキストの圧縮（出来事）と要約（その時に作られる文）を書き分けるか](task-design-discussion-51-55.md)
 - [論点54: 締めくくりで訂正を並べる script が、議論の記録の返事の欄の外で受けた訂正を並べない件をどう直すか](task-design-discussion-51-55.md)
 - [論点55: 認識合わせや提案を示す chat で、何を決める問いかを、経緯や表より先に書くか](task-design-discussion-51-55.md)
+- [論点56: `main` へ取り込む前に、task-design の締めくくりの確認（議論を見直して再発防止を揃える工程）を終えていることを、取り込みの手順に明記するか](task-design-discussion-56-60.md)
