@@ -1734,6 +1734,13 @@ for (const relativePath of ["facilitate-discussion/templates/proposal-sections/c
 }
 // 置き方が違う案は、一文で書けても compact のままにせず、今の形と各案の形を並べる。
 requireText(skillPath("facilitate-discussion/templates/proposal-sections/compact-options.md"), "案の違いがfileやdirectoryの置き方にある時は、各案を一文（「`src/<領域>/<機能>/` へ移す」等）で書けても、nested listに収まるとは考えない。");
+// 推奨の理由は、この作業の目的と案を比べる基準の全てに照らして総合した判断として書く。基準の一覧と、基準ごとの行で案を並べる決まりは置かない。
+for (const relativePath of ["facilitate-discussion/templates/proposal-sections/compact-options.md", "facilitate-discussion/templates/proposal-sections/detailed-options.md"].map(skillPath)) {
+  requireText(relativePath, "この作業の目的（依頼の原文と、それまでの利用者の返事から引く）に照らして、推す案で得る物と諦める物、他の案を選んだ時に得る物と失う物を書き、推す案の得失を選ぶ理由を書く。");
+  forbidText(relativePath, "##### 比べる基準", "提案に書く基準の一覧");
+}
+requireText(docPath("think_standards/making_and_choosing_options.md"), "推奨の理由は、手順1 の基準の全てに照らして総合した判断として書く。");
+forbidText(docPath("think_standards/making_and_choosing_options.md"), "比べる基準ごとの行で並べる", "基準ごとの行で案を並べる決まり");
 for (const expected of ["論点は、わかった時点で立てる", "依存先待ち", "利用者が明示委託した範囲の選択も含む", "意味を変えない機械的適用・誤字・format・link修正"]) requireText(discussionSkill, expected);
 forbidText(discussionSkill, "同じturnで次decisionを確定しない", "一論点ずつ選ぶ前提の旧い確定");
 for (const expected of ["### 修正と反映を追跡する", "利用者が修正を一意に指定し、既存権限内であれば再承認を求めず反映できる", "部分反映や検証失敗を全件反映済みにしない"]) requireText(discussionIteration, expected);

@@ -29,5 +29,5 @@ task-design は、この file を「提案を示す前に当てる物」とし�
 | 当てる所 | 問いのある所 |
 | --- | --- |
 | 自分で付けた呼び名 | [`everyday_wording.md`](../../documentation_standards/everyday_wording.md) |
-| 根拠と比べる基準 | [`making_and_choosing_options.md` の「補助: 提案には、相手が答えるのに要る情報を全て載せる」](../../think_standards/making_and_choosing_options.md#補助-提案には相手が答えるのに要る情報を全て載せる) |
+| 根拠と推奨の理由 | [`making_and_choosing_options.md` の「補助: 提案には、相手が答えるのに要る情報を全て載せる」](../../think_standards/making_and_choosing_options.md#補助-提案には相手が答えるのに要る情報を全て載せる) |
 | chat で示す | [facilitate-discussion の `round-trip.md` の「答え方を毎回添える」](../../../skills/task-design/facilitate-discussion/round-trip.md#答え方を毎回添える) |

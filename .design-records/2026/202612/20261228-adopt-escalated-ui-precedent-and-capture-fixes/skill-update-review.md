@@ -168,3 +168,15 @@
 差し替えの手段（Playwright の `page.route`）を変える変更 case では、実行手順の 3 の括弧の中だけを直し、欄と雛形は直さない。
 
 返却先: この作業の task-design（設計の記録 `.design-records/2026/202612/20261228-adopt-escalated-ui-precedent-and-capture-fixes/`）。
+
+## 編集後（論点46 の適用、2027-01-02）
+
+対象: `facilitate-discussion` の `templates/proposal-sections/compact-options.md`・`detailed-options.md`（頭の「比べる基準」の節を消し、最後の行を、推奨の理由を目的に照らして総合した判断として書く形にし、型の注記を直した）、`templates/consideration-records/judgment.md`（評価軸に出どころを添える一文を足した）。
+
+読んだ file: 変えた三つの file の全文、`templates/consideration-records/README.md` の全文、`templates/proposal-sections/README.md` の節の構成、`SKILL.md` の節の構成。いずれも 2027-01-02 の会話の要約の後に読んだ。
+
+結果: 候補なし。直したのは型の記入の手引きの一行と注記、判断の記録に書く物の一文で、どれも新しい工程・状態・完了条件を持たない。消した節は、提案に書く一覧で、それを読む工程も無い。
+
+推奨の理由の書き方を変える変更 case では、`making_and_choosing_options.md` の手順3 を直し、型は最後の行だけを合わせる。
+
+返却先: この作業の task-design（設計の記録 `.design-records/2026/202612/20261228-adopt-escalated-ui-precedent-and-capture-fixes/`）。
