@@ -59,3 +59,5 @@
 - [論点43: 要約の後に起動済みの skill を起動し直させる hook の file の名前](task-design-discussion-41-45.md)
 - [論点44: 議論の記録を照らす check が表を書き手に出す形](task-design-discussion-41-45.md)
 - [論点45: 訂正から決まりを足す手順を、自己レビューの表の行が指す問いを直す形にする文面](task-design-discussion-41-45.md)
+- [論点46: 案を比べる基準の一覧（提案の節「比べる基準」）を、提案と chat から外すか](task-design-discussion-46-50.md)
+- [論点47: 既にある同じ種類の物と比べた結果の表を、提案から外すか](task-design-discussion-46-50.md)
