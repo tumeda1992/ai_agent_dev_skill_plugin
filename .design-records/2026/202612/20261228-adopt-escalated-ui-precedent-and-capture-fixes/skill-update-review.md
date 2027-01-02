@@ -113,3 +113,20 @@
 表の行を足す・直す変更 case では、表の file だけを直し、task-design の `SKILL.md` は直さない。表の file を移す・名前を変える変更 case では、この一行の link と path だけを直す。
 
 返却先: この作業の task-design（設計の記録 `.design-records/2026/202612/20261228-adopt-escalated-ui-precedent-and-capture-fixes/`）。
+
+## 編集後（論点34 の適用、2027-01-02）
+
+対象:
+
+- `doc-enricher` の `SKILL.md` の手順5: 「指示で直せることと、構造上の問題を分ける」の段落の最後の文を、機械で止める案を作る前に解けていない問題の記録の「いつ読むか」を当てる二文に置き換えた。
+- `escalate-plugin-skill-fix` の `SKILL.md` の起動gate の三つ目: 機械で止める案を提案として扱うかを、`doc-enricher` の手順5 へ預ける文にした。
+- task-design の `prevent-recurring-corrections.md`: 「行を並べて、再発防止の案の組を振り返る」に、記録の「いつ読むか」を当てる段落を足した。
+
+読んだ file: `doc-enricher` の `SKILL.md` の全文、`escalate-plugin-skill-fix` の `SKILL.md` の全文、`prevent-recurring-corrections.md` の全文、task-design の `SKILL.md` の節の構成。
+ほかの内部の file（`escalate-plugin-skill-fix` の `pending-escalations.md`・`integrate-plugin-changes.md`、task-design の `tasklist-design.md`・`roadmap-design.md`・`wrap-up.md`・`work-handoff-contracts.md`・`codex-design-process.md`）は、今回変えず、足した文から呼ばれない。
+
+結果: 候補なし。足した段落と文は、既にある段（手順5 の状態の分け方、起動gate の起動しない場合、締めくくりの案の組の振り返り）の中で、何を先に当てるかを決めるだけで、独立した状態も完了条件も持たない。
+解けていない問題の記録の「いつ読むか」を直す変更 case では、記録の README だけを直し、三つの文は直さない（見分けを写していないため）。
+
+返却先: この作業の task-design（設計の記録 `.design-records/2026/202612/20261228-adopt-escalated-ui-precedent-and-capture-fixes/`）。
+

@@ -47,7 +47,7 @@
 - [論点31: 案がすることの種類ごとの表の行と、各行の問いの文面](task-design-discussion-31-35.md)
 - [論点32: 案がすることの種類ごとの表の置き場と名前](task-design-discussion-31-35.md)
 - [論点33: 論点を示すまでに当てうる 15 file の失敗例 42 個を、表の行へ振り分ける形](task-design-discussion-31-35.md)
-- [論点34: 訂正から決まりを足す四つの手順の文面と、外れた手の記録への案内](task-design-discussion-31-35.md)
+- [論点34: 訂正から再発防止の案を作る手順から、解けていない問題の記録へ案内する所と文面](task-design-discussion-31-35.md)
 - [論点35: hook と照らし役が外れた記録を、task-design の側のどこに、どの形で残すか](task-design-discussion-31-35.md)
 - [論点36: hook を作った元の問題（要る資料を開かずに書く）の次の版に、何を、どう確かめてから試すか](task-design-discussion-36-40.md)
 - [論点37: plan-commits の「既にある commit を書き換えない」を、push した commit に限るか](task-design-discussion-36-40.md)
