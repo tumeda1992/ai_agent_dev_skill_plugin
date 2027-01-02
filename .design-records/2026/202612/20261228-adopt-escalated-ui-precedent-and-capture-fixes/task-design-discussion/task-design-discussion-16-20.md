@@ -14,29 +14,33 @@
 
 ##### 困ること
 
-論点8・13・14 を示した時、hook が「repository の文脈に「新しい物と比べる、既にある物の path」の節が無く、その path を照らせない」と知らせた。
-この repository の context（`.agents/skills/tumeda-dev-plugin-context.md`）の `## task-design` は、雛形の欄のうち、この節だけを持たない。
-節を雛形に足した前の作業（20261227-adopt-escalated-chat-check-hook-and-presentation-fixes）は、この repository の context に写していない。
-節が無い間、hook は、案で比べる既にある物の種類ごとに、この repository の path を開いたかを照らせず、論点を示すたびに知らせる。
+この repository の context（`.agents/skills/tumeda-dev-plugin-context.md`）の `## task-design` は、雛形の欄のうち、`### 新しい物と比べる、既にある物の path` だけを持たない。
+節を雛形に足した前の作業（20261227-adopt-escalated-chat-check-hook-and-presentation-fixes）が、この repository の context に写さなかった。
 
-この作業の目的（引き渡された五件の提案を取り込む）の外の不備である。
+task-design は、案が新しい物を作る・既にある物の使い方を変える時に比べるため、`comparison_with_existing.md` とこの節を、議論へ渡す（task-design の `SKILL.md` の §4）。
+`comparison_with_existing.md` は、種類ごとの、その repository での path を、この節から引くと書く。
+節が無い間、この repository の作業では、書き手が比べる既にある物の path を、毎回自分で探す。
+
+欠けに気づいたのは、論点8・13・14 を示した時に、消す前の hook が、この節が無く path を照らせないと知らせたからである。hook は論点20 で消したが、欠けは残っている。
+
+この作業の目的（引き渡された提案を取り込む）の外の不備である。
 節に書く中身（種類ごとの path）は、拾うと決まれば論点17 で決める。
 
 ##### 比べる基準
 
 1. `work_scope.md` の二段目が切り出す理由に挙げる三つ（大きすぎる、単体で分けた方が revert しやすい、本番への適用が遅れる）のどれかに当たるか（目的の外の不備を問う問いから決まる基準）
-2. この作業の残りの論点で、hook が比べる物の path を照らせるか（書き手が足した基準）
+2. この作業の残りの論点で、書き手が比べる既にある物の path を、context から引けるか（書き手が足した基準）
 
 ##### a. （仮決め）この作業で拾う。中身は論点17 で決め、commit を分ける
 
 - 根拠: `work_scope.md` の二段目は、目的の外の不備を既定で今の作業で拾い、切り出すのは三つの理由のどれかに当たる時だけとする。
 - 基準1: 当たらない。直すのは一つの file の一つの節で、commit を分ければ単体で revert できる。この作業の release に載るため、適用も遅れない。
-- 基準2: 節を足した後の往復から照らせる。
+- 基準2: 節を足した後の往復から引ける。
 
 ##### b. 切り出し、別の作業で足す
 
 - 基準1: 切り出す理由のどれにも当たらない。
-- 基準2: この作業の間は照らせず、知らせが続く。
+- 基準2: この作業の間は引けず、書き手が毎回探す。
 
 ##### 既にある同じ種類の物と比べた結果
 
@@ -81,6 +85,13 @@ task-design の Step 3 の 2 に従い、目的の外の不備として、拾う
 | --- | --- | --- |
 | この repository の context の `## task-design` | 既にある置き場（使い方を変える） | `.agents/skills/tumeda-dev-plugin-context.md` |
 | 雛形の `### 新しい物と比べる、既にある物の path` | 既にある置き場（変えない。写す元） | `plugins/tumeda-dev/skills/plugin-maintenance/maintenance-plugin-context/templates/tumeda-dev-plugin-context.md` |
+
+##### 示し直す前に直したこと（2027-01-02）
+
+この回は、論点2・4・6・15・16 をまとめて示した往復で答えを得なかった。
+示した時の「困ること」と基準2 は、消す前の hook が、論点を示すたびに知らせ続けることを困ることにしていた。
+hook は論点20 で消したため、欠けた節が今も困ることを、task-design が議論へ渡す `comparison_with_existing.md` から書き直した。仮決め a は変えない。
+上の「調べたこと」の hook の記述は、この回を作った時の事実として残す。
 
 #### 提案0へのフィードバック（論点16）
 
